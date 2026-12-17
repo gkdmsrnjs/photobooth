@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>네컷 포토부스</title>
+<title>대대네컷</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
 :root{--bg:#1c1c1d;--panel:#262628;--tile:#323234;--tile2:#3c3c3f;--ink:#fff;--mute:#a1a1a6;--acc:#ff7a1a;--top:84px;--bot:96px;color-scheme:dark}
@@ -55,10 +55,8 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 .st .pics{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
 .st img{position:absolute;height:66%;box-shadow:0 18px 40px -14px rgba(0,0,0,.8);transition:transform .25s}
 .st b{position:absolute;left:24px;bottom:20px;font-size:clamp(24px,2.6vw,36px);font-weight:800;letter-spacing:-.02em;text-shadow:0 2px 10px rgba(0,0,0,.6)}
-.st b small{font-size:.5em;font-weight:500;color:#ddd;margin-left:10px}
-.st b em{display:block;font-style:normal;font-size:.5em;font-weight:500;color:#bbb;margin-top:4px}
 .st:hover img,.st:focus-visible img{transform:translateY(-6px)}
-.st svg{height:62%;margin-bottom:9%;width:auto;filter:drop-shadow(0 18px 30px rgba(0,0,0,.7));transition:transform .25s}
+.st svg{height:66%;width:auto;filter:drop-shadow(0 18px 30px rgba(0,0,0,.7));transition:transform .25s}
 .st:hover svg,.st:focus-visible svg{transform:translateY(-6px)}
 
 /* 2. 프레임 */
@@ -72,10 +70,11 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 
 /* 3. 촬영 */
 #prep{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px}
-.card{width:min(64vw,700px);aspect-ratio:16/10;background:#fff;color:#111;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:6%;padding:5% 7%}
-.card img{height:min(34vh,300px);transform:rotate(-6deg);box-shadow:0 14px 30px -12px rgba(0,0,0,.5)}
-.card h2{margin:0;font-size:clamp(30px,4vw,54px);font-weight:900;letter-spacing:-.05em;line-height:1.02}
-.card p{margin:12px 0 0;font-size:clamp(15px,1.5vw,19px);color:#555}
+.card{position:relative;overflow:hidden;width:min(64vw,700px);aspect-ratio:16/10;background:#222;color:#fff;display:flex;align-items:center;justify-content:center;text-align:center}
+.cbg{position:absolute;inset:0;background:center/auto 100% repeat-x;filter:brightness(.5)}
+.ctx{position:relative}
+.card h2{margin:0;font-size:clamp(44px,6vw,84px);font-weight:900;letter-spacing:-.05em;line-height:1;text-shadow:0 4px 24px rgba(0,0,0,.5)}
+.card p{margin:16px 0 0;font-size:clamp(16px,1.6vw,21px);color:#eee;text-shadow:0 2px 10px rgba(0,0,0,.6)}
 #prep>p{margin:0;font-size:24px;font-weight:600}
 #live{flex:1;min-height:0;display:grid;grid-template-columns:200px minmax(0,1fr) 200px;gap:20px}
 .side{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px}
@@ -194,7 +193,7 @@ dialog h3{margin:0 0 14px;font-size:22px}
 
   <section id="s-start" class="view">
     <div id="fan"></div>
-    <div class="hero"><h1>네컷 포토부스</h1><div class="tap" id="tapTxt">화면을 터치해서 시작하세요</div></div>
+    <div class="hero"><h1>대대네컷</h1><div class="tap" id="tapTxt">화면을 터치해서 시작하세요</div></div>
     <div id="noFr" hidden><p>등록된 프레임을 읽지 못했어요.<br>프레임 PNG 파일을 직접 불러와 주세요.</p><button class="btn" id="frBtn" type="button">프레임 이미지 불러오기</button><input type="file" id="frFile" accept="image/png,image/webp" multiple hidden></div>
     <button id="gear" type="button" aria-label="운영자 설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </section>
@@ -205,7 +204,7 @@ dialog h3{margin:0 0 14px;font-size:22px}
 
   <section id="s-shoot" class="view" hidden>
     <div id="prep">
-      <div class="card"><img id="prepImg" alt=""><div><h2>KEEP<br>THIS<br>MOMENT</h2><p>화면 속 카메라를 바라봐 주세요</p></div></div>
+      <div class="card"><div class="cbg" id="prepBg"></div><div class="ctx"><h2>대대네컷</h2><p>화면 속 카메라를 바라봐 주세요</p></div></div>
       <p id="prepTxt">카메라 준비 중입니다.</p>
       <button class="btn dk" id="upBtn" type="button" hidden>사진 불러오기</button>
     </div>
@@ -398,7 +397,7 @@ ENTER.style = () => {
   title('모양 선택');
   $('#styles').innerHTML = LAYS().map(l => {
     const imgs = LAY_SVG[l] || `<img src="${esc(FR.find(f => (f.layout || '') === l).src)}" alt="">`;
-    return `<button class="st" type="button" data-l="${esc(l)}"><span class="pics">${imgs}</span><b>${esc(LAY(l))}</b></button>`;
+    return `<button class="st" type="button" data-l="${esc(l)}" aria-label="${esc(LAY(l))}"><span class="pics">${imgs}</span></button>`;
   }).join('');
   nav({back: () => go('start')});
   limit(CFG.lim, () => { S.lay = LAYS()[0]; go('frame'); });
@@ -635,7 +634,7 @@ ENTER.shoot = async () => {
   document.documentElement.style.setProperty('--ar', (s0.w / s0.h).toFixed(4));
   title('촬영');
   $('#prep').hidden = false; $('#live').hidden = true; $('#upBtn').hidden = true;
-  $('#prepImg').src = S.fr.src;
+  $('#prepBg').style.backgroundImage = `url("${S.fr.src}")`;
   $('#prepTxt').textContent = '카메라 준비 중입니다.';
   nav({back: () => go('frame')});
   video.classList.toggle('mir', CFG.mirror);
