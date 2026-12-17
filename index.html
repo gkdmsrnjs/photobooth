@@ -51,14 +51,15 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 
 /* 1. 스타일 */
 #styles{flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,1fr);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;padding-bottom:8px}
-.st{position:relative;overflow:hidden;border:0;padding:0;background:#e9eaec;color:#2a2a2c;border-radius:3px;text-align:start}
-.st:nth-child(2n){background:#c9bebb}
-.st .pics{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding-top:9%}
-.st img{position:absolute;height:62%;box-shadow:0 18px 40px -14px rgba(0,0,0,.5);transition:transform .25s}
-.st b{position:absolute;left:0;right:0;top:7%;text-align:center;font-size:clamp(28px,3.4vw,48px);font-weight:500;letter-spacing:-.02em}
+.st{position:relative;overflow:hidden;border:0;padding:0;background:linear-gradient(180deg,var(--tile) 40%,#262628);border-radius:3px;text-align:start}
+.st .pics{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.st img{position:absolute;height:66%;box-shadow:0 18px 40px -14px rgba(0,0,0,.8);transition:transform .25s}
+.st b{position:absolute;left:24px;bottom:20px;font-size:clamp(24px,2.6vw,36px);font-weight:800;letter-spacing:-.02em;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+.st b small{font-size:.5em;font-weight:500;color:#ddd;margin-left:10px}
+.st b em{display:block;font-style:normal;font-size:.5em;font-weight:500;color:#bbb;margin-top:4px}
 .st:hover img,.st:focus-visible img{transform:translateY(-6px)}
-.st svg{height:68%;width:auto;overflow:visible;filter:drop-shadow(0 14px 22px rgba(0,0,0,.28));transition:transform .25s}
-.st:hover svg,.st:focus-visible svg{transform:translateY(-6px) scale(1.02)}
+.st svg{height:62%;margin-bottom:9%;width:auto;filter:drop-shadow(0 18px 30px rgba(0,0,0,.7));transition:transform .25s}
+.st:hover svg,.st:focus-visible svg{transform:translateY(-6px)}
 
 /* 2. 프레임 */
 #frames{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:clamp(30px,8vw,140px);flex-wrap:wrap;overflow:auto;padding:10px}
@@ -388,22 +389,11 @@ $('#s-start').addEventListener('click', e => {
 /* ---------- 1. 모양(1×4 / 2×2) 선택 ---------- */
 const LAYS = () => [...new Set(FR.map(f => f.layout || ''))];
 // 모양 선택 화면의 기본 프레임 그림 (디자인과 상관없는 단순한 모양)
-// 레이아웃 타일: 겹쳐진 단순 프레임 그림 2장 (어두운 것 + 흰 것)
-const frameSVG = (w, h, cols, rows, dark) => {
-  const pad = w * .07, top = h * .07, gap = w * .045, foot = h * .1;
-  const cw = (w - pad * 2 - gap * (cols - 1)) / cols, ch = (h - top - foot - gap * (rows - 1)) / rows;
-  let r = `<rect width="${w}" height="${h}" fill="${dark ? '#2b2528' : '#fff'}"${dark ? '' : ' stroke="#d9d9dc" stroke-width="1"'}/>`;
-  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++)
-    r += `<rect x="${pad + x * (cw + gap)}" y="${top + y * (ch + gap)}" width="${cw}" height="${ch}" fill="${dark ? '#fff' : '#f4f4f5'}"${dark ? '' : ' stroke="#2b2528" stroke-width="1.6"'}/>`;
-  return r;
+const slotR = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#d6d6da"/>`;
+const LAY_SVG = {
+  '1x4': `<svg viewBox="0 0 100 300" aria-hidden="true"><rect width="100" height="300" rx="2" fill="#fff"/>${[0,1,2,3].map(i => slotR(8, 22 + i * 62, 84, 56)).join('')}<rect x="30" y="276" width="40" height="7" rx="3.5" fill="#bdbdc2"/></svg>`,
+  '2x2': `<svg viewBox="0 0 200 300" aria-hidden="true"><rect width="200" height="300" rx="2" fill="#fff"/>${[0,1].map(r => [0,1].map(c => slotR(10 + c * 93, 26 + r * 116, 87, 110)).join('')).join('')}<rect x="70" y="270" width="60" height="9" rx="4.5" fill="#bdbdc2"/></svg>`,
 };
-const pairSVG = (w, h, cols, rows) => {
-  const W = w * 1.75, H = h * 1.12;
-  return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">` +
-    `<g transform="translate(${w * .12} ${h * .08}) rotate(-7 ${w / 2} ${h / 2})">${frameSVG(w, h, cols, rows, true)}</g>` +
-    `<g transform="translate(${w * .62} ${h * .03}) rotate(5 ${w / 2} ${h / 2})">${frameSVG(w, h, cols, rows, false)}</g></svg>`;
-};
-const LAY_SVG = {'1x4': pairSVG(100, 300, 1, 4), '2x2': pairSVG(200, 300, 2, 2)};
 ENTER.style = () => {
   title('모양 선택');
   $('#styles').innerHTML = LAYS().map(l => {
