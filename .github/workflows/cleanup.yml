@@ -1,0 +1,27 @@
+name: 오래된 사진 자동 삭제
+
+# 10분마다 Cloudinary에서 1시간 지난 포토부스 사진을 지운다.
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: cleanup
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Delete photos older than 60 minutes
+        env:
+          CLOUDINARY_CLOUD_NAME: jhjioj0j
+          CLOUDINARY_API_KEY: ${{ secrets.CLOUDINARY_API_KEY }}
+          CLOUDINARY_API_SECRET: ${{ secrets.CLOUDINARY_API_SECRET }}
+          MAX_AGE_MINUTES: '60'
+        run: python3 tools/cleanup_cloudinary.py

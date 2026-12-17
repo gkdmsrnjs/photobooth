@@ -45,3 +45,18 @@
 
 - 제목 "대대네컷": 평창 평화체 Light (평창군 무료 글꼴). 쓰이는 세 글자(대·네·컷)만 잘라서 `index.html` 안에 넣었어요.
 - 나머지 글자: Pretendard
+
+## 사진 1시간 뒤 자동 삭제
+
+`.github/workflows/cleanup.yml`이 10분마다 돌면서 Cloudinary에서 `photobooth` 태그가 붙은 사진 중 1시간이 지난 것을 지워요(실제로는 업로드 후 60~70분 사이에 지워짐).
+
+처음 한 번, GitHub 저장소 → Settings → Secrets and variables → Actions → **New repository secret**에서 두 개를 넣어야 해요.
+
+| Name | Value |
+|---|---|
+| `CLOUDINARY_API_KEY` | Cloudinary 콘솔 → Settings → API Keys의 API Key |
+| `CLOUDINARY_API_SECRET` | 같은 화면의 API Secret |
+
+- 시간 바꾸기: `cleanup.yml`의 `MAX_AGE_MINUTES` 값을 고치면 돼요.
+- 바로 한 번 돌려보기: Actions 탭 → "오래된 사진 자동 삭제" → Run workflow.
+- GitHub는 저장소에 60일 동안 아무 변화가 없으면 예약 실행을 멈춰요. 그땐 Actions 탭에서 다시 켜주세요.
