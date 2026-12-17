@@ -58,6 +58,8 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 .st b small{font-size:.5em;font-weight:500;color:#ddd;margin-left:10px}
 .st b em{display:block;font-style:normal;font-size:.5em;font-weight:500;color:#bbb;margin-top:4px}
 .st:hover img,.st:focus-visible img{transform:translateY(-6px)}
+.st svg{height:62%;margin-bottom:9%;width:auto;filter:drop-shadow(0 18px 30px rgba(0,0,0,.7));transition:transform .25s}
+.st:hover svg,.st:focus-visible svg{transform:translateY(-6px)}
 
 /* 2. 프레임 */
 #frames{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:clamp(30px,8vw,140px);flex-wrap:wrap;overflow:auto;padding:10px}
@@ -386,12 +388,18 @@ $('#s-start').addEventListener('click', e => {
 
 /* ---------- 1. 모양(1×4 / 2×2) 선택 ---------- */
 const LAYS = () => [...new Set(FR.map(f => f.layout || ''))];
+// 모양 선택 화면의 기본 프레임 그림 (디자인과 상관없는 단순한 모양)
+const slotR = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#d6d6da"/>`;
+const LAY_SVG = {
+  '1x4': `<svg viewBox="0 0 100 300" aria-hidden="true"><rect width="100" height="300" rx="2" fill="#fff"/>${[0,1,2,3].map(i => slotR(8, 22 + i * 62, 84, 56)).join('')}<rect x="30" y="276" width="40" height="7" rx="3.5" fill="#bdbdc2"/></svg>`,
+  '2x2': `<svg viewBox="0 0 200 300" aria-hidden="true"><rect width="200" height="300" rx="2" fill="#fff"/>${[0,1].map(r => [0,1].map(c => slotR(10 + c * 93, 26 + r * 116, 87, 110)).join('')).join('')}<rect x="70" y="270" width="60" height="9" rx="4.5" fill="#bdbdc2"/></svg>`,
+};
 const LAY_TIP = {'1x4':'혼자 · 둘이 찍기 좋아요', '2x2':'여럿이 찍기 좋아요'};
 ENTER.style = () => {
   title('모양 선택');
   $('#styles').innerHTML = LAYS().map(l => {
-    const fs = FR.filter(f => (f.layout || '') === l), n = fs.length, show = fs.slice(0, 3), mid = (show.length - 1) / 2;
-    const imgs = show.map((f, i) => `<img src="${esc(f.src)}" alt="" style="transform:translateX(${(i - mid) * 38}%) rotate(${(i - mid) * 9}deg);z-index:${i === Math.round(mid) ? 2 : 1}">`).join('');
+    const n = FR.filter(f => (f.layout || '') === l).length;
+    const imgs = LAY_SVG[l] || `<img src="${esc(FR.find(f => (f.layout || '') === l).src)}" alt="">`;
     return `<button class="st" type="button" data-l="${esc(l)}"><span class="pics">${imgs}</span><b>${esc(LAY(l))}<small>디자인 ${n}종</small>${LAY_TIP[l] ? `<em>${LAY_TIP[l]}</em>` : ''}</b></button>`;
   }).join('');
   nav({back: () => go('start')});
