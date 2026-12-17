@@ -12,6 +12,10 @@ import base64, json, os, sys, urllib.parse, urllib.request
 from datetime import datetime, timedelta, timezone
 
 cloud = os.environ["CLOUDINARY_CLOUD_NAME"]
+missing = [k for k in ("CLOUDINARY_API_KEY", "CLOUDINARY_API_SECRET") if not os.environ.get(k)]
+if missing:
+    sys.exit("열쇠가 비어 있어요: " + ", ".join(missing)
+             + "\nGitHub 저장소 Settings → Secrets and variables → Actions → Repository secrets 에 이 이름 그대로 넣어주세요.")
 auth = base64.b64encode(f'{os.environ["CLOUDINARY_API_KEY"]}:{os.environ["CLOUDINARY_API_SECRET"]}'.encode()).decode()
 max_age = int(os.environ.get("MAX_AGE_MINUTES", "60"))
 tag = os.environ.get("TAG", "photobooth")
