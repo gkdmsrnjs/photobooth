@@ -54,8 +54,8 @@
 
 | Name | Value |
 |---|---|
-| `CLOUDINARY_API_KEY` | Cloudinary 콘솔 → Settings → API Keys의 API Key |
-| `CLOUDINARY_API_SECRET` | 같은 화면의 API Secret |
+| `API_KEY` | Cloudinary 콘솔 → Settings → API Keys의 API Key |
+| `API_SECRET` | 같은 화면의 API Secret |
 
 - 시간 바꾸기: `cleanup.yml`의 `MAX_AGE_MINUTES` 값을 고치면 돼요.
 - 바로 한 번 돌려보기: Actions 탭 → "오래된 사진 자동 삭제" → Run workflow.

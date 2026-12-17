@@ -21,7 +21,7 @@ jobs:
       - name: Delete photos older than 60 minutes
         env:
           CLOUDINARY_CLOUD_NAME: jhjioj0j
-          CLOUDINARY_API_KEY: ${{ secrets.CLOUDINARY_API_KEY }}
-          CLOUDINARY_API_SECRET: ${{ secrets.CLOUDINARY_API_SECRET }}
+          CLOUDINARY_API_KEY: ${{ secrets.API_KEY }}
+          CLOUDINARY_API_SECRET: ${{ secrets.API_SECRET }}
           MAX_AGE_MINUTES: '60'
         run: python3 tools/cleanup_cloudinary.py
