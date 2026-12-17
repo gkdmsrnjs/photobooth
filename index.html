@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<meta name="theme-color" content="#1c1c1d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>네컷 포토부스</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--bg:#1c1c1d;--panel:#262628;--tile:#323234;--tile2:#3c3c3f;--ink:#fff;--mute:#a1a1a6;--acc:#ff7a1a;--top:84px;--bot:96px;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:#000}
+body{color:var(--ink);font:18px/1.45 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+#app{height:100dvh;display:flex;flex-direction:column;background:var(--bg)}
+
+/* 상단 · 하단 공통 바 */
+#top{height:var(--top);flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 24px}
+#home{justify-self:start;display:flex;align-items:center;gap:7px;border:0;background:var(--tile);border-radius:6px;padding:0 14px;height:40px;font-size:15px;font-weight:600;color:#ddd}
+#home svg{width:16px;height:16px}
+#home.warn{background:var(--acc);color:#fff}
+#ttl{margin:0;font-size:26px;font-weight:700;letter-spacing:-.02em;text-align:center}
+#limit{justify-self:end;font-size:38px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+#limit.hurry{color:var(--acc)}
+#bot{height:var(--bot);flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 24px}
+.sq{width:56px;height:56px;border:0;border-radius:4px;background:var(--tile);display:grid;place-items:center;color:#fff}
+.sq svg{width:26px;height:26px}
+#nextw{display:flex;align-items:center;margin-left:auto;transition:opacity .2s}
+#nextw span{height:56px;display:flex;align-items:center;padding:0 22px;background:var(--panel);font-size:21px;font-weight:600;border-radius:4px 0 0 4px}
+#next{background:#fff;color:#111;border-radius:0 4px 4px 0}
+#nextw.off{opacity:.35;pointer-events:none}
+.view{flex:1;min-height:0;display:flex;flex-direction:column;padding:0 24px}
+
+/* 시작 */
+#s-start{position:relative;align-items:center;justify-content:center;gap:5vh;cursor:pointer;background:radial-gradient(90% 70% at 50% 30%,#2e2e31 0%,#141415 100%);overflow:hidden;padding:0}
+#fan{position:relative;height:54vh;width:min(92vw,860px);pointer-events:none}
+#fan img{position:absolute;left:50%;bottom:0;height:100%;box-shadow:0 30px 70px -20px rgba(0,0,0,.8);transform-origin:50% 120%}
+.hero{text-align:center}
+.hero h1{margin:0;font-size:clamp(44px,6.6vw,80px);font-weight:800;letter-spacing:-.05em;line-height:1}
+.tap{margin-top:22px;font-size:clamp(19px,2.2vw,26px);color:#ddd;animation:blink 1.6s ease-in-out infinite}
+@keyframes blink{50%{opacity:.35}}
+#noFr{text-align:center;color:#ddd;font-size:18px}#noFr p{margin:0 0 14px}
+#gear{position:absolute;right:16px;bottom:16px;width:48px;height:48px;border:0;background:none;color:#555;display:grid;place-items:center}
+#gear svg{width:26px;height:26px}
+
+/* 1. 스타일 */
+#styles{flex:1;min-height:0;display:grid;grid-template-rows:repeat(2,minmax(0,1fr));grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;padding-bottom:8px}
+.st{position:relative;overflow:hidden;border:0;padding:0;background:linear-gradient(180deg,var(--tile) 40%,#262628);border-radius:3px;text-align:start}
+.st:first-child{grid-row:span 2;grid-column:span 2}
+.st .pics{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.st img{position:absolute;height:78%;box-shadow:0 18px 40px -14px rgba(0,0,0,.8);transition:transform .25s}
+.st:first-child img{height:72%}
+.st b{position:absolute;left:18px;bottom:14px;font-size:clamp(20px,2vw,28px);font-weight:800;letter-spacing:-.02em;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+.st b small{font-size:.6em;font-weight:500;color:#ddd;margin-left:8px}
+.st:hover img,.st:focus-visible img{transform:translateY(-6px)}
+
+/* 2. 프레임 */
+#frames{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:clamp(30px,8vw,140px);flex-wrap:wrap;overflow:auto;padding:10px}
+.fc{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:10px}
+.fc .im{height:min(52vh,470px);padding:6px;border-radius:4px;outline:3px solid transparent;transition:outline-color .15s}
+.fc img{height:100%;display:block;box-shadow:0 16px 36px -14px rgba(0,0,0,.9)}
+.fc.on .im{outline-color:#fff}
+.fc i{font-style:normal;font-size:12px;background:#fff;color:#111;padding:1px 8px;border-radius:2px;font-weight:600}
+.fc span{font-size:17px}
+
+/* 3. 촬영 */
+#prep{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px}
+.card{width:min(64vw,700px);aspect-ratio:16/10;background:#fff;color:#111;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:6%;padding:5% 7%}
+.card img{height:min(34vh,300px);transform:rotate(-6deg);box-shadow:0 14px 30px -12px rgba(0,0,0,.5)}
+.card h2{margin:0;font-size:clamp(30px,4vw,54px);font-weight:900;letter-spacing:-.05em;line-height:1.02}
+.card p{margin:12px 0 0;font-size:clamp(15px,1.5vw,19px);color:#555}
+#prep>p{margin:0;font-size:24px;font-weight:600}
+#live{flex:1;min-height:0;display:grid;grid-template-columns:200px minmax(0,1fr) 200px;gap:20px}
+.side{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px}
+.cnt{font-weight:800;line-height:1;letter-spacing:-.04em}
+.cnt b{font-size:84px}.cnt span{font-size:34px;color:var(--mute)}
+.side p{margin:0;color:#ccc;font-size:18px}
+#stagebox{min-height:0;display:grid;place-items:center}
+#stage{position:relative;background:#000;overflow:hidden}
+#cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#cam.mir{transform:scaleX(-1)}
+#big{position:absolute;inset:0;display:grid;place-items:center;font-size:min(30vh,26vw);font-weight:800;color:#fff;text-shadow:0 8px 40px rgba(0,0,0,.5);pointer-events:none}
+#big.pop{animation:pop .95s ease-out}
+@keyframes pop{0%{transform:scale(1.4);opacity:0}20%{opacity:1}100%{transform:scale(.8);opacity:.15}}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#flash.go{animation:fl .45s ease-out}
+@keyframes fl{0%{opacity:1}100%{opacity:0}}
+#camMsg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px;color:#eee;font-size:19px;background:#000}
+#strip{display:flex;flex-direction:column;gap:6px;max-height:100%;overflow:hidden}
+#strip i{width:120px;aspect-ratio:var(--ar);background:var(--tile);background-size:cover;background-position:center;outline:2px solid transparent}
+#strip i.now{outline-color:#fff}
+.btn{height:56px;border:0;border-radius:4px;background:#fff;color:#111;font-size:19px;font-weight:700;padding:0 26px}
+.btn.dk{background:var(--tile2);color:#fff}
+
+/* 4. 사진 선택 · 필터 */
+.two{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(20px,4vw,56px);align-items:center;padding:0 3vw 8px}
+#s-select .two{align-items:stretch}#s-select .pv{align-self:center}
+.pv canvas{display:block;max-height:calc(100dvh - var(--top) - var(--bot) - 16px);max-width:100%;box-shadow:0 18px 40px -16px rgba(0,0,0,.9)}
+#takes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;height:100%;overflow:hidden;align-content:center;justify-content:center}
+#takes button{position:relative;border:0;padding:0;aspect-ratio:var(--ar);background:var(--tile);overflow:hidden}
+#takes img{display:block;width:100%;height:100%;object-fit:cover}
+#takes button.on{outline:4px solid #fff;outline-offset:-4px}
+#takes button.on::after{content:attr(data-n);position:absolute;top:8px;left:8px;width:34px;height:34px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:800;font-size:18px}
+.counter{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;aspect-ratio:var(--ar);text-align:center}
+.counter small{font-size:16px;color:#ddd}
+.counter b{font-size:clamp(40px,5vw,64px);font-weight:800;letter-spacing:-.03em;line-height:1}
+.counter button{white-space:nowrap;flex:none;height:40px;margin-top:10px;border:0;background:var(--tile);border-radius:4px;padding:8px 14px;font-size:15px;color:#ddd}
+#fil{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-content:center}
+#fil button{border:0;padding:10px;background:var(--tile);border-radius:3px;display:flex;flex-direction:column;gap:8px;align-items:center;font-size:17px;font-weight:600;outline:3px solid transparent;outline-offset:-3px}
+#fil img{width:100%;aspect-ratio:var(--ar);object-fit:cover;display:block}
+#fil button.on{outline-color:#fff}
+.hint{margin:0 0 14px;font-size:22px;font-weight:600}
+
+/* 5. 완성 */
+#s-done{flex-direction:row;padding:0}
+.dl{flex:1.6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:20px}
+.dl h2,.dl p{margin:0;font-size:clamp(20px,2.2vw,26px);font-weight:600;text-align:center}
+.dl canvas{display:block;max-height:calc(100dvh - var(--top) - 170px);max-width:100%;box-shadow:0 18px 40px -16px rgba(0,0,0,.9)}
+.dr{flex:1;background:#303032;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:28px;text-align:center}
+.dr small{color:#ccc;font-size:16px}
+.dr h3{margin:0 0 10px;font-size:26px;font-weight:700}
+.dr .btn{width:100%;max-width:320px}
+.dr .note{color:var(--mute);font-size:14px;margin-top:8px}
+#qrBox{display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:8px}
+.qr{width:236px;height:236px;background:#fff;border-radius:6px;display:grid;place-items:center;color:#555;font-size:16px;text-align:center;padding:14px}
+.qr canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
+#qrState{font-size:15px;color:#ccc;margin:0;max-width:300px}
+#qrState.err{color:var(--acc)}
+.spin{width:38px;height:38px;border:4px solid #ddd;border-top-color:#111;border-radius:50%;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+dialog{max-height:92dvh;overflow:auto}
+.f input[type=text]{width:190px;height:42px;border:1px solid #444;border-radius:6px;padding:0 10px;font-size:16px;background:#1c1c1d;color:#fff}
+.f.sub{border:0;padding-top:0;color:var(--mute);font-size:14px;display:block}
+.fh{margin:18px 0 4px;font-size:15px;color:var(--acc);font-weight:700}
+
+/* 설정 */
+dialog{border:0;border-radius:10px;padding:26px;width:min(92vw,520px);background:#2a2a2c;color:#fff;box-shadow:0 30px 80px -20px #000}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog h3{margin:0 0 14px;font-size:22px}
+.f{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:10px 0;border-bottom:1px solid #3a3a3d;font-size:16px}
+.f select,.f input[type=number]{width:150px;height:42px;border:1px solid #444;border-radius:6px;padding:0 10px;font-size:16px;background:#1c1c1d;color:#fff}
+.f input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc)}
+.dact{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+.dact .btn{height:48px;font-size:17px}
+
+#toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:#fff;color:#111;padding:13px 20px;border-radius:8px;font-size:17px;font-weight:600;max-width:calc(100vw - 32px);z-index:9;text-align:center}
+#print{display:none}
+
+@media (max-aspect-ratio:1/1){
+  #styles{grid-template-rows:none;grid-auto-flow:row;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(0,1fr)}
+  .st:first-child{grid-row:span 1}
+  #live{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto}
+  .side{flex-direction:row;gap:24px}
+  .cnt b{font-size:56px}
+  #strip{flex-direction:row;justify-content:center}
+  #strip i{width:auto;height:64px}
+  .two{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);justify-items:center}
+  .two .pv{order:-1}
+  .pv canvas{max-height:44dvh}
+  #s-done{flex-direction:column}
+  .dl canvas{max-height:48dvh}
+}
+@media (max-width:700px){
+  :root{--top:64px;--bot:80px}
+  #top,#bot,.view{padding-left:12px;padding-right:12px}
+  #ttl{font-size:19px}#limit{font-size:28px}
+  #home span{display:none}
+  #nextw span{font-size:16px;padding:0 12px;height:50px}.sq{width:50px;height:50px}
+  .card{width:90vw}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{
+  html,body{overflow:visible;height:auto;background:#fff}
+  body>*{display:none!important}
+  #print{display:block!important;width:100vw;height:100vh}
+  #print img{display:block;width:100%;height:100%;object-fit:contain}
+}
+</style>
+<style id="pageSize"></style>
+</head>
+<body>
+<div id="app">
+  <header id="top" hidden>
+    <button id="home" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-4"/></svg><span>처음으로</span></button>
+    <h1 id="ttl"></h1>
+    <div id="limit" hidden></div>
+  </header>
+
+  <section id="s-start" class="view">
+    <div id="fan"></div>
+    <div class="hero"><h1>네컷 포토부스</h1><div class="tap" id="tapTxt">화면을 터치해서 시작하세요</div></div>
+    <div id="noFr" hidden><p>등록된 프레임을 읽지 못했어요.<br>프레임 PNG 파일을 직접 불러와 주세요.</p><button class="btn" id="frBtn" type="button">프레임 이미지 불러오기</button><input type="file" id="frFile" accept="image/png,image/webp" multiple hidden></div>
+    <button id="gear" type="button" aria-label="운영자 설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  </section>
+
+  <section id="s-style" class="view" hidden><div id="styles"></div></section>
+
+  <section id="s-frame" class="view" hidden><div id="frames"></div></section>
+
+  <section id="s-shoot" class="view" hidden>
+    <div id="prep">
+      <div class="card"><img id="prepImg" alt=""><div><h2>KEEP<br>THIS<br>MOMENT</h2><p>화면 속 카메라를 바라봐 주세요</p></div></div>
+      <p id="prepTxt">카메라 준비 중입니다.</p>
+      <button class="btn dk" id="upBtn" type="button" hidden>사진 불러오기</button>
+    </div>
+    <div id="live" hidden>
+      <div class="side"><div class="cnt"><b id="shotIdx">1</b><span> / <i id="shotTot">8</i></span></div><p id="shotMsg">포즈를 취해주세요</p></div>
+      <div id="stagebox"><div id="stage"><video id="cam" class="mir" playsinline muted autoplay></video><div id="big"></div><div id="flash"></div><div id="camMsg" hidden></div></div></div>
+      <div class="side"><div id="strip"></div></div>
+    </div>
+    <input type="file" id="file" accept="image/*" multiple hidden>
+  </section>
+
+  <section id="s-select" class="view" hidden>
+    <div class="two">
+      <div id="takes"></div>
+      <div class="pv"><canvas id="selCv"></canvas></div>
+    </div>
+  </section>
+
+  <section id="s-filter" class="view" hidden>
+    <div class="two">
+      <div><p class="hint">필터를 골라주세요</p><div id="fil"></div></div>
+      <div class="pv"><canvas id="filCv"></canvas></div>
+    </div>
+  </section>
+
+  <section id="s-done" class="view" hidden>
+    <div class="dl">
+      <h2>사진이 완성됐어요!</h2>
+      <canvas id="out"></canvas>
+      <p>두고 가는 물건이 없는지 꼭 확인해 주세요</p>
+    </div>
+    <div class="dr">
+      <small id="drSub">원하는 방법을 골라주세요</small>
+      <h3>지금 찍은 사진 받기</h3>
+      <div id="qrBox" hidden>
+        <div class="qr" id="qr"></div>
+        <p id="qrState"></p>
+        <button class="btn dk" id="qrRetry" type="button" hidden>다시 시도</button>
+      </div>
+      <button class="btn" id="save" type="button">사진 저장</button>
+      <button class="btn dk" id="printBtn" type="button">인쇄하기</button>
+      <button class="btn dk" id="share" type="button" hidden>공유하기</button>
+      <p class="note" id="bye"></p>
+    </div>
+  </section>
+
+  <footer id="bot" hidden>
+    <button class="sq" id="back" type="button" aria-label="이전"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button>
+    <div id="nextw"><span id="nextTxt">다음 버튼을 눌러주세요</span><button class="sq" id="next" type="button" aria-label="다음"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button></div>
+  </footer>
+</div>
+
+<dialog id="set">
+  <h3>운영자 설정</h3>
+  <div class="f"><label for="cShots">촬영 장수</label><select id="cShots"><option>4</option><option>6</option><option>8</option><option>10</option></select></div>
+  <div class="f"><label for="cTimer">한 장당 시간(초)</label><select id="cTimer"><option>3</option><option>5</option><option>8</option><option>10</option><option>15</option></select></div>
+  <div class="f"><label for="cMirror">좌우반전(거울 모드)</label><input type="checkbox" id="cMirror"></div>
+  <div class="f"><label for="cDev">카메라</label><select id="cDev"><option value="">기본 카메라</option></select></div>
+  <div class="f"><label for="cLim">화면별 제한 시간(초, 0=끄기)</label><input type="number" id="cLim" min="0" max="600" step="10"></div>
+  <div class="f"><label for="cAuto">완성되면 자동 저장</label><input type="checkbox" id="cAuto"></div>
+  <div class="f"><label for="cFs">시작할 때 전체화면</label><input type="checkbox" id="cFs"></div>
+  <p class="fh">QR로 사진 받기 (Cloudinary)</p>
+  <div class="f"><label for="cName">Cloud name</label><input type="text" id="cName" autocomplete="off" spellcheck="false" placeholder="예: dxxxxxxxx"></div>
+  <div class="f"><label for="cPreset">Upload preset</label><input type="text" id="cPreset" autocomplete="off" spellcheck="false" placeholder="예: photobooth"></div>
+  <div class="f sub">둘 다 비워두면 QR 기능이 꺼져요. 프리셋은 Signing mode를 Unsigned로 만들어야 해요.</div>
+  <div class="f"><span id="cTestMsg">입력한 값으로 업로드가 되는지 확인해요</span><button class="btn dk" id="cTest" type="button" style="height:42px;font-size:15px;padding:0 14px;white-space:nowrap">연결 테스트</button></div>
+  <div class="dact"><button class="btn dk" id="setCancel" type="button">닫기</button><button class="btn" id="setSave" type="button">저장</button></div>
+</dialog>
+<div id="toast" hidden></div>
+<div id="print"><img id="printImg" alt=""></div>
+
+<script src="frames.js"></script>
+<script src="qrcode.js"></script>
+<script>
+{
+let FR = window.PHOTOBOOTH_FRAMES || [];
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
+const FILTERS = [{id:'none', name:'원본'}, {id:'soft', name:'뽀샤시'}, {id:'mono', name:'흑백'}, {id:'film', name:'필름'}, {id:'cool', name:'쿨톤'}];
+const LAY = l => l === '1x4' ? '세로형 1×4' : l === '2x2' ? '2×2' : (l || '');
+const design = f => f.design || f.name;
+let DESIGNS = [...new Set(FR.map(design))];
+
+/* ---------- 설정 ---------- */
+let CFG = {shots:8, timer:8, mirror:true, dev:'', lim:60, auto:false, fs:false, cName:'jhjioj0j', cPreset:''};
+try { Object.assign(CFG, JSON.parse(localStorage.getItem('pb-cfg') || '{}')); } catch (e){}
+const saveCfg = () => { try { localStorage.setItem('pb-cfg', JSON.stringify(CFG)); } catch (e){} };
+// 설정 링크: 주소 끝에 #preset=프리셋이름 (선택: &cloud=클라우드이름) 을 붙여 한 번 열면 이 기기에 저장됨
+let setupMsg = '';
+(() => {
+  const h = location.hash.slice(1); if (!/(^|&)(preset|cloud)=/.test(h)) return;
+  const q = new URLSearchParams(h);
+  if (q.get('cloud')) CFG.cName = q.get('cloud').trim();
+  if (q.get('preset')) CFG.cPreset = q.get('preset').trim();
+  saveCfg();
+  history.replaceState(null, '', location.pathname + location.search);
+  setupMsg = 'QR 업로드 설정을 이 기기에 저장했어요';
+})();
+
+const S = {design:null, fr:null, info:null, takes:[], picks:[], filter:'none', scr:'start'};
+const cache = new Map();
+const video = $('#cam');
+let stream = null, camTok = 0, camOk = false, ac = null, toastT = 0, shootTok = 0;
+
+function toast(msg, ms = 2800){
+  const t = $('#toast'); t.textContent = msg; t.hidden = false;
+  clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, ms);
+}
+
+/* ---------- 화면 전환 · 제한 시간 · 하단 버튼 ---------- */
+let limT = 0;
+function limit(sec, cb){
+  clearInterval(limT);
+  const el = $('#limit');
+  if (!sec){ el.hidden = true; return; }
+  let left = sec; el.hidden = false; el.textContent = left; el.classList.remove('hurry');
+  limT = setInterval(() => {
+    left--; el.textContent = Math.max(0, left); el.classList.toggle('hurry', left <= 10);
+    if (left <= 0){ clearInterval(limT); cb && cb(); }
+  }, 1000);
+}
+let NAV = {};
+function nav(o){
+  NAV = o;
+  $('#bot').hidden = !o.back && !o.next;
+  $('#back').style.visibility = o.back ? 'visible' : 'hidden';
+  $('#nextw').hidden = !o.next;
+  $('#nextTxt').textContent = o.text || '다음 버튼을 눌러주세요';
+  nextOn(o.on !== false);
+}
+const nextOn = on => $('#nextw').classList.toggle('off', !on);
+$('#back').addEventListener('click', () => NAV.back && NAV.back());
+$('#next').addEventListener('click', () => NAV.next && !$('#nextw').classList.contains('off') && NAV.next());
+
+const ENTER = {};
+function go(scr){
+  S.scr = scr; limit(0); shootTok++; nav({});
+  ['start','style','frame','shoot','select','filter','done'].forEach(n => $('#s-' + n).hidden = n !== scr);
+  $('#top').hidden = scr === 'start';
+  resetHome();
+  if (scr !== 'shoot') stopCam();
+  ENTER[scr]();
+}
+const title = t => $('#ttl').textContent = t;
+
+/* ---------- 시작 ---------- */
+function noFrames(){ const none = !FR.length; $('#noFr').hidden = !none; $('#tapTxt').hidden = none; }
+$('#frBtn').addEventListener('click', () => $('#frFile').click());
+$('#frFile').addEventListener('change', async e => {
+  const files = [...e.target.files]; e.target.value = '';
+  const list = [];
+  for (const f of files){
+    const src = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(f); });
+    const img = await loadImg(src).catch(() => null); if (!img) continue;
+    const base = f.name.replace(/\.[^.]+$/, '');
+    const layout = img.naturalHeight / img.naturalWidth >= 2.2 ? '1x4' : '2x2';
+    const name = base.replace(/[-_ ]?(1x4|2x2|4x1)$/i, '') || base;
+    list.push({id: 'u' + list.length + '-' + base, name, layout, src});
+  }
+  if (!list.length) return toast('프레임 이미지를 읽지 못했어요');
+  FR = list; DESIGNS = [...new Set(FR.map(design))];
+  go('start'); toast(`프레임 ${FR.length}개를 불러왔어요. 화면을 터치해서 시작하세요`);
+});
+ENTER.start = () => {
+  noFrames();
+  Object.assign(S, {design:null, fr:null, info:null, takes:[], picks:[], filter:'none'});
+  const list = DESIGNS.slice(0, 3).map(d => FR.find(f => design(f) === d && f.layout === '2x2') || FR.find(f => design(f) === d));
+  const mid = (list.length - 1) / 2;
+  $('#fan').innerHTML = list.map((f, i) => `<img src="${esc(f.src)}" alt="" style="transform:translateX(-50%) rotate(${(i - mid) * 13}deg) translateY(${Math.abs(i - mid) * 18}px);z-index:${i === Math.round(mid) ? 3 : 1}">`).join('');
+};
+$('#s-start').addEventListener('click', e => {
+  if (e.target.closest('#gear') || e.target.closest('#noFr')) return;
+  if (!FR.length) return;
+  unlockAudio();
+  if (CFG.fs && !document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+  go('style');
+});
+
+/* ---------- 1. 스타일(디자인) 선택 ---------- */
+ENTER.style = () => {
+  title('스타일 선택');
+  $('#styles').innerHTML = DESIGNS.map(d => {
+    const fs = FR.filter(f => design(f) === d), n = fs.length;
+    const imgs = fs.slice(0, 2).map((f, i) => `<img src="${esc(f.src)}" alt="" style="transform:rotate(${n > 1 ? (i ? 9 : -9) : -8}deg) translateX(${n > 1 ? (i ? 22 : -22) : 0}%)">`).join('');
+    return `<button class="st" type="button" data-d="${esc(d)}"><span class="pics">${imgs}</span><b>${esc(d)}<small>프레임 ${n}종</small></b></button>`;
+  }).join('');
+  nav({back: () => go('start')});
+  limit(CFG.lim, () => { S.design = DESIGNS[0]; go('frame'); });
+};
+$('#styles').addEventListener('click', e => {
+  const b = e.target.closest('.st'); if (!b) return;
+  S.design = b.dataset.d; go('frame');
+});
+
+/* ---------- 2. 프레임 선택 ---------- */
+ENTER.frame = () => {
+  title(S.design);
+  S.fr = null; S.info = null;
+  renderFrames();
+  nav({back: () => go('style'), next: () => S.info && go('shoot'), on: false});
+  limit(CFG.lim, async () => {
+    if (!S.fr) await selectFrame(FR.find(f => design(f) === S.design).id);
+    if (S.scr === 'frame' && S.info) go('shoot');
+  });
+};
+function renderFrames(){
+  $('#frames').innerHTML = FR.filter(f => design(f) === S.design).map(f => `
+    <button class="fc${S.fr && S.fr.id === f.id ? ' on' : ''}" type="button" data-id="${esc(f.id)}">
+      <div class="im"><img src="${esc(f.src)}" alt=""></div><i>${esc(LAY(f.layout))}</i><span>${esc(f.name)}</span>
+    </button>`).join('');
+}
+async function selectFrame(id){
+  const fr = FR.find(f => f.id === id); if (!fr) return;
+  S.fr = fr; S.info = null; renderFrames(); nextOn(false);
+  try {
+    const info = await analyze(fr);
+    if (S.fr !== fr) return;
+    S.info = info; nextOn(true);
+  } catch (err){
+    console.error(err); S.fr = null; renderFrames();
+    toast(err.message === 'TAINT'
+      ? '파일을 직접 열어서 프레임을 읽을 수 없어요. photobooth.html(단일 파일 버전)을 쓰거나 웹서버로 열어주세요.'
+      : '프레임을 불러오지 못했어요: ' + (err.message || err), 6000);
+  }
+}
+$('#frames').addEventListener('click', e => { const b = e.target.closest('.fc'); if (b) selectFrame(b.dataset.id); });
+
+/* ---------- 프레임 분석: 투명(또는 흰색) 칸 자동 인식 ---------- */
+function loadImg(src){
+  return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('이미지 로드 실패')); i.src = src; });
+}
+function findSlots(W, H, test){
+  const N = W * H, lab = new Int32Array(N), st = new Int32Array(N), keep = [];
+  const minA = N * 0.012; let L = 0;
+  for (let s = 0; s < N; s++){
+    if (lab[s] || !test(s)) continue;
+    L++; let sp = 0, area = 0; st[sp++] = s; lab[s] = L;
+    while (sp){
+      const p = st[--sp], x = p % W; area++;
+      let q;
+      if (x > 0 && !lab[q = p - 1] && test(q)) { lab[q] = L; st[sp++] = q; }
+      if (x < W - 1 && !lab[q = p + 1] && test(q)) { lab[q] = L; st[sp++] = q; }
+      if (p >= W && !lab[q = p - W] && test(q)) { lab[q] = L; st[sp++] = q; }
+      if (p < N - W && !lab[q = p + W] && test(q)) { lab[q] = L; st[sp++] = q; }
+    }
+    if (area >= minA && area < N * 0.6) keep.push(L);
+  }
+  const idx = new Int16Array(L + 1).fill(-1);
+  keep.forEach((l, i) => idx[l] = i);
+  const rows = keep.map(() => new Int32Array(H)), cols = keep.map(() => new Int32Array(W));
+  for (let p = 0; p < N; p++){
+    const k = idx[lab[p]];
+    if (k >= 0) { rows[k][(p / W) | 0]++; cols[k][p % W]++; }
+  }
+  const span = a => { let m = 0; for (const v of a) if (v > m) m = v; let i = 0, j = a.length - 1; while (a[i] < m * .5) i++; while (a[j] < m * .5) j--; return [i, j]; };
+  const slots = keep.map((l, k) => { const [y0, y1] = span(rows[k]), [x0, x1] = span(cols[k]); return {x:x0, y:y0, w:x1 - x0 + 1, h:y1 - y0 + 1}; });
+  slots.sort((a, b) => Math.abs(a.y - b.y) < Math.min(a.h, b.h) / 2 ? a.x - b.x : a.y - b.y);
+  return {slots, lab, idx};
+}
+async function analyze(fr){
+  if (cache.has(fr.id)) return cache.get(fr.id);
+  const img = await loadImg(fr.src);
+  const W = img.naturalWidth, H = img.naturalHeight;
+  const ov = mk(W, H), x = ov.getContext('2d', {willReadFrequently:true});
+  x.drawImage(img, 0, 0);
+  let id;
+  try { id = x.getImageData(0, 0, W, H); } catch (e) { throw new Error('TAINT'); }
+  const d = id.data;
+  let r = findSlots(W, H, p => d[p * 4 + 3] < 128);
+  if (!r.slots.length){
+    const T = fr.whiteThreshold || 235;
+    r = findSlots(W, H, p => { const i = p * 4; return d[i] >= T && d[i + 1] >= T && d[i + 2] >= T; });
+    const N = W * H, isIn = p => r.idx[r.lab[p]] >= 0;
+    for (let p = 0; p < N; p++){
+      if (!isIn(p)) continue;
+      d[p * 4 + 3] = 0;
+      for (const q of [p - 1, p + 1, p - W, p + W]){
+        if (q < 0 || q >= N || isIn(q)) continue;
+        const i = q * 4, m = Math.min(d[i], d[i + 1], d[i + 2]);
+        if (m >= 190) d[i + 3] = Math.min(d[i + 3], Math.round(255 * (255 - m) / 65));
+      }
+    }
+    x.putImageData(id, 0, 0);
+  }
+  if (!r.slots.length) throw new Error('사진 칸(투명 또는 흰색 영역)을 찾지 못했어요');
+  const ps = Math.min(1, 1100 / H);
+  const pov = mk(W * ps, H * ps); pov.getContext('2d').drawImage(ov, 0, 0, pov.width, pov.height);
+  const pad = Math.max(3, Math.round(Math.min(W, H) * 0.004));
+  const info = {W, H, ov, pov, ps, slots: r.slots.map(s => ({x:s.x - pad, y:s.y - pad, w:s.w + pad * 2, h:s.h + pad * 2}))};
+  cache.set(fr.id, info);
+  return info;
+}
+
+/* ---------- 그리기 ---------- */
+function cover(ctx, src, sw, sh, r){
+  const k = Math.max(r.w / sw, r.h / sh), cw = r.w / k, ch = r.h / k;
+  ctx.drawImage(src, (sw - cw) / 2, (sh - ch) / 2, cw, ch, r.x, r.y, r.w, r.h);
+}
+function filtered(shot, f){
+  if (f === 'none') return shot;
+  shot._f = shot._f || {};
+  if (shot._f[f]) return shot._f[f];
+  const c = mk(shot.width, shot.height), x = c.getContext('2d');
+  x.drawImage(shot, 0, 0);
+  const id = x.getImageData(0, 0, c.width, c.height), d = id.data;
+  const cl = v => v < 0 ? 0 : v > 255 ? 255 : v;
+  for (let i = 0; i < d.length; i += 4){
+    let r = d[i], g = d[i + 1], b = d[i + 2];
+    if (f === 'mono'){ let y = .299 * r + .587 * g + .114 * b; y = (y - 128) * 1.12 + 132; r = g = b = y; }
+    else if (f === 'soft'){ r = r * .86 + 46; g = g * .86 + 38; b = b * .86 + 40; }
+    else if (f === 'film'){ r = (r - 128) * .9 + 140; g = (g - 128) * .9 + 132; b = (b - 128) * .82 + 116; }
+    else if (f === 'cool'){ r = r * .94 + 2; g = g * .99 + 6; b = b * 1.04 + 16; }
+    d[i] = cl(r); d[i + 1] = cl(g); d[i + 2] = cl(b);
+  }
+  x.putImageData(id, 0, 0);
+  return shot._f[f] = c;
+}
+const picked = () => S.picks.map(k => k >= 0 ? S.takes[k] : null);
+function compose(cv, scale, photos, filter){
+  const I = S.info, ctx = cv.getContext('2d');
+  cv.width = Math.round(I.W * scale); cv.height = Math.round(I.H * scale);
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+  I.slots.forEach((s, i) => {
+    const r = {x:s.x * scale, y:s.y * scale, w:s.w * scale, h:s.h * scale};
+    if (photos[i]){
+      const src = filtered(photos[i], filter || 'none');
+      cover(ctx, src, src.width, src.height, r);
+    } else {
+      ctx.fillStyle = '#f1f1f1'; ctx.fillRect(r.x, r.y, r.w, r.h);
+    }
+  });
+  ctx.drawImage(scale === I.ps ? I.pov : I.ov, 0, 0, cv.width, cv.height);
+}
+function thumb(c, w = 360){
+  const k = w / c.width, t = mk(w, c.height * k);
+  t.getContext('2d').drawImage(c, 0, 0, t.width, t.height);
+  return t.toDataURL('image/jpeg', .82);
+}
+
+/* ---------- 카메라 ---------- */
+let camErr = '';
+async function startCam(){
+  camErr = '';
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    camErr = '이 주소에서는 카메라를 쓸 수 없어요. https 주소나 localhost로 열어주세요.'; return false;
+  }
+  stopCam();
+  const my = ++camTok;
+  const v = {width:{ideal:1920}, height:{ideal:1080}};
+  try {
+    let st;
+    try { st = await navigator.mediaDevices.getUserMedia({audio:false, video: CFG.dev ? {...v, deviceId:{exact:CFG.dev}} : {...v, facingMode:'user'}}); }
+    catch (e){ if (!CFG.dev || e.name === 'NotAllowedError') throw e; st = await navigator.mediaDevices.getUserMedia({audio:false, video:v}); }
+    if (my !== camTok || S.scr !== 'shoot'){ st.getTracks().forEach(t => t.stop()); return false; }
+    stream = st; video.srcObject = st;
+    await video.play().catch(() => {});
+    for (let k = 0; k < 50 && !video.videoWidth; k++) await sleep(100);
+    if (my !== camTok) return false;
+    camOk = !!video.videoWidth;
+    if (!camOk) camErr = '카메라 화면을 받지 못했어요.';
+    return camOk;
+  } catch (e){
+    if (my !== camTok) return false;
+    console.error(e); camOk = false;
+    camErr = e.name === 'NotAllowedError'
+      ? '카메라 권한이 거부됐어요. 주소창에서 카메라를 허용한 뒤 새로고침해 주세요.'
+      : '카메라를 찾지 못했어요. 연결을 확인해 주세요.';
+    return false;
+  }
+}
+function stopCam(){
+  camTok++;
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  stream = null; camOk = false; video.srcObject = null;
+}
+
+/* ---------- 소리 ---------- */
+function unlockAudio(){ try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (e){} }
+function beep(freq = 880, dur = .09, vol = .18){
+  if (!ac) return;
+  try {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.frequency.value = freq;
+    g.gain.setValueAtTime(vol, ac.currentTime); g.gain.exponentialRampToValueAtTime(.0001, ac.currentTime + dur);
+    o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + dur);
+  } catch (e){}
+}
+function shutter(){
+  if (!ac) return;
+  try {
+    const n = ac.sampleRate * .13, buf = ac.createBuffer(1, n, ac.sampleRate), ch = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 3;
+    const src = ac.createBufferSource(), g = ac.createGain(); g.gain.value = .55;
+    src.buffer = buf; src.connect(g).connect(ac.destination); src.start();
+  } catch (e){}
+}
+
+/* ---------- 3. 카메라 준비 + 촬영 ---------- */
+const nShots = () => Math.max(CFG.shots, S.info ? S.info.slots.length : 4);
+function fitStage(){
+  const box = $('#stagebox'), s0 = S.info && S.info.slots[0]; if (!s0) return;
+  const ar = s0.w / s0.h, bw = box.clientWidth, bh = box.clientHeight;
+  if (!bw || !bh) return;
+  let w = bw, h = w / ar; if (h > bh){ h = bh; w = h * ar; }
+  Object.assign($('#stage').style, {width: w + 'px', height: h + 'px'});
+}
+const ro = new ResizeObserver(fitStage); ro.observe($('#stagebox'));
+function renderStrip(){
+  $('#strip').innerHTML = Array.from({length:nShots()}, (_, i) => {
+    const t = S.takes[i];
+    return `<i class="${i === S.takes.length ? 'now' : ''}"${t ? ` style="background-image:url(${t._th})"` : ''}></i>`;
+  }).join('');
+}
+ENTER.shoot = async () => {
+  const tok = shootTok;
+  S.takes = []; S.picks = [];
+  const s0 = S.info.slots[0];
+  document.documentElement.style.setProperty('--ar', (s0.w / s0.h).toFixed(4));
+  title('촬영');
+  $('#prep').hidden = false; $('#live').hidden = true; $('#upBtn').hidden = true;
+  $('#prepImg').src = S.fr.src;
+  $('#prepTxt').textContent = '카메라 준비 중입니다.';
+  nav({back: () => go('frame')});
+  video.classList.toggle('mir', CFG.mirror);
+  // 준비 화면 카운트다운과 카메라 켜기를 동시에
+  const prepSec = 5;
+  const el = $('#limit'); el.hidden = false; el.classList.remove('hurry');
+  const camP = startCam();
+  for (let s = prepSec; s > 0; s--){ if (tok !== shootTok) return; el.textContent = s; await sleep(1000); }
+  const ok = await camP;
+  if (tok !== shootTok) return;
+  if (!ok){
+    el.hidden = true;
+    $('#prepTxt').textContent = camErr + ' 사진을 불러와서 진행할 수 있어요.';
+    $('#upBtn').hidden = false;
+    return;
+  }
+  nav({});
+  $('#prep').hidden = true; $('#live').hidden = false; fitStage();
+  const n = nShots();
+  $('#shotTot').textContent = n; $('#big').textContent = '';
+  renderStrip();
+  for (let k = 0; k < n; k++){
+    $('#shotIdx').textContent = k + 1;
+    $('#shotMsg').textContent = k === n - 1 ? '마지막 컷이에요!' : '포즈를 취해주세요';
+    for (let s = CFG.timer; s > 0; s--){
+      if (tok !== shootTok) return;
+      el.textContent = s; el.classList.toggle('hurry', s <= 3);
+      if (s <= 3){ const b = $('#big'); b.textContent = s; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); beep(s === 1 ? 1320 : 880); }
+      await sleep(1000);
+    }
+    if (tok !== shootTok || !camOk) return;
+    $('#big').textContent = ''; el.textContent = 0;
+    const c = grab(); c._th = thumb(c, 200); S.takes.push(c);
+    shutter(); const f = $('#flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');
+    renderStrip();
+    await sleep(900);
+  }
+  if (tok === shootTok){ $('#shotMsg').textContent = '촬영 끝!'; await sleep(600); if (tok === shootTok) go('select'); }
+};
+function grab(){
+  const s = S.info.slots[0], c = mk(s.w, s.h), x = c.getContext('2d');
+  if (CFG.mirror){ x.translate(c.width, 0); x.scale(-1, 1); }
+  cover(x, video, video.videoWidth, video.videoHeight, {x:0, y:0, w:c.width, h:c.height});
+  return c;
+}
+$('#upBtn').addEventListener('click', () => $('#file').click());
+$('#file').addEventListener('change', async e => {
+  const files = [...e.target.files]; e.target.value = '';
+  const need = S.info.slots.length;
+  if (files.length < need){ toast(`사진을 ${need}장 이상 골라주세요`); return; }
+  S.takes = [];
+  for (const f of files){
+    const url = URL.createObjectURL(f);
+    try {
+      const img = await loadImg(url), s = S.info.slots[0], c = mk(s.w, s.h);
+      cover(c.getContext('2d'), img, img.naturalWidth, img.naturalHeight, {x:0, y:0, w:c.width, h:c.height});
+      c._th = thumb(c, 200); S.takes.push(c);
+    } catch (err){}
+    URL.revokeObjectURL(url);
+  }
+  if (S.takes.length >= need) go('select'); else toast('사진을 읽지 못했어요');
+});
+
+/* ---------- 4. 사진 선택 ---------- */
+ENTER.select = () => {
+  title('사진 선택');
+  const n = S.info.slots.length;
+  S.picks = new Array(n).fill(-1);
+  $('#takes').innerHTML = S.takes.map((t, i) => `<button type="button" data-i="${i}"><img src="${t._th}" alt="${i + 1}번째 사진"></button>`).join('')
+    + `<div class="counter"><small>사진을 골라주세요</small><b id="cntTxt">0/${n}</b><button type="button" id="autoPick">자동 선택</button></div>`;
+  drawSel(); fitTakes();
+  limit(CFG.lim, () => { autoPick(); go('filter'); });
+};
+function fitTakes(){
+  const el = $('#takes'); if (!el || $('#s-select').hidden || !S.info) return;
+  const s0 = S.info.slots[0], ar = s0.w / s0.h, n = el.children.length, g = 6;
+  const W = el.clientWidth, H = el.clientHeight; if (!W || !H) return;
+  let best = 0, bc = 3;
+  for (let c = 1; c <= 6; c++){
+    const r = Math.ceil(n / c), w = Math.min((W - g * (c - 1)) / c, (H - g * (r - 1)) / r * ar);
+    if (w > best){ best = w; bc = c; }
+  }
+  el.style.gridTemplateColumns = `repeat(${bc}, ${Math.floor(best)}px)`;
+}
+new ResizeObserver(fitTakes).observe($('#takes'));
+function drawSel(){
+  compose($('#selCv'), S.info.ps, picked());
+  document.querySelectorAll('#takes button[data-i]').forEach(b => {
+    const p = S.picks.indexOf(+b.dataset.i);
+    b.classList.toggle('on', p >= 0); b.dataset.n = p + 1;
+  });
+  const done = S.picks.filter(k => k >= 0).length;
+  $('#cntTxt').textContent = `${done}/${S.picks.length}`;
+  if (done === S.picks.length) nav({next: () => go('filter')});
+  else nav({});
+}
+function autoPick(){
+  const used = new Set(S.picks), free = S.takes.map((_, i) => i).filter(i => !used.has(i));
+  const step = free.length / Math.max(1, S.picks.filter(k => k < 0).length);
+  let j = 0;
+  S.picks = S.picks.map(k => k >= 0 ? k : (free[Math.floor(j++ * step)] ?? 0));
+  if (S.scr === 'select') drawSel();
+}
+$('#takes').addEventListener('click', e => {
+  if (e.target.id === 'autoPick') return autoPick();
+  const b = e.target.closest('button[data-i]'); if (!b) return;
+  const i = +b.dataset.i, p = S.picks.indexOf(i);
+  if (p >= 0) S.picks[p] = -1;
+  else { const e2 = S.picks.indexOf(-1); if (e2 < 0) { toast('다 골랐어요! 바꾸려면 고른 사진을 다시 눌러 빼주세요'); return; } S.picks[e2] = i; }
+  drawSel();
+});
+$('#selCv').addEventListener('click', e => {
+  const cv = e.currentTarget, rc = cv.getBoundingClientRect(), k = S.info.W / rc.width;
+  const x = (e.clientX - rc.left) * k, y = (e.clientY - rc.top) * k;
+  const i = S.info.slots.findIndex(s => x >= s.x && x <= s.x + s.w && y >= s.y && y <= s.y + s.h);
+  if (i >= 0 && S.picks[i] >= 0){ S.picks[i] = -1; drawSel(); }
+});
+
+/* ---------- 5. 필터 ---------- */
+ENTER.filter = () => {
+  title('필터 선택');
+  const p0 = S.takes[S.picks[0]];
+  $('#fil').innerHTML = FILTERS.map(f => `<button type="button" data-f="${f.id}"><img src="${thumb(filtered(p0, f.id), 220)}" alt="">${f.name}</button>`).join('');
+  drawFil();
+  nav({back: () => go('select'), next: () => go('done')});
+  limit(CFG.lim, () => go('done'));
+};
+function drawFil(){
+  compose($('#filCv'), S.info.ps, picked(), S.filter);
+  document.querySelectorAll('#fil button').forEach(b => b.classList.toggle('on', b.dataset.f === S.filter));
+}
+$('#fil').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.filter = b.dataset.f; drawFil(); });
+
+/* ---------- 6. 완성 ---------- */
+const out = $('#out');
+ENTER.done = () => {
+  title('');
+  compose(out, 1, picked(), S.filter);
+  const W = S.info.W, H = S.info.H;
+  $('#pageSize').textContent = `@page{size:${(W / 500).toFixed(2)}in ${(H / 500).toFixed(2)}in;margin:0}`;
+  $('#share').hidden = !navigator.canShare;
+  const left = CFG.lim ? Math.max(CFG.lim, 60) : 0;
+  $('#bye').textContent = left ? `${left}초 뒤 처음 화면으로 돌아가요` : '';
+  limit(left, () => go('start'));
+  if (CFG.auto) save();
+  const qrOn = !!(CFG.cName && CFG.cPreset);
+  $('#qrBox').hidden = !qrOn;
+  $('#drSub').textContent = qrOn ? '휴대폰 카메라로 QR을 찍어주세요' : '원하는 방법을 골라주세요';
+  if (qrOn) upload();
+};
+
+/* ---------- QR 업로드 (Cloudinary, 서버 없이) ---------- */
+let upTok = 0;
+const cloudUrl = () => `https://api.cloudinary.com/v1_1/${encodeURIComponent(CFG.cName.trim())}/image/upload`;
+async function sendToCloud(fileBlob, tag){
+  const fd = new FormData();
+  fd.append('file', fileBlob, 'photo.jpg');
+  fd.append('upload_preset', CFG.cPreset.trim());
+  fd.append('tags', tag);
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 40000);
+  try {
+    const res = await fetch(cloudUrl(), {method:'POST', body:fd, signal:ctl.signal});
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok || !j.secure_url) throw new Error((j.error && j.error.message) || ('HTTP ' + res.status));
+    return j.secure_url;
+  } catch (e){
+    throw new Error(e.name === 'AbortError' ? '시간 초과' : e.message === 'Failed to fetch' ? '인터넷 연결 확인' : e.message);
+  } finally { clearTimeout(t); }
+}
+function qrState(html, err){ const p = $('#qrState'); p.textContent = html; p.classList.toggle('err', !!err); }
+async function upload(){
+  const tok = ++upTok;
+  $('#qr').innerHTML = '<div class="spin"></div>'; $('#qrRetry').hidden = true;
+  qrState('사진을 올리는 중이에요…');
+  try {
+    const b = await new Promise(r => out.toBlob(r, 'image/jpeg', .92));
+    const url = await sendToCloud(b, 'photobooth');
+    if (tok !== upTok || S.scr !== 'done') return;
+    drawQR(url);
+    qrState('QR을 찍으면 사진이 열려요. 길게 눌러 저장하세요');
+  } catch (e){
+    if (tok !== upTok || S.scr !== 'done') return;
+    $('#qr').textContent = 'QR을 만들지 못했어요';
+    qrState('업로드 실패: ' + e.message, true);
+    $('#qrRetry').hidden = false;
+  }
+}
+$('#qrRetry').addEventListener('click', upload);
+function drawQR(url){
+  const q = qrcode(0, 'M'); q.addData(url); q.make();
+  const n = q.getModuleCount(), m = 2, k = 8, c = mk((n + m * 2) * k, (n + m * 2) * k), x = c.getContext('2d');
+  x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.fillStyle = '#000';
+  for (let r = 0; r < n; r++) for (let col = 0; col < n; col++) if (q.isDark(r, col)) x.fillRect((col + m) * k, (r + m) * k, k, k);
+  c.dataset.url = url;
+  $('#qr').replaceChildren(c);
+}
+const fname = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return `photobooth_${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}.png`; };
+const blob = () => new Promise(r => out.toBlob(r, 'image/png'));
+async function save(){
+  const b = await blob(), a = document.createElement('a');
+  a.href = URL.createObjectURL(b); a.download = fname();
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  toast('사진을 저장했어요');
+}
+$('#save').addEventListener('click', save);
+$('#printBtn').addEventListener('click', async () => {
+  const img = $('#printImg'), b = await blob();
+  if (img.src.startsWith('blob:')) URL.revokeObjectURL(img.src);
+  img.src = URL.createObjectURL(b);
+  await img.decode().catch(() => {});
+  window.print();
+});
+$('#share').addEventListener('click', async () => {
+  try {
+    const f = new File([await blob()], fname(), {type:'image/png'});
+    if (navigator.canShare({files:[f]})) await navigator.share({files:[f], title:'네컷 사진'});
+    else toast('이 기기에서는 공유를 지원하지 않아요');
+  } catch (e){ if (e.name !== 'AbortError') toast('공유하지 못했어요'); }
+});
+
+/* ---------- 처음으로(두 번 눌러 확인) ---------- */
+let homeT = 0;
+function resetHome(){ clearTimeout(homeT); const h = $('#home'); h.classList.remove('warn'); h.querySelector('span').textContent = '처음으로'; }
+$('#home').addEventListener('click', () => {
+  const h = $('#home');
+  if (h.classList.contains('warn') || S.scr === 'done' || S.scr === 'style') return go('start');
+  h.classList.add('warn'); h.querySelector('span').textContent = '한 번 더 누르면 처음으로';
+  homeT = setTimeout(resetHome, 3000);
+});
+
+/* ---------- 운영자 설정 ---------- */
+const dlg = $('#set');
+$('#gear').addEventListener('click', async e => {
+  e.stopPropagation();
+  $('#cShots').value = CFG.shots; $('#cTimer').value = CFG.timer; $('#cMirror').checked = CFG.mirror;
+  $('#cLim').value = CFG.lim; $('#cAuto').checked = CFG.auto; $('#cFs').checked = CFG.fs;
+  $('#cName').value = CFG.cName; $('#cPreset').value = CFG.cPreset; $('#cTestMsg').textContent = '입력한 값으로 업로드가 되는지 확인해요';
+  const sel = $('#cDev');
+  try {
+    let devs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
+    if (devs.length && !devs[0].label){
+      const st = await navigator.mediaDevices.getUserMedia({video:true}).catch(() => null);
+      if (st){ devs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput'); st.getTracks().forEach(t => t.stop()); }
+    }
+    sel.innerHTML = '<option value="">기본 카메라</option>' + devs.map((d, i) => `<option value="${esc(d.deviceId)}">${esc(d.label || '카메라 ' + (i + 1))}</option>`).join('');
+  } catch (err){}
+  sel.value = CFG.dev;
+  dlg.showModal();
+});
+$('#setCancel').addEventListener('click', () => dlg.close());
+$('#cTest').addEventListener('click', async () => {
+  const msg = $('#cTestMsg'), keep = [CFG.cName, CFG.cPreset];
+  CFG.cName = $('#cName').value.trim(); CFG.cPreset = $('#cPreset').value.trim();
+  if (!CFG.cName || !CFG.cPreset){ msg.textContent = 'Cloud name과 Upload preset을 입력해 주세요'; [CFG.cName, CFG.cPreset] = keep; return; }
+  msg.textContent = '테스트 중…';
+  try {
+    const c = mk(40, 40), x = c.getContext('2d'); x.fillStyle = '#ff7a1a'; x.fillRect(0, 0, 40, 40);
+    const b = await new Promise(r => c.toBlob(r, 'image/jpeg', .9));
+    await sendToCloud(b, 'photobooth-test');
+    msg.textContent = '✓ 연결 성공! "저장"을 눌러주세요';
+  } catch (e){ msg.textContent = '✗ 실패: ' + e.message; }
+  [CFG.cName, CFG.cPreset] = keep;
+});
+$('#setSave').addEventListener('click', () => {
+  CFG.shots = +$('#cShots').value; CFG.timer = +$('#cTimer').value; CFG.mirror = $('#cMirror').checked;
+  CFG.dev = $('#cDev').value; CFG.lim = Math.max(0, +$('#cLim').value || 0); CFG.auto = $('#cAuto').checked; CFG.fs = $('#cFs').checked;
+  CFG.cName = $('#cName').value.trim(); CFG.cPreset = $('#cPreset').value.trim();
+  saveCfg(); dlg.close(); toast('설정을 저장했어요');
+});
+
+go('start');
+if (setupMsg) toast(setupMsg, 4000);
+}
+</script>
+</body>
+</html>
