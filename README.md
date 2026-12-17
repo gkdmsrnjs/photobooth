@@ -40,3 +40,8 @@
 
 ## 오프라인용 단일 파일
 `python3 build_standalone.py` → 프레임까지 들어간 `photobooth.html` 하나가 만들어집니다 (인터넷 없이 더블클릭으로 실행, QR 제외).
+
+## 글꼴
+
+- 제목 "대대네컷": 평창 평화체 Light (평창군 무료 글꼴). 쓰이는 세 글자(대·네·컷)만 잘라서 `index.html` 안에 넣었어요.
+- 나머지 글자: Pretendard

@@ -39,10 +39,10 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 
 /* 시작 */
 #s-start{position:relative;align-items:center;justify-content:center;gap:5vh;cursor:pointer;background:radial-gradient(90% 70% at 50% 30%,#2e2e31 0%,#141415 100%);overflow:hidden;padding:0}
-#fan{position:relative;height:54vh;width:min(92vw,860px);pointer-events:none}
-#fan img{position:absolute;left:50%;bottom:0;height:100%;box-shadow:0 30px 70px -20px rgba(0,0,0,.8);transform-origin:50% 120%}
 .hero{text-align:center}
-.hero h1{margin:0;font-size:clamp(44px,6.6vw,80px);font-weight:800;letter-spacing:-.05em;line-height:1}
+/* 평창 평화체 Light (평창군 무료 글꼴) — '대네컷' 세 글자만 담은 작은 파일 */
+@font-face{font-family:'PCPeaceTitle';font-weight:300;src:url(data:font/woff2;base64,d09GMgABAAAAAATgAA4AAAAACdQAAASNAAEAQgAAAAAAAAAAAAAAAAAAAAAAAAAABmAARAgWCYJzEQgKhHCERgE2AiQDDAsKAAQgBYY6ByAMThuoCAAeg23bKeLw8ok4EIfansXU4uG//dL7ZiZIEkhlf1BFJiUkoVDVAammQpHbEyGroipJ6EZn/0+n/hMZQ6i8lwuBzWWVZQfxyrajANFWpbh2oqlTgK6ME+MINPUl//0L/e/3W/Uf8MQQiXanM4RCJhIqpbyLX1hRSWI+nZLWu2g37et5QyGFNV2rUBAeimF7TpHPXkHOx1Am8FqTylQDe/nz4wJ7ZAKkDpaF1xbey+ltORi2/Eh8+C/jlbVRlO9GCxAQG8x7jAEkZAxiRbFz5rNp1SrxY2rew38NY8sDrwuSzZjw7wxykgCb90i9AOmXpjpAtZeC7tCpWYQOEYpWqoM8fIZOvnjBRKEKY1eDPIP2zVBMRaHpOBPFVtg9wya5S6sTCFbH1N01Knbjek/NDJdEbDxEUYkFzyg71fAMLT8VN7NMRHGUQsh6E8Vh6TkVoagUN6LoG7nd+b+J4qs8PJOTi6tLqmfGZXFmWSZiXBx2zVwuPvWblOVCQjzzhd0yXzvSELlvaAqF6ZajRUqW9eSW1oK8UjUNCXEzT3ubqE6SmYm6fAUMMG4pplD7skkuisaLzcnxkhKrYtW4iIhxRDZRuiqvrNola9T1+0yARIMAUEArWnAUuA1AIY4CWZI6tZzRP1qzt9kw9TTL9Ud6vaYjGwQ9q0d1taWvgzGULRj9IGPx7Fu3+jTWiPy4EQHHH8UYkIG7Wbq43KC0117TT72L7pV6edWpMpdIcwcY71WpUFr+71y8wvdpyn4n+Y5qz3m9LAmnCp1lX8Yj3vD8gZbXmfu7SndPO5f28SVD15xsEL973+MLklESX5T27F0t375tvKKwLGN1FA4BNNSFzQ2EW8J6rbDOMsKhG6ebOwOJDS0ECOBPP8toSHhf8DrKiAB/+EOHQAmkAmNvDIJ7WG1A8UoRXvAwasZY2r5rWE2aIYWdeh0EREiEr2YoBQMo/NnCUn5ARaiERpeGSIjgsTFzZwUKFgOOQH24hVu3cHOWwF7w4PODN6Ye6OvPCokuCJnTmKMQZRZTYi6OR+yTY+esNkAIW77eXLDsDZD+aHXsN/i9b+0Mf+crgSuv/lxq83W0SSDIPzffgvLJw+JlBsjy2Sl/8zKfhGLF3BBK+MMCQIB2kvIP0O0rVhQd8ATIFGZ1UtLtS322JWZ58aMmS75TsypSqcWDKKdWI3GV2hyId9RhMZmXdxL1ik/73q+PPk3Cdm3aDejUoE69bthpmJ2VnR1WbICiTas629Xz9DSOlh7KttsAM2yrZs0wWrprisJD2bteihpmzMpiimz3UfLzcf4DpRR1ejTz6GRjZmVjtQEhy4FtQJ1e/U2o7O7UpSFmJaZztunRoFmNM2AOjk1z5Fn4V6YbTqjSA0/fTh41FC0HpwnWpvb0hWjQVi1Tvk1fJzlctY85trtNAyz1aWAyAIF9kSl5emqB5fY1adSg1V6dzYPnLWtTT6FI9+pst55F3zf3LtgC3wZbzmP62RWzllCNRXYX1EHNWUhINSRoDODSReeU2MJMBFproA6C3DnpLFbRUqPgbxEA) format('woff2')}
+.hero h1{margin:0;font-family:'PCPeaceTitle',Pretendard,sans-serif;font-size:clamp(72px,11vw,150px);font-weight:300;letter-spacing:-.02em;line-height:1.35;color:#fff}
 .tap{margin-top:22px;font-size:clamp(19px,2.2vw,26px);color:#ddd;animation:blink 1.6s ease-in-out infinite}
 @keyframes blink{50%{opacity:.35}}
 #noFr{text-align:center;color:#ddd;font-size:18px}#noFr p{margin:0 0 14px}
@@ -73,7 +73,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 .card{position:relative;overflow:hidden;width:min(64vw,700px);aspect-ratio:16/10;background:#222;color:#fff;display:flex;align-items:center;justify-content:center;text-align:center}
 .cbg{position:absolute;inset:0;background:center/auto 100% repeat-x;filter:brightness(.5)}
 .ctx{position:relative}
-.card h2{margin:0;font-size:clamp(44px,6vw,84px);font-weight:900;letter-spacing:-.05em;line-height:1;text-shadow:0 4px 24px rgba(0,0,0,.5)}
+.card h2{margin:0;font-family:'PCPeaceTitle',Pretendard,sans-serif;font-size:clamp(52px,7vw,96px);font-weight:300;letter-spacing:-.02em;line-height:1.2;text-shadow:0 4px 24px rgba(0,0,0,.5)}
 .card p{margin:16px 0 0;font-size:clamp(16px,1.6vw,21px);color:#eee;text-shadow:0 2px 10px rgba(0,0,0,.6)}
 #prep>p{margin:0;font-size:24px;font-weight:600}
 #live{flex:1;min-height:0;display:grid;grid-template-columns:200px minmax(0,1fr) 200px;gap:20px}
@@ -192,7 +192,6 @@ dialog h3{margin:0 0 14px;font-size:22px}
   </header>
 
   <section id="s-start" class="view">
-    <div id="fan"></div>
     <div class="hero"><h1>대대네컷</h1><div class="tap" id="tapTxt">화면을 터치해서 시작하세요</div></div>
     <div id="noFr" hidden><p>등록된 프레임을 읽지 못했어요.<br>프레임 PNG 파일을 직접 불러와 주세요.</p><button class="btn" id="frBtn" type="button">프레임 이미지 불러오기</button><input type="file" id="frFile" accept="image/png,image/webp" multiple hidden></div>
     <button id="gear" type="button" aria-label="운영자 설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
@@ -373,9 +372,6 @@ $('#frFile').addEventListener('change', async e => {
 ENTER.start = () => {
   noFrames();
   Object.assign(S, {lay:null, fr:null, info:null, takes:[], picks:[], filter:'none'});
-  const list = DESIGNS.slice(0, 3).map(d => FR.find(f => design(f) === d && f.layout === '2x2') || FR.find(f => design(f) === d));
-  const mid = (list.length - 1) / 2;
-  $('#fan').innerHTML = list.map((f, i) => `<img src="${esc(f.src)}" alt="" style="transform:translateX(-50%) rotate(${(i - mid) * 13}deg) translateY(${Math.abs(i - mid) * 18}px);z-index:${i === Math.round(mid) ? 3 : 1}">`).join('');
 };
 $('#s-start').addEventListener('click', e => {
   if (e.target.closest('#gear') || e.target.closest('#noFr')) return;
