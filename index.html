@@ -58,6 +58,9 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 .st:hover img,.st:focus-visible img{transform:translateY(-6px)}
 .st svg{height:66%;width:auto;filter:drop-shadow(0 18px 30px rgba(0,0,0,.7));transition:transform .25s}
 .st:hover svg,.st:focus-visible svg{transform:translateY(-6px)}
+.st{outline:4px solid transparent;outline-offset:-4px}
+.st.on{outline-color:#fff;background:linear-gradient(180deg,#46464a 40%,#333336)}
+.st.on svg,.st.on img{transform:translateY(-6px)}
 
 /* 2. 프레임 */
 #frames{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:clamp(30px,8vw,140px);flex-wrap:wrap;overflow:auto;padding:10px}
@@ -459,12 +462,15 @@ ENTER.style = () => {
     const imgs = LAY_SVG[l] || `<img src="${esc(FR.find(f => (f.layout || '') === l).src)}" alt="">`;
     return `<button class="st" type="button" data-l="${esc(l)}" aria-label="${esc(LAY(l))}"><span class="pics">${imgs}</span></button>`;
   }).join('');
-  nav({back: () => go('start')});
-  limit(CFG.lim, () => { S.lay = LAYS()[0]; go('frame'); });
+  S.lay = null;
+  nav({back: () => go('start'), next: () => S.lay && go('frame'), on:false});
+  limit(CFG.lim, () => { S.lay = S.lay || LAYS()[0]; go('frame'); });
 };
 $('#styles').addEventListener('click', e => {
   const b = e.target.closest('.st'); if (!b) return;
-  S.lay = b.dataset.l; go('frame');
+  S.lay = b.dataset.l;
+  document.querySelectorAll('#styles .st').forEach(x => x.classList.toggle('on', x === b));
+  nextOn(true);
 });
 
 /* ---------- 2. 디자인 선택 ---------- */
