@@ -75,10 +75,11 @@ html.ipad.fsOn #home{margin-left:64px}
 .st.on svg,.st.on img{transform:translateY(-6px)}
 
 /* 2. 프레임 */
-#frames{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:clamp(30px,8vw,140px);flex-wrap:wrap;overflow:auto;padding:10px}
+#frames{--fg:clamp(18px,6vw,140px);flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:var(--fg);overflow:hidden;padding:10px}
 .fc{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:10px}
-.fc .im{height:min(52vh,470px);padding:6px;border-radius:4px;outline:3px solid transparent;transition:outline-color .15s}
-.fc img{height:100%;display:block;box-shadow:0 16px 36px -14px rgba(0,0,0,.9)}
+.fc{min-width:0}
+.fc .im{padding:6px;border-radius:4px;outline:3px solid transparent;transition:outline-color .15s}
+.fc img{display:block;width:auto;height:auto;max-height:min(52vh,470px,calc(100dvh - var(--top) - var(--bot) - 110px));max-width:calc((100vw - 2 * var(--fg) - 80px) / 3 - 12px);box-shadow:0 16px 36px -14px rgba(0,0,0,.9)}
 .fc.on .im{outline-color:#fff}
 .fc i{font-style:normal;font-size:12px;background:#fff;color:#111;padding:1px 8px;border-radius:2px;font-weight:600}
 .fc span{font-size:17px}
@@ -104,7 +105,7 @@ html.ipad.fsOn #home{margin-left:64px}
 #artBg .sw svg{position:static;width:100%;height:auto}
 #artBg .mid{left:50%;top:50%;transform:translate(-50%,-50%)}
 #artBg.winter{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .52 0 0 0 0 .64 0 0 0 .10 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(circle,rgba(255,255,255,.9) 0 1.6px,transparent 2.2px) 23px 41px/173px 157px,radial-gradient(circle,rgba(255,255,255,.75) 0 1.2px,transparent 1.8px) 97px 13px/211px 193px,radial-gradient(circle,rgba(255,255,255,.6) 0 1px,transparent 1.6px) 61px 88px/127px 239px,radial-gradient(ellipse at 50% 42%,#edf2f8,#dfe7f1 75%) #e4ebf4}
-#artBg.winter .title{left:50%;top:39%;transform:translate(-50%,-50%);width:min(60vw,98vh)}
+#artBg.winter .title{left:50%;top:44%;transform:translate(-50%,-50%);width:min(60vw,98vh)}
 #artBg.winter .ground{left:50%;bottom:0;transform:translateX(-50%);width:100%;min-width:calc(22vh*1672/291)}
 #artBg .flake{fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;filter:drop-shadow(0 0 2px rgba(110,140,185,.55))}
 #artBg.yellow{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .6 0 0 0 0 .45 0 0 0 0 .1 0 0 0 .08 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(ellipse at 50% 45%,#fee978,#fde15b 80%) #fde461}
@@ -115,7 +116,7 @@ html.ipad.fsOn #home{margin-left:64px}
 #artBg.sfc .sw.a{left:0;top:0}
 #artBg.sfc .sw.b{right:0;bottom:0;transform:rotate(180deg)}
 @media (max-aspect-ratio:1/1){
-  #artBg.winter .title{width:84vw;top:36%}
+  #artBg.winter .title{width:84vw;top:41%}
   #artBg.yellow .logo{height:auto;width:46vw}
   #artBg.sfc .title{width:84vw}
   #artBg.sfc .sw{width:70vw}
