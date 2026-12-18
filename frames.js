@@ -17,8 +17,8 @@
 window.PHOTOBOOTH_FRAMES = [
   { id: 'chungcheongu-1x4', name: '충청U',            layout: '1x4', src: 'frames/chungcheongu-1x4-v2.webp', theme: 'yellow' },
   { id: 'chungcheongu-2x2', name: '충청U',            layout: '2x2', src: 'frames/chungcheongu-2x2-v2.webp', theme: 'yellow' },
-  { id: 'sfc-1x4',          name: 'SFC 학생신앙운동', layout: '1x4', src: 'frames/sfc-1x4.webp', theme: 'sfc' },
-  { id: 'sfc-2x2',          name: 'SFC 학생신앙운동', layout: '2x2', src: 'frames/sfc-2x2.webp', theme: 'sfc' },
+  { id: 'sfc-1x4',          name: 'SFC', layout: '1x4', src: 'frames/sfc-1x4.webp', theme: 'sfc' },
+  { id: 'sfc-2x2',          name: 'SFC', layout: '2x2', src: 'frames/sfc-2x2.webp', theme: 'sfc' },
   { id: 'usfc-1x4',         name: '겨울대대',         layout: '1x4', src: 'frames/usfc-1x4.webp', theme: 'winter' },
   { id: 'usfc-2x2',         name: '겨울대대',         layout: '2x2', src: 'frames/usfc-2x2.webp', theme: 'winter' },
 ];
