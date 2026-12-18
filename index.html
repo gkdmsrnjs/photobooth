@@ -356,7 +356,8 @@ dialog h3{margin:0 0 14px;font-size:22px}
 })();
 </script>
 <script>
-{
+// 모든 코드를 함수 하나로 감쌈 (사파리에서 블록 { } 안의 함수가 변수를 못 찾는 문제 방지)
+(function(){
 let FR = window.PHOTOBOOTH_FRAMES || [];
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1373,7 +1374,8 @@ $('#setSave').addEventListener('click', () => {
 
 go('start');
 if (setupMsg) toast(setupMsg, 4000);
-}
+window.pbState = pbState; // 테스트용
+})();
 </script>
 </body>
 </html>
