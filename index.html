@@ -745,9 +745,12 @@ const ART_THEMES = {
   yellow: () => `<img class="logo mid" src="frames/art-cu-logo.webp" alt="">`,
   sfc: () => `<i class="sw a">${SWOOSH}</i><i class="sw b">${SWOOSH}</i><img class="title mid" src="frames/art-sfc-title.webp" alt="">`,
 };
+// 준비 화면 그림은 미리 받아둠 (처음 들어갈 때 늦게 뜨거나 빈 화면이 되지 않게)
+const ART_PRE = ['frames/art-usfc-title.webp', 'frames/art-usfc-ground.webp'].map(u => { const im = new Image(); im.src = u; return im.decode ? im.decode().catch(() => {}) : Promise.resolve(); });
+const artReady = () => Promise.race([Promise.all(ART_PRE), sleep(2500)]);
 function showArt(theme){
   const el = $('#artBg');
-  if (!theme){ el.hidden = true; el.className = ''; el.innerHTML = ''; return; }
+  if (!theme){ el.hidden = true; el.className = ''; el.innerHTML = ''; delete el.dataset.t; return; } // 그림을 지웠으면 표시도 지워야 다음에 다시 그림
   if (el.dataset.t !== theme){ el.innerHTML = ART_THEMES[theme](); el.dataset.t = theme; }
   el.className = theme; el.hidden = false;
 }
@@ -1110,7 +1113,7 @@ ENTER.shoot = async () => {
   video.classList.toggle('mir', CFG.mirror);
   // 카메라가 켜지는 동안만 준비 화면을 보여줌 (숫자 없이, 너무 짧게 깜빡이지 않도록 최소 1.2초)
   const el = $('#limit'); el.hidden = true; el.classList.remove('hurry');
-  const [ok] = await Promise.all([startCam(), sleep(1200)]);
+  const [ok] = await Promise.all([startCam(), artReady().then(() => sleep(1200))]); // 그림이 뜬 뒤 최소 1.2초는 보이게
   if (tok !== shootTok) return;
   if (!ok){
     el.hidden = true;
@@ -1258,7 +1261,7 @@ $('#file').addEventListener('change', async e => {
 ENTER.select = () => {
   title('사진 선택');
   const n = 4;
-  S.picks = new Array(n).fill(-1);
+  if (!S.picks || S.picks.length !== n) S.picks = new Array(n).fill(-1); // 다음 갔다가 돌아와도 고른 사진 유지 (새로 찍으면 촬영에서 비움)
   $('#takes').innerHTML = S.takes.map((t, i) => `<button type="button" data-i="${i}"><img src="${t._th}" alt="${i + 1}번째 사진"></button>`).join('')
 ;
   $('#cntTxt').textContent = `0/${n}`;
