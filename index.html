@@ -85,6 +85,10 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 .pill{background:rgba(20,20,22,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:999px;padding:14px 34px;text-align:center}
 .pill b{display:block;font-size:clamp(20px,2.2vw,28px);font-weight:700}
 #prepTxt{margin:4px 0 0;font-size:clamp(15px,1.5vw,18px);color:#d8d8dc;font-weight:500}
+#intro{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;animation:introIn .5s ease both}
+#intro b{font-size:clamp(40px,5.4vw,72px);font-weight:800;letter-spacing:-.03em}
+#intro span{font-size:clamp(18px,2vw,26px);color:var(--mute)}
+@keyframes introIn{from{opacity:0;transform:translateY(12px)}}
 #live{flex:1;min-height:0;display:grid;grid-template-columns:200px minmax(0,1fr) 200px;gap:20px}
 .side{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px}
 .cnt{font-weight:800;line-height:1;letter-spacing:-.04em}
@@ -215,6 +219,7 @@ dialog h3{margin:0 0 14px;font-size:22px}
       <div class="pill"><b>화면 속 카메라를 바라봐 주세요</b><p id="prepTxt">카메라 준비 중입니다.</p></div>
       <button class="btn dk" id="upBtn" type="button" hidden>사진 불러오기</button>
     </div>
+    <div id="intro" hidden><b>촬영이 시작됩니다</b><span>화면 속 카메라를 바라봐 주세요</span></div>
     <div id="live" hidden>
       <div class="side"><div class="cnt"><b id="shotIdx">1</b><span> / <i id="shotTot">8</i></span></div><p id="shotMsg">포즈를 취해주세요</p></div>
       <div id="stagebox"><div id="stage"><video id="cam" class="mir" playsinline muted autoplay></video><div id="big"></div><div id="flash"></div><div id="camMsg" hidden></div></div></div>
@@ -668,13 +673,13 @@ ENTER.shoot = async () => {
   const s0 = S.info.slots[0];
   document.documentElement.style.setProperty('--ar', (s0.w / s0.h).toFixed(4));
   title('촬영');
-  $('#prep').hidden = false; $('#live').hidden = true; $('#upBtn').hidden = true;
+  $('#prep').hidden = false; $('#live').hidden = true; $('#intro').hidden = true; $('#upBtn').hidden = true;
   $('#prepImg').src = S.fr.src;
   const app = $('#app'), art = S.fr.bg;
   app.style.setProperty('--fbg', `url("${art || frameBg(S.info)}")`);
   app.style.removeProperty('--fbgc');
   app.classList.add('fbg'); app.classList.toggle('art', !!art); app.classList.remove('camerr');
-  if (art) title('화면 속 카메라를 바라봐 주세요');
+  if (art) title('카메라 준비 중입니다');
   if (art) edgeColor(art).then(c => { if (c && tok === shootTok) app.style.setProperty('--fbgc', c); });
   $('#prepTxt').textContent = '카메라 준비 중입니다.';
   nav({back: () => go('frame')});
@@ -694,6 +699,11 @@ ENTER.shoot = async () => {
   }
   nav({});
   $('#app').classList.remove('fbg', 'art', 'camerr'); title('촬영');
+  // 어두운 화면에 "촬영이 시작됩니다" 잠깐 보여주고 촬영 시작
+  el.hidden = true; $('#prep').hidden = true; $('#intro').hidden = false;
+  await sleep(2500);
+  if (tok !== shootTok) return;
+  $('#intro').hidden = true; el.hidden = false;
   $('#prep').hidden = true; $('#live').hidden = false; fitStage();
   const n = nShots();
   $('#shotTot').textContent = n; $('#big').textContent = '';
