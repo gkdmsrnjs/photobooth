@@ -462,7 +462,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
-const FILTERS = [{id:'none', name:'원본'}, {id:'bright', name:'밝게'}, {id:'y2k', name:'뽀샤시'}, {id:'soft', name:'핑크빛'}, {id:'mono', name:'흑백'}, {id:'film', name:'필름'}, {id:'cool', name:'쿨톤'}, {id:'noir', name:'감성 흑백'}];
+const FILTERS = [{id:'none', name:'원본'}, {id:'bright', name:'밝게'}, {id:'y2k', name:'뽀샤시'}, {id:'warm', name:'웜톤'}, {id:'cool', name:'쿨톤'}, {id:'film', name:'필름'}, {id:'mono', name:'흑백'}, {id:'noir', name:'감성 흑백'}];
 const LAY = l => l === '1x4' ? '세로형 1×4' : l === '2x2' ? '2×2' : (l || '');
 const design = f => f.design || f.name;
 let DESIGNS = [...new Set(FR.map(design))];
@@ -783,13 +783,25 @@ function filtered(shot, f){
   const W = c.width, H = c.height, cx = W / 2, cy = H / 2, R2 = cx * cx + cy * cy;
   // 필름 입자: 아주 고운 점 + 조금 굵은 점을 섞음 (-0.5 ~ 0.5)
   const hsh = v => (Math.imul(v ^ 0x9e3779b9, 2654435761) >>> 0) / 4294967296 - .5;
-  const gc = Math.max(1, Math.round(W / 700)); // 사진 크기에 맞춰 입자 크기를 키움 (작게 보여도 입자가 느껴지게)
-  const grain = (p, W) => { const x = p % W, y = (p / W) | 0; return hsh(p) * .45 + hsh(((((y / gc) | 0) * 65537) ^ ((x / gc) | 0)) ^ 0x5bd1e995) * .8; };
+  // 필름 입자: 크기가 다른 세 겹의 덩어리 입자를 섞어 실제 필름처럼 (사진이 작게 보여도 느껴지게 사진 폭에 맞춰 키움)
+  const g1 = Math.max(1, Math.round(W / 520)), g2 = Math.max(2, Math.round(W / 260));
+  const cellN = (x, y, k, sd) => hsh(((((y / k) | 0) * 73856093) ^ (((x / k) | 0) * 19349663)) ^ sd);
+  const grain = (p, W, sd = 0) => { const x = p % W, y = (p / W) | 0;
+    return hsh(p ^ sd) * .5 + cellN(x, y, g1, 0x5bd1e995 ^ sd) * .9 + cellN(x + 7, y + 3, g2, 0x27d4eb2f ^ sd) * .55; };
+  const mid = y => 1 - Math.pow((y - 132) / 140, 2) * .55; // 중간 밝기에서 입자가 가장 잘 보임
   for (let i = 0; i < d.length; i += 4){
     let r = d[i], g = d[i + 1], b = d[i + 2];
     if (f === 'mono'){ let y = .299 * r + .587 * g + .114 * b; y = (y - 128) * 1.12 + 132; r = g = b = y; }
-    else if (f === 'soft'){ r = r * .86 + 46; g = g * .86 + 38; b = b * .86 + 40; }
-    else if (f === 'film'){ r = (r - 128) * .9 + 140; g = (g - 128) * .9 + 132; b = (b - 128) * .82 + 116; const n = grain(i >> 2, W) * 18; r += n; g += n; b += n; }
+    else if (f === 'warm'){ r = r * .96 + 18; g = g * .97 + 8; b = b * .9 - 2; const y = .299 * r + .587 * g + .114 * b; r = y + (r - y) * 1.06; g = y + (g - y) * 1.06; b = y + (b - y) * 1.06; }
+    else if (f === 'film'){
+      // 컬러 필름: 검정은 살짝 뜨고, 하이라이트는 따뜻하게, 그림자는 초록끼 + 굵은 입자 + 가장자리 어둡게
+      const p = i >> 2, dx = p % W - cx, dy = ((p / W) | 0) - cy, v = 1 - .22 * (dx * dx + dy * dy) / R2;
+      r = (r - 128) * .9 + 142; g = (g - 128) * .88 + 134; b = (b - 128) * .8 + 116;
+      const y0 = .299 * r + .587 * g + .114 * b, sh = Math.max(0, 1 - y0 / 140);
+      g += sh * 8; b += sh * 4; r -= sh * 4;
+      const n = grain(p, W) * 34 * mid(y0);
+      r = (r + n + grain(p, W, 0x1111) * 7) * v; g = (g + n) * v; b = (b + n + grain(p, W, 0x2222) * 7) * v;
+    }
     else if (f === 'y2k'){
       r = (r - 128) * .84 + 150; g = (g - 128) * .84 + 140; b = (b - 128) * .84 + 150;
       const y = .299 * r + .587 * g + .114 * b; r = y + (r - y) * 1.12 + 6; g = y + (g - y) * 1.12 - 2; b = y + (b - y) * 1.12 + 8;
@@ -807,7 +819,7 @@ function filtered(shot, f){
       let y = LUT[Math.round(.299 * r + .587 * g + .114 * b)];
       const dx = px - cx, dy = py - cy; y *= 1 - .18 * (dx * dx + dy * dy) / R2;
       y = y * .88 + 22; // 검정을 살짝 띄운 필름 느낌 (너무 어둡지 않게)
-      y += grain(p, W) * 30; // 필름 입자
+      y += grain(p, W) * 44 * mid(y); // 필름 입자 (굵고 뚜렷하게)
       r = y * 1.01 + 3; g = y * .985 + 1; b = y * .93;
     }
     d[i] = cl(r); d[i + 1] = cl(g); d[i + 2] = cl(b);
@@ -1307,15 +1319,21 @@ const STK_DEF = [
   // ---- 스티커 ----
   ['heart3d', 'deco', 100, 100, `<defs><radialGradient id="h" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffe3ec"/><stop offset=".45" stop-color="#ff9fbe"/><stop offset="1" stop-color="#e8608f"/></radialGradient></defs><path fill="url(#h)" d="${HEART}"/><ellipse cx="30" cy="28" rx="10" ry="6" fill="#fff" opacity=".85" transform="rotate(-30 30 28)"/>`],
   ['sparkle', 'deco', 100, 100, `<path ${L} fill="#fff2a8" d="M44 10c4 28 12 36 40 40-28 4-36 12-40 40-4-28-12-36-40-40 28-4 36-12 40-40z"/><path ${L} fill="#ffe38a" d="M80 8c2 8 4 10 12 12-8 2-10 4-12 12-2-8-4-10-12-12 8-2 10-4 12-12z"/>`],
-  ['bow', 'deco', 100, 100, `<defs><linearGradient id="rb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc2d6"/><stop offset="1" stop-color="#ff86ad"/></linearGradient><linearGradient id="rk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9fbf"/><stop offset="1" stop-color="#f06a96"/></linearGradient></defs>` + `<g transform="translate(-6 6) scale(1.12)">`
-    + `<path ${L} fill="url(#rb)" d="M50 49C40 31 15 21 8 34c-6 12 4 26 20 25 10-1 17-5 22-10z"/><path ${L} fill="url(#rb)" d="M50 49C60 31 85 21 92 34c6 12-4 26-20 25-10-1-17-5-22-10z"/>`
-    + `<path d="M48 49C40 40 27 36 19 41c8 1 19 4 29 8zM52 49c8-9 21-13 29-8-8 1-19 4-29 8z" fill="#e45588" opacity=".55"/>`
-    + `<path d="M15 36q4-8 13-7M85 36q-4-8-13-7" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round" opacity=".9"/>`
-    + `<rect ${L} x="41" y="39" width="18" height="20" rx="8" fill="url(#rk)"/><path d="M45 44q5-2 10 0" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".8"/></g>`],
+  ['bow', 'deco', 100, 100, `<g stroke="#b8406a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">`
+    + `<path fill="#ffb3c9" d="M45 56 31 80l10-1 5 9 8-28zM55 56l14 24-10-1-5 9-8-28z"/>`
+    + `<path fill="#ffc2d4" d="M47 45C39 24 15 16 8 31c-6 14 3 31 17 32 10 1 18-4 22-10zM53 45c8-21 32-29 39-14 6 14-3 31-17 32-10 1-18-4-22-10z"/></g>`
+    + `<path d="M42 47c-7-5-15-8-24-8M42 52c-6 3-13 5-20 4M58 47c7-5 15-8 24-8M58 52c6 3 13 5 20 4" stroke="#e86b95" stroke-width="2.6" fill="none" stroke-linecap="round"/>`
+    + `${[[18, 31, 3.2], [13, 46, 2.6], [27, 57, 2.4], [82, 31, 3.2], [87, 46, 2.6], [73, 57, 2.4]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/>`).join('')}`
+    + `<rect x="40" y="39" width="20" height="21" rx="9" fill="#ff8fb2" stroke="#b8406a" stroke-width="3"/><path d="M45 45q5-2.5 10 0" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".85"/>`],
   ['crown', 'deco', 100, 100, `<path ${L} fill="#ffe38a" d="M17 80 14 34l19 20 17-30 17 30 19-20-3 46z"/><path d="M17 68h66" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/><circle ${L} cx="14" cy="32" r="5" fill="#ffadc6"/><circle ${L} cx="50" cy="22" r="5" fill="#a5d8ff"/><circle ${L} cx="86" cy="32" r="5" fill="#ffadc6"/><circle cx="34" cy="74" r="3" fill="#ff9fbf"/><circle cx="50" cy="74" r="3" fill="#a5d8ff"/><circle cx="66" cy="74" r="3" fill="#ff9fbf"/>`],
   ['mustache', 'deco', 100, 100, `<path stroke="#2a1d16" stroke-width="2" stroke-linejoin="round" fill="#4a3428" d="M50 44c-6-9-17-11-25-5-6 5-12 8-19 4-2-4 1-9 4-9-7-1-11 6-9 12 3 9 14 15 28 13 10-1 17-5 21-9 4 4 11 8 21 9 14 2 25-4 28-13 2-6-2-13-9-12 3 0 6 5 4 9-7 4-13 1-19-4-8-6-19-4-25 5z" transform="translate(5 5) scale(.9)"/>`],
   ['glasses', 'deco', 100, 100, `<circle cx="28" cy="50" r="17" fill="#e3f2ff" opacity=".7"/><circle cx="72" cy="50" r="17" fill="#e3f2ff" opacity=".7"/><g fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"><circle cx="28" cy="50" r="17"/><circle cx="72" cy="50" r="17"/><path d="M45 48q5-6 10 0M11 45 5 39M89 45l6-6"/></g><path d="M19 43q4-5 9-5M63 43q4-5 9-5" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>`],
   ['snow', 'deco', 100, 100, line2(snowD, '#bfe3ff', 4.5) + `<circle ${L} cx="50" cy="50" r="7" fill="#bfe3ff"/>`],
+  ['santa', 'deco', 100, 100, `<defs><linearGradient id="sh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5a5a"/><stop offset="1" stop-color="#c81e2a"/></linearGradient></defs>`
+    + `<path ${L} fill="url(#sh)" d="M16 70C18 42 38 18 62 16c14-1 24 8 26 22l-9 5c-3-10-10-14-16-11 6 10 12 24 16 38z"/>`
+    + `<path d="M30 56c6-14 16-26 30-32" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".45"/>`
+    + `<rect ${L} x="10" y="64" width="80" height="20" rx="10" fill="#fff"/><path d="M20 70q3 4 0 8M34 70q3 4 0 8M48 70q3 4 0 8M62 70q3 4 0 8M76 70q3 4 0 8" stroke="#dfe7ee" stroke-width="2.4" fill="none" stroke-linecap="round"/>`
+    + `<circle ${L} cx="86" cy="44" r="10" fill="#fff"/><circle cx="83" cy="41" r="3" fill="#eef3f7"/>`],
   ['cherry', 'deco', 100, 100, line2('M33 64C38 44 48 28 62 14M69 58C66 42 64 28 62 14', '#8ce99a', 3.5) + `<path ${L} fill="#b2f2bb" d="M62 14c8-10 22-10 28-4-8 10-20 10-28 4z"/><circle ${L} cx="31" cy="72" r="16" fill="#ff8a8a"/><circle ${L} cx="70" cy="66" r="16" fill="#ff8a8a"/><path d="M23 68q2-6 7-7M62 62q2-6 7-7" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>`],
   ['poop', 'deco', 100, 100, `<defs><linearGradient id="pp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9845a"/><stop offset="1" stop-color="#8a5a36"/></linearGradient></defs>`
     + `<path ${L} fill="url(#pp)" d="M42 34c2-9 9-14 18-18-2 7 1 11 3 16z"/><ellipse ${L} cx="50" cy="38" rx="18" ry="9" fill="url(#pp)"/><ellipse ${L} cx="50" cy="56" rx="29" ry="12" fill="url(#pp)"/><ellipse ${L} cx="50" cy="76" rx="39" ry="15" fill="url(#pp)"/>`
