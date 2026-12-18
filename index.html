@@ -71,8 +71,16 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 /* 3. 촬영 */
 #prep{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px}
 /* 촬영 준비: 고른 프레임의 디자인을 화면 전체 배경으로 */
-#app.fbg{background:linear-gradient(rgba(0,0,0,.32),rgba(0,0,0,0) 16%,rgba(0,0,0,0) 84%,rgba(0,0,0,.32)),var(--fbg) center/cover no-repeat}
+#app.fbg{background:linear-gradient(rgba(0,0,0,.32),rgba(0,0,0,0) 16%,rgba(0,0,0,0) 84%,rgba(0,0,0,.32)),var(--fbg) center/cover no-repeat var(--fbgc,#222)}
 #app.fbg #ttl,#app.fbg #limit{text-shadow:0 2px 12px rgba(0,0,0,.55)}
+/* 디자인별 배경 그림(bg)이 있으면: 그림이 잘 보이게 미리보기 프레임은 숨기고 안내는 아래쪽에 */
+#app.fbg.art{background:var(--fbg) center/cover no-repeat var(--fbgc,#222)}
+#app.art #prepImg,#app.art .pill{display:none}
+#app.art.camerr .pill{display:block}
+#app.art #ttl,#app.art #limit{text-shadow:none;background:rgba(24,24,26,.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff}
+#app.art #ttl{justify-self:center;padding:9px 26px;border-radius:999px;font-size:clamp(17px,1.9vw,22px);font-weight:600}
+#app.art #limit{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-size:30px}
+@media (max-aspect-ratio:1/1){#app.fbg.art{background-size:auto,100% auto}}
 #prepImg{height:min(52vh,560px);max-width:80vw;object-fit:contain;transform:rotate(-4deg);filter:drop-shadow(0 24px 40px rgba(0,0,0,.45))}
 .pill{background:rgba(20,20,22,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:999px;padding:14px 34px;text-align:center}
 .pill b{display:block;font-size:clamp(20px,2.2vw,28px);font-weight:700}
@@ -342,7 +350,7 @@ $('#next').addEventListener('click', () => NAV.next && !$('#nextw').classList.co
 
 const ENTER = {};
 function go(scr){
-  S.scr = scr; limit(0); shootTok++; nav({}); $('#app').classList.remove('fbg');
+  S.scr = scr; limit(0); shootTok++; nav({}); $('#app').classList.remove('fbg', 'art', 'camerr');
   ['start','style','frame','shoot','select','filter','done'].forEach(n => $('#s-' + n).hidden = n !== scr);
   $('#top').hidden = scr === 'start';
   resetHome();
@@ -468,6 +476,16 @@ function findSlots(W, H, test){
   const slots = keep.map((l, k) => { const [y0, y1] = span(rows[k]), [x0, x1] = span(cols[k]); return {x:x0, y:y0, w:x1 - x0 + 1, h:y1 - y0 + 1}; });
   slots.sort((a, b) => Math.abs(a.y - b.y) < Math.min(a.h, b.h) / 2 ? a.x - b.x : a.y - b.y);
   return {slots, lab, idx};
+}
+// 배경 그림 가장자리 색 (세로 화면에서 그림 위아래 빈 곳을 채우는 색)
+async function edgeColor(src){
+  try {
+    const img = await loadImg(src), c = mk(16, 16), x = c.getContext('2d', {willReadFrequently:true});
+    x.drawImage(img, 0, 0, 16, 16);
+    const d = x.getImageData(0, 0, 16, 16).data; let r = 0, g = 0, b = 0, n = 0;
+    for (let i = 0; i < 16; i++) for (const j of [0, 15]){ const k = (j * 16 + i) * 4; r += d[k]; g += d[k + 1]; b += d[k + 2]; n++; }
+    return `rgb(${r / n | 0},${g / n | 0},${b / n | 0})`;
+  } catch (e) { return null; }
 }
 // 프레임에서 사진 칸을 주변 바탕색으로 메운 "배경 그림"을 만든다 (촬영 준비 화면 전체 배경용)
 function frameBg(info){
@@ -652,7 +670,12 @@ ENTER.shoot = async () => {
   title('촬영');
   $('#prep').hidden = false; $('#live').hidden = true; $('#upBtn').hidden = true;
   $('#prepImg').src = S.fr.src;
-  $('#app').style.setProperty('--fbg', `url("${frameBg(S.info)}")`); $('#app').classList.add('fbg');
+  const app = $('#app'), art = S.fr.bg;
+  app.style.setProperty('--fbg', `url("${art || frameBg(S.info)}")`);
+  app.style.removeProperty('--fbgc');
+  app.classList.add('fbg'); app.classList.toggle('art', !!art); app.classList.remove('camerr');
+  if (art) title('화면 속 카메라를 바라봐 주세요');
+  if (art) edgeColor(art).then(c => { if (c && tok === shootTok) app.style.setProperty('--fbgc', c); });
   $('#prepTxt').textContent = '카메라 준비 중입니다.';
   nav({back: () => go('frame')});
   video.classList.toggle('mir', CFG.mirror);
@@ -666,11 +689,11 @@ ENTER.shoot = async () => {
   if (!ok){
     el.hidden = true;
     $('#prepTxt').textContent = camErr + ' 사진을 불러와서 진행할 수 있어요.';
-    $('#upBtn').hidden = false;
+    $('#upBtn').hidden = false; app.classList.add('camerr');
     return;
   }
   nav({});
-  $('#app').classList.remove('fbg');
+  $('#app').classList.remove('fbg', 'art', 'camerr'); title('촬영');
   $('#prep').hidden = true; $('#live').hidden = false; fitStage();
   const n = nShots();
   $('#shotTot').textContent = n; $('#big').textContent = '';

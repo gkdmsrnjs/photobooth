@@ -26,7 +26,7 @@ def inline(m):
     return f"{m.group(1)}'data:{mime};base64,{data}'"
 
 head, sep, body = frames.partition('window.PHOTOBOOTH_FRAMES')
-frames = head + sep + re.sub(r"(src:\s*)'([^']+)'", inline, body)
+frames = head + sep + re.sub(r"((?:src|bg):\s*)'([^']+)'", inline, body)
 tag = '<script src="frames.js"></script>'
 assert tag in html, 'index.html 안에서 frames.js 스크립트 태그를 찾지 못했어요'
 html = html.replace(tag, '<script>\n' + frames + '\n</script>')
