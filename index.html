@@ -77,26 +77,8 @@ html.ipad.fsOn #home{margin-left:64px}
 .st.on svg,.st.on img{transform:translateY(-6px)}
 
 /* 2. 프레임 */
-#frames{--fg:clamp(16px,4vw,90px);flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:20px;overflow:hidden;padding:10px}
-.fc{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:10px}
-.fc{min-width:0}
 .ftab{margin:0;width:min(420px,80vw)}
-#frPick{grid-area:fr;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:clamp(18px,3vw,40px);min-width:0;padding-top:14px;border-top:1px solid #333}
-#frPick .ftab{flex-direction:column;width:clamp(110px,12vw,150px);margin:0;flex:none}#frPick .ftab button{height:52px;font-size:19px;max-width:none;flex:none}
-#frPick #colSw{gap:16px;grid-template-columns:repeat(4,auto);padding:6px}#frPick #colSw i{width:clamp(40px,5vw,56px);height:clamp(40px,5vw,56px)}
-.fthumbs{display:flex;flex-direction:row;gap:clamp(16px,2.4vw,32px);align-items:flex-start;padding:0 6px}
-.ft{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:8px;color:#ddd;font-size:15px;min-width:0}
-.ft img{height:var(--th);object-fit:contain;width:auto;display:block;border-radius:2px;outline:3px solid transparent;outline-offset:3px}
-.ft.on img{outline-color:#fff}.ft.on{color:#fff;font-weight:700}.ftab button{max-width:none}
 .ftab button.on{background:#fff;color:#111}
-.glab{margin:0 0 14px;font-size:19px;font-weight:700;color:#eee;text-align:center}
-.frow{flex:1;min-height:0;display:flex;gap:var(--fg);align-items:center;justify-content:center;min-width:0}
-.bsw{display:flex;flex-direction:column;align-items:center}
-.fc .im{padding:6px;border-radius:4px;outline:3px solid transparent;transition:outline-color .15s}
-.fc img{display:block;width:auto;height:auto;max-height:min(56vh,520px,calc(100dvh - var(--top) - var(--bot) - 170px));max-width:calc((100vw - 2 * var(--fg) - 80px) / 3 - 12px);box-shadow:0 16px 36px -14px rgba(0,0,0,.9)}
-.fc.on .im{outline-color:#fff}
-.fc i{font-style:normal;font-size:12px;background:#fff;color:#111;padding:1px 8px;border-radius:2px;font-weight:600}
-.fc span{font-size:17px}
 #colSw{display:grid;grid-template-columns:repeat(4,auto);gap:18px}
 #colSw i{width:clamp(44px,5vw,62px);height:clamp(44px,5vw,62px);border-radius:50%;box-shadow:0 0 0 1px rgba(255,255,255,.35) inset,0 0 0 1px rgba(0,0,0,.4);outline:4px solid transparent;outline-offset:5px;cursor:pointer}
 #colSw i.on{outline-color:#fff}
@@ -205,6 +187,11 @@ html.ipad.fsOn #home{margin-left:64px}
 #fil button.on{outline-color:#fff}
 .hint{margin:0 0 14px;font-size:22px;font-weight:600}
 
+/* 프레임 고르기 */
+#frmGrid{grid-area:fr;display:grid;grid-template-columns:repeat(10,auto);gap:10px clamp(8px,1.4vw,20px);justify-content:center;padding-top:14px;border-top:1px solid #333}
+.fo{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:5px;color:#ccc;font-size:12px;width:clamp(58px,7vw,80px)}
+.fo i{display:block;width:clamp(42px,min(4.6vw,6vh),58px);aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 1px rgba(255,255,255,.25) inset,0 2px 6px rgba(0,0,0,.4);outline:3px solid transparent;outline-offset:3px}
+.fo.on i{outline-color:#fff}.fo.on{color:#fff;font-weight:700}.fo span{white-space:nowrap}
 /* 꾸미기 (날짜 · 스티커) */
 #s-deco .two{align-items:stretch;grid-template-rows:minmax(0,1fr)}#s-deco .pv{align-self:center}
 .decoCol{display:flex;flex-direction:column;min-height:0;min-width:0;justify-content:flex-start;overflow:hidden;padding-top:clamp(0px,2vh,24px);padding-bottom:28px}
@@ -289,12 +276,10 @@ dialog h3{margin:0 0 14px;font-size:22px}
   #strip i{width:auto;height:64px}
   .two{padding:0 2vw 8px;gap:20px}
   #s-select .pv canvas{max-width:50vw}#s-select{--th:min(15vh,170px)}
-  .frow.basic{flex-direction:column}
-  .frow.basic .fc img{max-height:calc(100dvh - var(--top) - var(--bot) - 420px)}
   #s-filter .two{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;justify-items:center;gap:14px}#s-filter .filMain,#s-filter .opts{justify-self:stretch;width:100%}
   #s-filter .pv{order:-1;align-self:start}
   #s-filter .pv canvas{max-height:44dvh;max-width:92vw}
-  #brushes{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}#s-filter .opts{flex-direction:row;gap:20px}#s-filter .opts>div{flex:1}
+  #brushes{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
   #s-filter .hint{text-align:center;margin-bottom:10px}
   .pv canvas{max-width:50vw}
   .dl canvas{max-width:52vw}
@@ -333,7 +318,7 @@ dialog h3{margin:0 0 14px;font-size:22px}
 
   <section id="s-style" class="view" hidden><div id="styles"></div></section>
 
-  <section id="s-frame" class="view" hidden><div id="frames"></div></section>
+  <section id="s-frame" class="view" hidden></section>
 
   <section id="s-shoot" class="view" hidden>
     <div id="prep">
@@ -358,7 +343,7 @@ dialog h3{margin:0 0 14px;font-size:22px}
         <div class="pv"><canvas id="selCv"></canvas></div>
       </div>
       <div class="takesBox"><div id="takes"></div></div>
-      <div id="frPick"></div>
+      <div id="frmGrid"></div>
     </div>
   </section>
 
@@ -462,6 +447,48 @@ document.addEventListener('fullscreenchange', fsSync); document.addEventListener
 let FR = window.PHOTOBOOTH_FRAMES || [];
 /* 기본 프레임: 코드로 그리는 단색 프레임 (색상 선택 가능) */
 const BASIC_COLORS = [['흰색','#ffffff'],['검정','#141414'],['분홍','#f6c5d3'],['하늘','#bcdcf3'],['노랑','#f9e3a0'],['연두','#cde6b6'],['보라','#d6caf0'],['베이지','#e8dac4']];
+// 기본 프레임 무늬 (단색 + 땡땡이·눈·체크 등)
+const BASIC_STYLES = [...BASIC_COLORS.map(([n, c]) => ({id:c, name:n, bg:c})),
+  {id:'dots-pink', name:'분홍 땡땡이', bg:'#f7c6d4', pat:'dots', fg:'#ffffff'},
+  {id:'dots-navy', name:'남색 땡땡이', bg:'#24305a', pat:'dots', fg:'#ffffff'},
+  {id:'snow', name:'눈 내리는', bg:'#2b3f6e', pat:'snow', fg:'#ffffff'},
+  {id:'check', name:'체크', bg:'#ffffff', pat:'check', fg:'#ec6f8a'},
+  {id:'stripe', name:'줄무늬', bg:'#eaf6ef', pat:'stripe', fg:'#a6dbbd'},
+  {id:'heart', name:'하트', bg:'#fff0f4', pat:'heart', fg:'#ff6b8e'},
+  {id:'star', name:'별', bg:'#1d2547', pat:'star', fg:'#ffd84d'},
+  {id:'grid', name:'모눈', bg:'#ffffff', pat:'grid', fg:'#a9cbe8'}];
+const bStyle = id => BASIC_STYLES.find(b => b.id === id) || BASIC_STYLES[0];
+// 무늬 그리기: u = 무늬 한 칸 크기(px)
+function drawBasicBg(x, W, H, st, u){
+  x.fillStyle = st.bg; x.fillRect(0, 0, W, H);
+  if (!st.pat) return;
+  const rnd = n => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
+  x.save(); x.fillStyle = x.strokeStyle = st.fg;
+  const star = (cx, cy, R) => { x.beginPath(); for (let i = 0; i < 10; i++){ const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? R * .45 : R; x.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); } x.closePath(); x.fill(); };
+  const heart = (cx, cy, R) => { x.beginPath(); x.moveTo(cx, cy + R * .9); x.bezierCurveTo(cx - R * 1.6, cy - R * .1, cx - R * .7, cy - R * 1.2, cx, cy - R * .4); x.bezierCurveTo(cx + R * .7, cy - R * 1.2, cx + R * 1.6, cy - R * .1, cx, cy + R * .9); x.fill(); };
+  if (st.pat === 'dots' || st.pat === 'heart' || st.pat === 'star'){
+    for (let j = 0, y = u / 2; y < H + u; j++, y += u * .87) for (let x0 = (j % 2) * u / 2; x0 < W + u; x0 += u){
+      if (st.pat === 'dots'){ x.beginPath(); x.arc(x0, y, u * .17, 0, 7); x.fill(); }
+      else if (st.pat === 'heart') heart(x0, y, u * .2);
+      else star(x0, y, u * .2);
+    }
+  } else if (st.pat === 'snow'){
+    const n = Math.round(W * H / (u * u) * 2.2);
+    for (let i = 0; i < n; i++){ const r = u * (.04 + rnd(i * 3 + 2) ** 3 * .16); x.globalAlpha = .55 + rnd(i * 5) * .45; x.beginPath(); x.arc(rnd(i * 7 + 1) * W, rnd(i * 11 + 3) * H, r, 0, 7); x.fill(); }
+  } else if (st.pat === 'check'){
+    x.globalAlpha = .38;
+    for (let p = 0; p < W; p += u) x.fillRect(p, 0, u / 2, H);
+    for (let p = 0; p < H; p += u) x.fillRect(0, p, W, u / 2);
+  } else if (st.pat === 'stripe'){
+    x.lineWidth = u * .32; x.beginPath();
+    for (let p = -H; p < W + H; p += u){ x.moveTo(p, 0); x.lineTo(p + H, H); } x.stroke();
+  } else if (st.pat === 'grid'){
+    x.lineWidth = Math.max(1, u * .035); x.beginPath();
+    for (let p = 0; p <= W; p += u / 2){ x.moveTo(p, 0); x.lineTo(p, H); }
+    for (let p = 0; p <= H; p += u / 2){ x.moveTo(0, p); x.lineTo(W, p); } x.stroke();
+  }
+  x.restore();
+}
 let basicColor = '#ffffff';
 function basicSrc(layout, color){
   // 크기는 다른 프레임과 같게(1000×3000 / 2000×3000), 여백만 얇게 → 사진 칸이 커짐
@@ -471,7 +498,7 @@ function basicSrc(layout, color){
   const ys = Array.from({length:n}, (_, i) => [m + i * (sh + gap), m + i * (sh + gap) + sh - 1]);
   const xs = two ? [[m, m + sw - 1], [m + sw + gap, m + 2 * sw + gap - 1]] : [[m, m + sw - 1]];
   const c = mk(W, H), x = c.getContext('2d');
-  x.fillStyle = color; x.fillRect(0, 0, W, H);
+  drawBasicBg(x, W, H, bStyle(color), 1000 / 9);
   x.globalCompositeOperation = 'destination-out';
   for (const [y0, y1] of ys) for (const [x0, x1] of xs){
     x.beginPath(); x.roundRect ? x.roundRect(x0, y0, x1 - x0 + 1, y1 - y0 + 1, 14) : x.rect(x0, y0, x1 - x0 + 1, y1 - y0 + 1); x.fill();
@@ -641,75 +668,22 @@ $('#styles').addEventListener('click', e => {
 
 /* ---------- 2. 디자인 선택 ---------- */
 const layFrames = () => FR.filter(f => (f.layout || '') === S.lay);
-ENTER.frame = () => {
-  title('프레임 선택');
-  S.fr = null; S.info = null; S.ftab = 'dd';
-  if (basicColor !== '#ffffff') setBasicColor('#ffffff'); // 기본 프레임은 흰색으로 시작
-  S.fpv = {};
-  renderFrames();
-  nav({next: () => S.info && go('select'), on: false});
-  limit(CFG.lim, async () => {
-    if (!S.fr) await selectFrame(tabFrames()[0].id);
-    if (S.scr === 'frame' && S.info) go('select');
-  });
-  layFrames().forEach(makePv);
-};
-// 방금 찍은 사진을 넣은 모습으로 프레임 미리보기
-async function makePv(f){
-  try {
-    const takes = S.takes.slice(0, 4), col = basicColor;
-    const info = await analyze(f), k = 520 / info.H, c = mk(info.W * k, info.H * k), x = c.getContext('2d');
-    x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
-    info.slots.forEach((sl, i) => { const t = takes[i]; if (t) cover(x, t, t.width, t.height, {x:sl.x * k, y:sl.y * k, w:sl.w * k, h:sl.h * k}); });
-    x.drawImage(info.ov, 0, 0, c.width, c.height);
-    if (S.scr !== 'frame' || (f.basic && col !== basicColor)) return;
-    S.fpv[f.id] = c.toDataURL('image/jpeg', .85);
-    const im = document.querySelector(`#frames .fc[data-id="${f.id}"] img`); if (im) im.src = S.fpv[f.id];
-  } catch (e){}
+// 사진 선택 화면 아래: 대대 프레임 + 기본 무늬를 모두 동그라미로
+function circleBg(st){
+  if (!st.pat) return st.bg;
+  if (!st._sw){ const c = mk(160, 160); drawBasicBg(c.getContext('2d'), 160, 160, st, 44); st._sw = `url(${c.toDataURL()}) center/cover`; }
+  return st._sw;
 }
-const tabFrames = () => layFrames().filter(f => !!f.basic === (S.ftab === 'basic'));
-function renderFrames(){
-  const card = f => `
-    <button class="fc${S.fr && S.fr.id === f.id ? ' on' : ''}" type="button" data-id="${esc(f.id)}">
-      <div class="im"><img src="${esc((S.fpv && S.fpv[f.id]) || frSrc(f))}" alt=""></div><span>${esc(f.name)}</span>
-    </button>`;
-  const sw = S.ftab === 'basic' ? `<div class="bsw"><p class="glab">프레임 색상</p><div id="colSw">${BASIC_COLORS.map(([n, c]) => `<i role="button" aria-label="${n}" title="${n}" data-c="${c}" class="${c === basicColor ? 'on' : ''}" style="background:${c}"></i>`).join('')}</div></div>` : '';
-  $('#frames').innerHTML = `<div class="seg ftab">${[['dd', '대대네컷'], ['basic', '기본']].map(([k, t]) => `<button type="button" data-t="${k}" class="${S.ftab === k ? 'on' : ''}">${t}</button>`).join('')}</div>
-    <div class="frow${S.ftab === 'basic' ? ' basic' : ''}">${tabFrames().map(card).join('')}${sw}</div>`;
+function renderFrm(){
+  const fs = layFrames().filter(f => !f.basic), basic = layFrames().find(f => f.basic);
+  const on = (f, id) => S.fr && S.fr.id === f.id && (!f.basic || basicColor === id) ? ' on' : '';
+  $('#frmGrid').innerHTML = fs.map(f => `<button type="button" class="fo${on(f)}" data-id="${esc(f.id)}"><i style="background:url('${esc(frSrc(f))}') center 6%/cover"></i><span>${esc(f.name)}</span></button>`).join('')
+    + (basic ? BASIC_STYLES.map(st => `<button type="button" class="fo${on(basic, st.id)}" data-id="${esc(basic.id)}" data-b="${st.id}"><i style="background:${circleBg(st)}"></i><span>${esc(st.name)}</span></button>`).join('') : '');
 }
-async function selectFrame(id){
-  const fr = FR.find(f => f.id === id); if (!fr) return;
-  S.fr = fr; S.info = null; renderFrames(); nextOn(false);
-  try {
-    const info = await analyze(fr);
-    if (S.fr !== fr) return;
-    S.info = info; nextOn(true);
-  } catch (err){
-    console.error(err); S.fr = null; renderFrames();
-    toast(err.message === 'TAINT'
-      ? '파일을 직접 열어서 프레임을 읽을 수 없어요. photobooth.html(단일 파일 버전)을 쓰거나 웹서버로 열어주세요.'
-      : '프레임을 불러오지 못했어요: ' + (err.message || err), 6000);
-  }
-}
-$('#frames').addEventListener('click', async e => {
-  const t = e.target.closest('.ftab button');
-  if (t){
-    if (S.ftab === t.dataset.t) return;
-    S.ftab = t.dataset.t;
-    if (S.ftab === 'basic') selectFrame(tabFrames()[0].id); // 기본은 하나뿐이라 바로 선택
-    else { S.fr = null; S.info = null; nextOn(false); renderFrames(); }
-    return;
-  }
-  const sw = e.target.closest('#colSw i[data-c]');
-  if (sw){
-    if (sw.dataset.c === basicColor) return;
-    setBasicColor(sw.dataset.c);
-    const f = tabFrames()[0]; delete S.fpv[f.id];
-    await selectFrame(f.id); makePv(f);
-    return;
-  }
-  const b = e.target.closest('.fc'); if (!b) return;
-  selectFrame(b.dataset.id);
+$('#frmGrid').addEventListener('click', e => {
+  const b = e.target.closest('.fo'); if (!b) return;
+  if (b.dataset.b && b.dataset.b !== basicColor) setBasicColor(b.dataset.b);
+  pickFrame(b.dataset.id, true);
 });
 
 /* ---------- 프레임 분석: 투명(또는 흰색) 칸 자동 인식 ---------- */
@@ -1286,39 +1260,21 @@ ENTER.select = () => {
   $('#takes').innerHTML = S.takes.map((t, i) => `<button type="button" data-i="${i}"><img src="${t._th}" alt="${i + 1}번째 사진"></button>`).join('')
 ;
   $('#cntTxt').textContent = `0/${n}`;
-  if (!S.fr){ S.ftab = 'dd'; if (basicColor !== '#ffffff') setBasicColor('#ffffff'); pickFrame(tabFrames()[0].id); }
-  else { renderFrPick(); if (S.info){ drawSel(); fitTakes(); } }
+  if (!S.fr){ if (basicColor !== '#ffffff') setBasicColor('#ffffff'); pickFrame((layFrames().find(f => !f.basic) || layFrames()[0]).id); } // 처음엔 대대 첫 프레임으로 보여줌
+  else { renderFrm(); if (S.info){ drawSel(); fitTakes(); } }
   limit(CFG.lim, () => { autoPick(); if (S.info) go(afterSel()); });
 };
-// 사진 선택 화면 안에서 프레임 고르기 (대대네컷 / 기본 + 색상)
-function renderFrPick(){
-  const tabs = `<div class="seg ftab">${[['dd', '대대'], ['basic', '기본']].map(([k, t]) => `<button type="button" data-t="${k}" class="${S.ftab === k ? 'on' : ''}">${t}</button>`).join('')}</div>`;
-  const body = S.ftab === 'basic'
-    ? `<div id="colSw">${BASIC_COLORS.map(([n, c]) => `<i role="button" aria-label="${n}" title="${n}" data-c="${c}" class="${c === basicColor ? 'on' : ''}" style="background:${c}"></i>`).join('')}</div>`
-    : `<div class="fthumbs">${tabFrames().map(f => `<button type="button" class="ft${S.fr && S.fr.id === f.id ? ' on' : ''}" data-id="${esc(f.id)}"><img src="${esc(frSrc(f))}" alt=""><span>${esc(f.name)}</span></button>`).join('')}</div>`;
-  $('#frPick').innerHTML = tabs + body;
-}
-async function pickFrame(id){
+async function pickFrame(id, force){
   const fr = FR.find(f => f.id === id); if (!fr) return;
-  S.fr = fr; renderFrPick();
+  if (!force && S.fr === fr) return;
+  S.fr = fr; renderFrm();
   try {
     const info = await analyze(fr);
-    if (S.fr !== fr || S.scr !== 'select') return;
-    S.info = info; drawSel(); fitTakes();
+    if (S.fr !== fr) return;
+    S.info = info;
+    if (S.scr === 'select'){ drawSel(); fitTakes(); }
   } catch (err){ console.error(err); toast('프레임을 불러오지 못했어요'); }
 }
-$('#frPick').addEventListener('click', e => {
-  const t = e.target.closest('.ftab button');
-  if (t){
-    if (S.ftab === t.dataset.t) return;
-    S.ftab = t.dataset.t;
-    pickFrame(tabFrames()[0].id);
-    return;
-  }
-  const sw = e.target.closest('#colSw i[data-c]');
-  if (sw){ if (sw.dataset.c !== basicColor){ setBasicColor(sw.dataset.c); pickFrame(tabFrames()[0].id); } return; }
-  const b = e.target.closest('.ft'); if (b && (!S.fr || b.dataset.id !== S.fr.id)) pickFrame(b.dataset.id);
-});
 function fitTakes(){
   const el = $('#takes'); if (!el || $('#s-select').hidden || !S.info) return;
   const ar = shotAr(), n = el.children.length, g = 8, box = el.parentElement;
