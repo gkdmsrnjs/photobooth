@@ -81,7 +81,7 @@ html.ipad.fsOn #home{margin-left:64px}
 .fc{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:10px}
 .fc{min-width:0}
 .ftab{margin:0;width:min(420px,80vw)}
-#frPick{display:flex;flex-direction:column;align-items:stretch;gap:18px;min-width:0;align-self:stretch}
+#frPick{display:flex;flex-direction:column;align-items:stretch;gap:44px;min-width:0;align-self:stretch}
 #frPick .ftab{width:100%;margin:0}#frPick .ftab button{height:56px;font-size:20px;max-width:none}
 #frPick #colSw{gap:22px 0;grid-template-columns:repeat(4,auto);justify-content:space-between;padding:6px 9px}#frPick #colSw i{width:min(64px,calc((100cqw - 18px) / 5.5));height:min(64px,calc((100cqw - 18px) / 5.5))}
 .fthumbs{display:flex;flex-direction:row;gap:12px;align-items:flex-start;justify-content:space-between;padding:0 6px}
@@ -178,10 +178,10 @@ html.ipad.fsOn #home{margin-left:64px}
 
 /* 4. 사진 선택 · 필터 */
 .two{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(20px,4vw,56px);align-items:center;padding:0 3vw 8px}
-#s-select .two{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto;align-content:center;grid-template-areas:"cnt cnt" "pv side" "takes takes";gap:18px clamp(16px,3vw,40px)}#selCnt{grid-area:cnt;justify-self:center}#s-select .pv{grid-area:pv;align-self:start;justify-self:center}#s-select .pv canvas{max-height:48dvh;max-width:44vw}
-.selSide{grid-area:side;justify-self:center;align-self:start;display:flex;flex-direction:column;align-items:stretch;gap:18px;min-width:0;width:min(100%,520px);container-type:inline-size}
+#s-select .two{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto;align-content:center;grid-template-areas:"cnt side" "pv side" "takes takes";gap:18px clamp(16px,3vw,40px)}#selCnt{grid-area:cnt;justify-self:center}#s-select .pv{grid-area:pv;align-self:start;justify-self:center}#s-select .pv canvas{max-height:48dvh;max-width:44vw}
+.selSide{grid-area:side;justify-self:center;align-self:start;grid-row:1 / span 2;display:flex;flex-direction:column;align-items:stretch;gap:18px;min-width:0;width:min(100%,520px);container-type:inline-size}
 #s-select .takesBox{grid-area:takes;justify-self:stretch;width:100%;margin-top:18px}
-#selCnt{aspect-ratio:auto;flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 12px;padding:0;overflow:visible}#selCnt small{font-size:22px;font-weight:600;color:#fff;white-space:nowrap}#selCnt button{margin:0 0 0 4px;padding:7px 14px;font-size:15px}#selCnt b{font-size:22px;font-weight:600;color:#fff;letter-spacing:0;line-height:inherit}
+#selCnt{aspect-ratio:auto;display:grid;grid-template-columns:auto auto;justify-content:center;align-items:baseline;gap:10px 10px;padding:0;overflow:visible}#selCnt button{grid-column:1/-1;justify-self:center}#selCnt small{font-size:22px;font-weight:600;color:#fff;white-space:nowrap}#selCnt button{margin:0;padding:8px 18px;font-size:15px}#selCnt b{font-size:22px;font-weight:600;color:#fff;letter-spacing:0;line-height:inherit}
 .pv canvas{display:block;max-height:calc(100dvh - var(--top) - var(--bot) - 16px);max-width:100%;box-shadow:0 18px 40px -16px rgba(0,0,0,.9)}
 /* 사진 목록은 칸 크기를 정확히 재서 꽉 맞게 (브라우저마다 높이 계산이 달라 잘리는 문제 방지) */
 .takesBox{position:relative;min-height:0;min-width:0}
@@ -196,6 +196,7 @@ html.ipad.fsOn #home{margin-left:64px}
 .counter button{white-space:nowrap;flex:none;min-width:max-content;height:auto;line-height:1.2;margin-top:8px;border:0;background:var(--tile);border-radius:4px;padding:8px 14px;font-size:15px;color:#ddd}
 #s-filter .two{align-items:stretch}#s-filter .pv{align-self:center}
 .filCol{display:flex;flex-direction:column;min-height:0;min-width:0}
+#s-filter .opts{flex-direction:row;gap:clamp(16px,3vw,36px);margin-top:20px;flex:none}#s-filter .opts>div{flex:1;min-width:0}#s-filter .opts .hint{font-size:20px;margin-bottom:10px}#s-filter .seg{margin-bottom:0}#s-filter .flipTip{margin:8px 0 0}
 .filBox{position:relative;flex:1;min-height:0}
 #fil{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-content:center;justify-content:center}
 #fil button{border:0;padding:10px;background:var(--tile);border-radius:3px;display:flex;flex-direction:column;gap:8px;align-items:center;font-size:17px;font-weight:600;outline:3px solid transparent;outline-offset:-3px}
@@ -232,7 +233,9 @@ html.ipad.fsOn #home{margin-left:64px}
 #penCol{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:14px;padding:5px}
 #penCol i{width:48px;height:48px;border-radius:50%;cursor:pointer;box-shadow:0 0 0 1px rgba(255,255,255,.3) inset,0 0 0 1px rgba(0,0,0,.4);outline:4px solid transparent;outline-offset:4px}
 #penCol i.on{outline-color:#fff}
-#penW{max-width:420px;margin-bottom:8px}#penW button{height:48px}
+#penK{max-width:460px;margin-bottom:14px}#penK button{height:48px}
+.penW{display:flex;align-items:center;gap:16px;max-width:460px;margin:4px 0 6px;font-size:18px;font-weight:600}.penW span{flex:none}
+#penW{flex:1;height:44px;accent-color:#fff;min-width:0}#penDot{flex:none;width:44px;height:44px;display:grid;place-items:center}#penDot::after{content:'';width:var(--d,10px);height:var(--d,10px);border-radius:50%;background:var(--c,#fff)}
 #s-deco.pen #stkStage{cursor:crosshair}#s-deco.pen .stk{pointer-events:none}
 #stkStage{position:absolute;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 .stk{position:absolute;touch-action:none}
@@ -362,7 +365,14 @@ dialog h3{margin:0 0 14px;font-size:22px}
 
   <section id="s-filter" class="view" hidden>
     <div class="two">
-      <div class="filCol"><p class="hint">필터를 골라주세요</p><div class="filBox"><div id="fil"></div></div></div>
+      <div class="filCol"><p class="hint">필터를 골라주세요</p><div class="filBox"><div id="fil"></div></div>
+        <div class="opts">
+          <div><p class="hint">날짜를 넣을까요?</p>
+          <div class="seg" id="dateSeg"><button type="button" data-d="0">날짜 없이</button><button type="button" data-d="1">날짜 넣기</button></div></div>
+          <div><p class="hint">좌우 방향</p>
+          <div class="seg" id="flipSeg"><button type="button" data-d="0">화면에 보인 대로</button><button type="button" data-d="1">좌우 뒤집기</button></div><p class="tip flipTip">글씨가 거꾸로 보이면 '좌우 뒤집기'를 눌러주세요</p></div>
+        </div>
+      </div>
       <div class="pv"><canvas id="filCv"></canvas></div>
     </div>
   </section>
@@ -370,19 +380,12 @@ dialog h3{margin:0 0 14px;font-size:22px}
   <section id="s-deco" class="view" hidden>
     <div class="two">
       <div class="decoCol">
-        <div class="opts">
-          <div><p class="hint">날짜를 넣을까요?</p>
-          <div class="seg" id="dateSeg"><button type="button" data-d="0">날짜 없이</button><button type="button" data-d="1">날짜 넣기</button></div></div>
-          <div><p class="hint">좌우 방향</p>
-          <div class="seg" id="flipSeg"><button type="button" data-d="0">화면에 보인 대로</button><button type="button" data-d="1">좌우 뒤집기</button></div><p class="tip flipTip">글씨가 거꾸로 보이면 '좌우 뒤집기'를 눌러주세요</p></div>
-        </div>
         <div class="seg" id="decoTab"><button type="button" data-t="stk" class="on">스티커</button><button type="button" data-t="pen">손그림</button></div>
         <div id="pal"><div id="palGrid"></div></div>
         <div id="penBox" hidden>
-          <p class="hint">펜 색</p>
+          <div class="seg" id="penK"><button type="button" data-k="pen" class="on">기본 펜</button><button type="button" data-k="dash">점선</button><button type="button" data-k="neon">레이저</button></div>
           <div id="penCol"></div>
-          <p class="hint">굵기</p>
-          <div class="seg" id="penW"><button type="button" data-w="0">가늘게</button><button type="button" data-w="1" class="on">보통</button><button type="button" data-w="2">굵게</button></div>
+          <div class="penW"><span>굵기</span><input type="range" id="penW" min="1" max="12" step="1" value="4" aria-label="굵기"><i id="penDot"></i></div>
           <p class="tip penTip">사진 위에 손가락으로 그려보세요 <button type="button" id="penUndo">한 획 지우기</button><button type="button" id="penClr">그림 모두 지우기</button></p>
         </div>
         <p class="tip" id="stkTip">스티커를 눌러 붙이고, 끌어서 옮기고, ⤡로 크기·방향을 바꿔요 <button type="button" id="stkClr">모두 지우기</button><span id="palPager" hidden><button type="button" data-p="-1" aria-label="이전">‹</button><b id="palPg"></b><button type="button" data-p="1" aria-label="다음">›</button></span></p>
@@ -1303,8 +1306,8 @@ function fitTakes(){
   const ar = shotAr(), n = el.children.length, g = 6;
   const box = el.parentElement, two = $('#s-select .two'), cs = getComputedStyle(two);
   const port = matchMedia('(max-aspect-ratio:1/1)').matches;
-  const other = $('#selCnt').offsetHeight + Math.max($('#s-select .pv').offsetHeight, $('.selSide').offsetHeight);
-  const gaps = parseFloat(cs.rowGap || 0) * 2 + parseFloat(getComputedStyle(box).marginTop || 0);
+  const rg = parseFloat(cs.rowGap || 0), other = Math.max($('#selCnt').offsetHeight + rg + $('#s-select .pv').offsetHeight, $('.selSide').offsetHeight);
+  const gaps = rg + parseFloat(getComputedStyle(box).marginTop || 0);
   const W = box.clientWidth, H = two.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - gaps - other - 4;
   if (!W || H <= 0) return;
   let best = 0, bc = 4, r = 1; // 4장 이상씩 한 줄에, 가장 크게 보이는 배열로
@@ -1365,7 +1368,7 @@ $('#selCv').addEventListener('click', e => {
 
 /* ---------- 5. 필터 ---------- */
 ENTER.filter = () => {
-  title('필터 선택');
+  title('필터 · 날짜');
   const p0 = S.takes[S.picks[0]];
   $('#fil').innerHTML = FILTERS.map(f => `<button type="button" data-f="${f.id}"><img src="${thumb(filtered(small(p0), f.id), 480)}" alt="">${f.name}</button>`).join('');
   drawFil(); fitFil();
@@ -1377,7 +1380,9 @@ ENTER.filter = () => {
   limit(CFG.lim, () => go('deco'));
 };
 function drawFil(){
-  compose($('#filCv'), S.info.ps, picked(), S.filter);
+  compose($('#filCv'), S.info.ps, picked(), S.filter, {date:true});
+  document.querySelectorAll('#dateSeg button').forEach(b => b.classList.toggle('on', +b.dataset.d === +S.date));
+  document.querySelectorAll('#flipSeg button').forEach(b => b.classList.toggle('on', +b.dataset.d === +S.flip));
   document.querySelectorAll('#fil button').forEach(b => b.classList.toggle('on', b.dataset.f === S.filter));
 }
 $('#fil').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.filter = b.dataset.f; drawFil(); });
@@ -1590,25 +1595,43 @@ function decorate(ctx, w, h, o){
 let selStk = -1;
 // ---- 손그림 ----
 const PEN_COLS = ['#ffffff', '#111111', '#ff2d55', '#ff8fb8', '#ffd43b', '#4dabf7', '#40c057', '#9775fa'];
-const PEN_W = [.006, .011, .02]; // 프레임 폭에 대한 비율
-let penC = '#ff2d55', penWi = 1, penOn = false, stroke = null;
+const penWv = v => .002 + v * .0024; // 슬라이더 값 → 프레임 폭에 대한 비율
+let penC = '#ff2d55', penWs = 4, penK = 'pen', penOn = false, stroke = null;
+// 펜 종류: 기본 펜 / 점선 / 레이저(네온처럼 빛나는 선)
 function drawStrokes(ctx, w, h, list, from = 0){
   if (!list) return;
   ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   for (let n = from; n < list.length; n++){
-    const s = list[n], p = s.pts; ctx.strokeStyle = ctx.fillStyle = s.c; ctx.lineWidth = s.w * w;
-    if (p.length === 1){ ctx.beginPath(); ctx.arc(p[0][0] * w, p[0][1] * h, s.w * w / 2, 0, 7); ctx.fill(); continue; }
-    ctx.beginPath(); ctx.moveTo(p[0][0] * w, p[0][1] * h);
-    for (let j = 1; j < p.length - 1; j++){ const mx = (p[j][0] + p[j + 1][0]) / 2, my = (p[j][1] + p[j + 1][1]) / 2; ctx.quadraticCurveTo(p[j][0] * w, p[j][1] * h, mx * w, my * h); }
-    const l = p[p.length - 1]; ctx.lineTo(l[0] * w, l[1] * h); ctx.stroke();
+    const s = list[n], p = s.pts, lw = s.w * w;
+    const path = () => { ctx.beginPath(); ctx.moveTo(p[0][0] * w, p[0][1] * h);
+      if (p.length === 1){ ctx.lineTo(p[0][0] * w + .01, p[0][1] * h); return; }
+      for (let j = 1; j < p.length - 1; j++){ const mx = (p[j][0] + p[j + 1][0]) / 2, my = (p[j][1] + p[j + 1][1]) / 2; ctx.quadraticCurveTo(p[j][0] * w, p[j][1] * h, mx * w, my * h); }
+      const l = p[p.length - 1]; ctx.lineTo(l[0] * w, l[1] * h); };
+    ctx.setLineDash([]); ctx.shadowBlur = 0; ctx.shadowColor = 'transparent';
+    if (s.k === 'neon'){
+      ctx.strokeStyle = s.c; ctx.shadowColor = s.c;
+      ctx.lineWidth = lw * 1.3; ctx.shadowBlur = lw * 2.6; path(); ctx.stroke(); ctx.stroke(); // 바깥 빛
+      ctx.shadowBlur = lw * .8; ctx.lineWidth = lw * .5; ctx.strokeStyle = 'rgba(255,255,255,.92)'; path(); ctx.stroke(); // 가운데 하얀 심
+    } else {
+      if (s.k === 'dash') ctx.setLineDash([lw * .9, lw * 2.1]);
+      ctx.strokeStyle = s.c; ctx.lineWidth = lw; path(); ctx.stroke();
+    }
   }
   ctx.restore();
 }
-function drawPen(){
+// 다 그린 선은 따로 저장해 두고, 지금 그리는 선만 새로 그림 (레이저 펜이 많아도 버벅이지 않게)
+const penBase = document.createElement('canvas');
+function drawPen(live){
   const cv = $('#penCv'), base = $('#decoCv'); if (!cv || !base) return;
   const r = Math.min(2, devicePixelRatio || 1), w = Math.round(base.clientWidth * r), h = Math.round(base.clientHeight * r); if (!w || !h) return;
-  if (cv.width !== w || cv.height !== h){ cv.width = w; cv.height = h; }
-  const x = cv.getContext('2d'); x.clearRect(0, 0, w, h); drawStrokes(x, w, h, S.draw);
+  const resized = cv.width !== w || cv.height !== h;
+  if (resized){ cv.width = w; cv.height = h; }
+  const done = stroke ? S.draw.length - 1 : S.draw.length;
+  if (!live || resized || penBase.width !== w || penBase.height !== h){
+    penBase.width = w; penBase.height = h; const bx = penBase.getContext('2d'); bx.clearRect(0, 0, w, h); drawStrokes(bx, w, h, S.draw.slice(0, done));
+  }
+  const x = cv.getContext('2d'); x.clearRect(0, 0, w, h); x.drawImage(penBase, 0, 0);
+  if (stroke) drawStrokes(x, w, h, [stroke.s]);
 }
 function setDecoTab(t){
   penOn = t === 'pen'; $('#s-deco').classList.toggle('pen', penOn);
@@ -1618,11 +1641,13 @@ function setDecoTab(t){
   if (!penOn) requestAnimationFrame(fitPal);
 }
 $('#penCol').innerHTML = PEN_COLS.map(c => `<i role="button" aria-label="펜 색" data-c="${c}" style="background:${c}"></i>`).join('');
-const markPen = () => { document.querySelectorAll('#penCol i').forEach(i => i.classList.toggle('on', i.dataset.c === penC)); document.querySelectorAll('#penW button').forEach(b => b.classList.toggle('on', +b.dataset.w === penWi)); };
+const markPen = () => { document.querySelectorAll('#penCol i').forEach(i => i.classList.toggle('on', i.dataset.c === penC)); document.querySelectorAll('#penK button').forEach(b => b.classList.toggle('on', b.dataset.k === penK));
+  const d = $('#penDot'); d.style.setProperty('--d', Math.max(3, Math.min(40, penWv(penWs) * 900)) + 'px'); d.style.setProperty('--c', penC); };
 markPen();
 $('#decoTab').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setDecoTab(b.dataset.t); });
 $('#penCol').addEventListener('click', e => { const i = e.target.closest('i[data-c]'); if (i){ penC = i.dataset.c; markPen(); } });
-$('#penW').addEventListener('click', e => { const b = e.target.closest('button'); if (b){ penWi = +b.dataset.w; markPen(); } });
+$('#penW').addEventListener('input', e => { penWs = +e.target.value; markPen(); });
+$('#penK').addEventListener('click', e => { const b = e.target.closest('button'); if (b){ penK = b.dataset.k; markPen(); } });
 $('#penUndo').addEventListener('click', () => { S.draw.pop(); drawPen(); });
 $('#penClr').addEventListener('click', () => { S.draw = []; drawPen(); });
 new ResizeObserver(drawPen).observe($('#decoCv'));
@@ -1646,8 +1671,8 @@ function renderStage(){
   st.querySelectorAll('.stk').forEach(el => placeStk(el, S.stk[+el.dataset.i]));
 }
 const afterSel = () => 'filter';
-$('#dateSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.date = b.dataset.d === '1'; drawDeco(); });
-$('#flipSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.flip = b.dataset.d === '1'; drawDeco(); });
+$('#dateSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.date = b.dataset.d === '1'; S.scr === 'filter' ? drawFil() : drawDeco(); });
+$('#flipSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.flip = b.dataset.d === '1'; S.scr === 'filter' ? drawFil() : drawDeco(); });
 $('#pal').addEventListener('click', e => {
   const b = e.target.closest('button[data-s]'); if (!b) return;
   if (S.stk.length >= 24) return toast('스티커는 24개까지 붙일 수 있어요');
@@ -1663,8 +1688,8 @@ $('#stkStage').addEventListener('pointerdown', e => {
     if (stroke) return; // 한 손가락만
     e.preventDefault(); if (S.draw.length >= 300) return toast('그림이 너무 많아요. 한 획 지우기를 눌러주세요');
     const rc = st.getBoundingClientRect();
-    stroke = {id:e.pointerId, rc, s:{c:penC, w:PEN_W[penWi], pts:[[(e.clientX - rc.left) / rc.width, (e.clientY - rc.top) / rc.height]]}};
-    S.draw.push(stroke.s); drawPen(); st.setPointerCapture(e.pointerId); return;
+    stroke = {id:e.pointerId, rc, s:{c:penC, w:penWv(penWs), k:penK, pts:[[(e.clientX - rc.left) / rc.width, (e.clientY - rc.top) / rc.height]]}};
+    S.draw.push(stroke.s); drawPen(true); st.setPointerCapture(e.pointerId); return;
   }
   const el = e.target.closest('.stk');
   if (!el){ if (selStk >= 0){ selStk = -1; renderStage(); } return; }
@@ -1684,7 +1709,7 @@ $('#stkStage').addEventListener('pointermove', e => {
     const {rc, s} = stroke, evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
     for (const v of (evs.length ? evs : [e])){ const q = [(v.clientX - rc.left) / rc.width, (v.clientY - rc.top) / rc.height], l = s.pts[s.pts.length - 1];
       if (Math.hypot((q[0] - l[0]) * rc.width, (q[1] - l[1]) * rc.height) >= 1.5) s.pts.push(q); }
-    drawPen(); return;
+    drawPen(true); return;
   }
   if (!drag || e.pointerId !== drag.id) return;
   const {rc, k0} = drag, k = S.stk[drag.i]; if (!k) return;
@@ -1697,7 +1722,7 @@ $('#stkStage').addEventListener('pointermove', e => {
   }
   const el = $(`#stkStage .stk[data-i="${drag.i}"]`); if (el) placeStk(el, k);
 });
-const endDrag = e => { if (drag && e.pointerId === drag.id) drag = null; if (stroke && e.pointerId === stroke.id) stroke = null; };
+const endDrag = e => { if (drag && e.pointerId === drag.id) drag = null; if (stroke && e.pointerId === stroke.id){ stroke = null; drawPen(); } };
 $('#stkStage').addEventListener('pointerup', endDrag);
 $('#stkStage').addEventListener('pointercancel', endDrag);
 
