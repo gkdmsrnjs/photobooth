@@ -137,6 +137,28 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 #fil button.on{outline-color:#fff}
 .hint{margin:0 0 14px;font-size:22px;font-weight:600}
 
+/* 꾸미기 (날짜 · 스티커) */
+#s-deco .two{align-items:stretch}#s-deco .pv{align-self:center}
+.decoCol{display:flex;flex-direction:column;min-height:0;min-width:0;justify-content:center}
+.decoCol .hint{margin-bottom:10px}
+.seg{display:flex;gap:8px;margin-bottom:22px}
+.seg button{flex:1;max-width:200px;height:52px;border:0;border-radius:4px;background:var(--tile);color:#ddd;font-size:18px;font-weight:700;outline:3px solid transparent;outline-offset:-3px}
+.seg button.on{background:#fff;color:#111}
+#pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;min-height:0;overflow:auto;max-width:760px}
+#pal button{aspect-ratio:1;border:0;border-radius:6px;background:var(--tile);padding:9px;max-height:96px}
+#pal img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
+#pal button:active{transform:scale(.92)}
+.tip{margin:12px 0 0;color:var(--mute);font-size:15px;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.tip button{border:0;background:var(--tile);color:#ddd;border-radius:4px;padding:7px 12px;font-size:15px}
+.stageWrap{position:relative;display:inline-block;line-height:0}
+#stkStage{position:absolute;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.stk{position:absolute;aspect-ratio:1;touch-action:none}
+.stk img{width:100%;height:100%;display:block;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.28))}
+.stk.sel{outline:2px dashed #fff;outline-offset:2px;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
+.stk b{position:absolute;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:20px;line-height:1;font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.stk .del{left:-17px;top:-17px;background:#fff;color:#e03131}
+.stk .rs{right:-17px;bottom:-17px;background:var(--acc);color:#fff;font-size:18px}
+
 /* 5. 완성 */
 #s-done{flex-direction:row;padding:0}
 .dl{flex:1.6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:20px}
@@ -181,7 +203,9 @@ dialog h3{margin:0 0 14px;font-size:22px}
   #strip i{width:auto;height:64px}
   .two{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);justify-items:center}
   .two .pv{order:-1}
-  #s-select .takesBox,#s-filter .filCol{justify-self:stretch;align-self:stretch;width:100%}
+  #s-select .takesBox,#s-filter .filCol,#s-deco .decoCol{justify-self:stretch;align-self:stretch;width:100%}
+  #s-deco .decoCol{justify-content:flex-start}
+  .seg{margin-bottom:12px}
   .pv canvas{max-height:44dvh}
   #s-done{flex-direction:column}
   .dl canvas{max-height:48dvh}
@@ -250,6 +274,19 @@ dialog h3{margin:0 0 14px;font-size:22px}
     </div>
   </section>
 
+  <section id="s-deco" class="view" hidden>
+    <div class="two">
+      <div class="decoCol">
+        <p class="hint">날짜를 넣을까요?</p>
+        <div class="seg" id="dateSeg"><button type="button" data-d="0">날짜 없이</button><button type="button" data-d="1">날짜 넣기</button></div>
+        <p class="hint">스티커를 눌러 붙여보세요</p>
+        <div id="pal"></div>
+        <p class="tip">붙인 스티커는 끌어서 옮기고, ⤡로 크기·방향을 바꿔요 <button type="button" id="stkClr">모두 지우기</button></p>
+      </div>
+      <div class="pv"><div class="stageWrap"><canvas id="decoCv"></canvas><div id="stkStage"></div></div></div>
+    </div>
+  </section>
+
   <section id="s-done" class="view" hidden>
     <div class="dl">
       <h2>사진이 완성됐어요!</h2>
@@ -304,7 +341,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
-const FILTERS = [{id:'none', name:'원본'}, {id:'soft', name:'핑크빛'}, {id:'mono', name:'흑백'}, {id:'film', name:'필름'}, {id:'cool', name:'쿨톤'}, {id:'bright', name:'밝게'}, {id:'noir', name:'진한 흑백'}];
+const FILTERS = [{id:'none', name:'원본'}, {id:'soft', name:'핑크빛'}, {id:'mono', name:'흑백'}, {id:'film', name:'필름'}, {id:'cool', name:'쿨톤'}, {id:'bright', name:'밝게'}, {id:'noir', name:'감성 흑백'}];
 const LAY = l => l === '1x4' ? '세로형 1×4' : l === '2x2' ? '2×2' : (l || '');
 const design = f => f.design || f.name;
 let DESIGNS = [...new Set(FR.map(design))];
@@ -325,7 +362,7 @@ let setupMsg = '';
   setupMsg = 'QR 업로드 설정을 이 기기에 저장했어요';
 })();
 
-const S = {lay:null, fr:null, info:null, takes:[], picks:[], filter:'none', scr:'start'};
+const S = {lay:null, fr:null, info:null, takes:[], picks:[], filter:'none', scr:'start', date:false, stk:[]};
 // 점검용: 브라우저 콘솔에서 현재 상태 보기
 function pbState(){ return S; }
 const cache = new Map();
@@ -365,7 +402,7 @@ $('#next').addEventListener('click', () => NAV.next && !$('#nextw').classList.co
 const ENTER = {};
 function go(scr){
   S.scr = scr; limit(0); shootTok++; nav({}); $('#app').classList.remove('fbg', 'art', 'camerr');
-  ['start','style','frame','shoot','select','filter','done'].forEach(n => $('#s-' + n).hidden = n !== scr);
+  ['start','style','frame','shoot','select','filter','deco','done'].forEach(n => $('#s-' + n).hidden = n !== scr);
   $('#top').hidden = scr === 'start';
   resetHome();
   if (scr !== 'shoot') stopCam();
@@ -576,7 +613,7 @@ function filtered(shot, f){
   const cl = v => v < 0 ? 0 : v > 255 ? 255 : v;
   // 화사하게: 중간 밝기를 끌어올리는 곡선 / 감성 흑백: 진한 대비 곡선
   const LUT = f === 'bright' ? Array.from({length:256}, (_, v) => 255 * Math.pow(v / 255, .72))
-            : f === 'noir' ? (() => { const k = v => 1 / (1 + Math.exp(-(v - 142) / 36)), a = k(0), z = k(255);
+            : f === 'noir' ? (() => { const k = v => 1 / (1 + Math.exp(-(v - 112) / 40)), a = k(0), z = k(255);
                                      return Array.from({length:256}, (_, v) => 255 * (k(v) - a) / (z - a)); })() : null;
   const W = c.width, H = c.height, cx = W / 2, cy = H / 2, R2 = cx * cx + cy * cy;
   for (let i = 0; i < d.length; i += 4){
@@ -593,10 +630,10 @@ function filtered(shot, f){
       // 따뜻한 톤의 진한 흑백 + 필름 입자 + 가장자리 살짝 어둡게
       const p = i >> 2, px = p % W, py = (p / W) | 0;
       let y = LUT[Math.round(.299 * r + .587 * g + .114 * b)];
-      const dx = px - cx, dy = py - cy; y *= 1 - .22 * (dx * dx + dy * dy) / R2;
+      const dx = px - cx, dy = py - cy; y *= 1 - .12 * (dx * dx + dy * dy) / R2;
       const n = ((Math.imul(p ^ 0x9e3779b9, 2654435761) >>> 0) / 4294967296 - .5) * 18;
       y += n;
-      y = y * .93 + 6; // 하이라이트가 하얗게 날아가지 않게 살짝 눌러줌
+      y = y * .9 + 22; // 어두운 부분을 살짝 띄워서 너무 어둡지 않게
       r = y * 1.01 + 3; g = y * .985 + 1; b = y * .93;
     }
     d[i] = cl(r); d[i + 1] = cl(g); d[i + 2] = cl(b);
@@ -605,7 +642,7 @@ function filtered(shot, f){
   return shot._f[f] = c;
 }
 const picked = () => S.picks.map(k => k >= 0 ? S.takes[k] : null);
-function compose(cv, scale, photos, filter){
+function compose(cv, scale, photos, filter, deco){
   const I = S.info, ctx = cv.getContext('2d');
   cv.width = Math.round(I.W * scale); cv.height = Math.round(I.H * scale);
   ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
@@ -619,6 +656,7 @@ function compose(cv, scale, photos, filter){
     }
   });
   ctx.drawImage(scale === I.ps ? I.pov : I.ov, 0, 0, cv.width, cv.height);
+  if (deco) decorate(ctx, cv.width, cv.height, deco);
 }
 // 프레임 오른쪽 아래에 촬영 날짜(YYYY.MM.DD)를 작게
 function drawDate(ctx, w, h){
@@ -721,7 +759,7 @@ function renderStrip(){
 }
 ENTER.shoot = async () => {
   const tok = shootTok;
-  S.takes = []; S.picks = []; S.shotAt = new Date(); S.videoP = null;
+  S.takes = []; S.picks = []; S.shotAt = new Date(); S.date = false; S.stk = []; S.videoP = null;
   const s0 = S.info.slots[0];
   document.documentElement.style.setProperty('--ar', (s0.w / s0.h).toFixed(4));
   title('촬영');
@@ -803,7 +841,7 @@ function stopClip(h){
 // 영상용 필터 (사진 필터와 비슷하게 보이도록 브라우저 기본 효과로 근사)
 const VFILTER = {none:'none', soft:'brightness(1.1) contrast(.86) saturate(.95)', mono:'grayscale(1) contrast(1.12) brightness(1.03)',
   film:'sepia(.22) contrast(.9) brightness(1.05)', cool:'saturate(.95) hue-rotate(-8deg) brightness(1.04)',
-  bright:'brightness(1.16) saturate(1.08)', noir:'grayscale(1) contrast(1.45) sepia(.12) brightness(.96)'};
+  bright:'brightness(1.16) saturate(1.08)', noir:'grayscale(1) contrast(1.3) sepia(.12) brightness(1.1)'};
 async function makeVideo(){
   const I = S.info, takes = picked();
   if (takes.some(t => !t || !t._clip)) return null;
@@ -833,6 +871,7 @@ async function makeVideo(){
     });
     ctx.filter = 'none';
     ctx.drawImage(ov, 0, 0);
+    decorate(ctx, cv.width, cv.height, {date:true, stk:true});
   };
   draw();
   const rec = new MediaRecorder(cv.captureStream(30), {mimeType:outType, videoBitsPerSecond:4000000}), chunks = [];
@@ -948,8 +987,8 @@ ENTER.filter = () => {
   const p0 = S.takes[S.picks[0]];
   $('#fil').innerHTML = FILTERS.map(f => `<button type="button" data-f="${f.id}"><img src="${thumb(filtered(p0, f.id), 220)}" alt="">${f.name}</button>`).join('');
   drawFil(); fitFil();
-  nav({back: () => go('select'), next: () => go('done')});
-  limit(CFG.lim, () => go('done'));
+  nav({back: () => go('select'), next: () => go('deco')});
+  limit(CFG.lim, () => go('deco'));
 };
 function drawFil(){
   compose($('#filCv'), S.info.ps, picked(), S.filter);
@@ -957,11 +996,113 @@ function drawFil(){
 }
 $('#fil').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.filter = b.dataset.f; drawFil(); });
 
+/* ---------- 5-2. 꾸미기 (날짜 · 스티커) ---------- */
+const svgUrl = b => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${b}</svg>`);
+const Ow = w => `stroke="#fff" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" paint-order="stroke"`, O = Ow(7);
+const starPts = (cx, cy, R, r, n = 5) => Array.from({length:n * 2}, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / n, d = i % 2 ? r : R; return (cx + d * Math.cos(a)).toFixed(1) + ',' + (cy + d * Math.sin(a)).toFixed(1); }).join(' ');
+const ring = (n, R, f) => Array.from({length:n}, (_, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / n; return f(50 + R * Math.cos(a), 50 + R * Math.sin(a), a); }).join('');
+const snowArms = ring(6, 40, (x, y, a) => { const bx = 50 + 24 * Math.cos(a), by = 50 + 24 * Math.sin(a), b = (t) => `${(bx + 13 * Math.cos(a + t)).toFixed(1)} ${(by + 13 * Math.sin(a + t)).toFixed(1)}`;
+  return `<path d="M50 50L${x.toFixed(1)} ${y.toFixed(1)}M${bx.toFixed(1)} ${by.toFixed(1)}L${b(.75)}M${bx.toFixed(1)} ${by.toFixed(1)}L${b(-.75)}"/>`; });
+const KR = 'font-family="Malgun Gothic,Apple SD Gothic Neo,Noto Sans KR,sans-serif"', EN = 'font-family="Arial Black,Arial,Helvetica,sans-serif"';
+const STK = [
+  ['heart', `<path ${O} fill="#ff5d8f" d="M50 88C22 68 8 52 8 33 8 19 19 9 31 9c9 0 15 5 19 12 4-7 10-12 19-12 12 0 23 10 23 24 0 19-14 35-42 55z"/><ellipse cx="28" cy="29" rx="8" ry="5" fill="#fff" opacity=".65" transform="rotate(-35 28 29)"/>`],
+  ['star', `<polygon ${O} fill="#ffd23f" points="${starPts(50, 54, 46, 20)}"/><circle cx="40" cy="44" r="4" fill="#fff" opacity=".7"/>`],
+  ['sparkle', `<path ${O} fill="#ffe45c" d="M44 8c4 30 12 38 42 42-30 4-38 12-42 42-4-30-12-38-42-42 30-4 38-12 42-42z"/><path ${Ow(5)} fill="#ffe45c" d="M82 6c2 9 4 11 13 13-9 2-11 4-13 13-2-9-4-11-13-13 9-2 11-4 13-13z"/>`],
+  ['bow', `<g ${O} fill="#ff7eb6"><path d="M45 54 33 90l11-5 6 8 2-38z"/><path d="M55 54 67 90l-11-5-6 8-2-38z"/><path d="M50 48C38 26 8 18 7 39c-1 21 28 24 43 9z"/><path d="M50 48C62 26 92 18 93 39c1 21-28 24-43 9z"/></g><circle cx="50" cy="48" r="10" fill="#ff4f9a" stroke="#fff" stroke-width="4"/>`],
+  ['crown', `<path ${O} fill="#ffc83d" d="M12 78 15 32l19 22 16-32 16 32 19-22 3 46z"/><rect x="11" y="70" width="78" height="14" rx="4" fill="#f59f00" stroke="#fff" stroke-width="5" paint-order="stroke"/><circle cx="15" cy="29" r="6" fill="#ff5d8f"/><circle cx="50" cy="19" r="6" fill="#4dabf7"/><circle cx="85" cy="29" r="6" fill="#ff5d8f"/>`],
+  ['cloud', `<path ${O} fill="#e7f5ff" d="M26 76a17 17 0 0 1-2-34 23 23 0 0 1 43-9 18 18 0 0 1 21 17 13 13 0 0 1-4 26z"/><circle cx="41" cy="57" r="3.5" fill="#495057"/><circle cx="61" cy="57" r="3.5" fill="#495057"/><path d="M46 64q5 5 10 0" stroke="#495057" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="34" cy="64" r="5" fill="#ffa8c5" opacity=".7"/><circle cx="68" cy="64" r="5" fill="#ffa8c5" opacity=".7"/>`],
+  ['smile', `<circle ${O} cx="50" cy="50" r="42" fill="#ffd23f"/><ellipse cx="37" cy="41" rx="5" ry="8" fill="#5c3b1e"/><ellipse cx="63" cy="41" rx="5" ry="8" fill="#5c3b1e"/><path d="M30 58q20 22 40 0" stroke="#5c3b1e" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="25" cy="58" r="6" fill="#ff8fab" opacity=".65"/><circle cx="75" cy="58" r="6" fill="#ff8fab" opacity=".65"/>`],
+  ['flower', `<g ${O} fill="#ffb3c7">${ring(5, 25, (x, y) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="19"/>`)}</g><g fill="#ffb3c7">${ring(5, 25, (x, y) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="19"/>`)}</g><circle cx="50" cy="50" r="15" fill="#ffd23f" stroke="#fff" stroke-width="4"/>`],
+  ['note', `<g ${O} fill="#7950f2"><path d="M36 24 84 12v52h-8V31l-32 8v36h-8z"/><ellipse cx="29" cy="76" rx="13" ry="10" transform="rotate(-20 29 76)"/><ellipse cx="69" cy="66" rx="13" ry="10" transform="rotate(-20 69 66)"/></g><path d="M44 33 76 25v6l-32 8z" fill="#7950f2"/>`],
+  ['snow', `<g fill="none" stroke-linecap="round"><g stroke="#fff" stroke-width="15">${snowArms}</g><g stroke="#4dabf7" stroke-width="6.5">${snowArms}</g></g><circle cx="50" cy="50" r="7" fill="#4dabf7" stroke="#fff" stroke-width="3"/>`],
+  ['sun', `<g stroke-linecap="round">${ring(8, 41, (x, y, a) => `<path d="M${(50 + 30 * Math.cos(a)).toFixed(1)} ${(50 + 30 * Math.sin(a)).toFixed(1)}L${x.toFixed(1)} ${y.toFixed(1)}" stroke="#fff" stroke-width="15"/><path d="M${(50 + 30 * Math.cos(a)).toFixed(1)} ${(50 + 30 * Math.sin(a)).toFixed(1)}L${x.toFixed(1)} ${y.toFixed(1)}" stroke="#ffa94d" stroke-width="8"/>`)}</g><circle ${O} cx="50" cy="50" r="24" fill="#ffc078"/><circle cx="42" cy="47" r="3" fill="#5c3b1e"/><circle cx="58" cy="47" r="3" fill="#5c3b1e"/><path d="M43 56q7 6 14 0" stroke="#5c3b1e" stroke-width="3" fill="none" stroke-linecap="round"/>`],
+  ['cherry', `<path d="M33 66C38 44 48 28 62 14M69 60C66 42 64 28 62 14" stroke="#fff" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M33 66C38 44 48 28 62 14M69 60C66 42 64 28 62 14" stroke="#2f9e44" stroke-width="4.5" fill="none" stroke-linecap="round"/><path ${Ow(5)} fill="#51cf66" d="M62 14c8-10 22-10 28-4-8 10-20 10-28 4z"/><circle ${O} cx="31" cy="72" r="17" fill="#e03131"/><circle ${O} cx="70" cy="68" r="17" fill="#e03131"/><circle cx="25" cy="66" r="4" fill="#fff" opacity=".7"/><circle cx="64" cy="62" r="4" fill="#fff" opacity=".7"/>`],
+  ['love', `<rect ${O} x="6" y="29" width="88" height="42" rx="21" fill="#ff5d8f"/><text x="50" y="59" text-anchor="middle" ${EN} font-weight="900" font-size="25" fill="#fff">LOVE</text>`],
+  ['happy', `<rect ${O} x="4" y="29" width="92" height="42" rx="10" fill="#ffd43b" transform="rotate(-6 50 50)"/><text x="50" y="58" text-anchor="middle" ${EN} font-weight="900" font-size="21" fill="#5c3b1e" transform="rotate(-6 50 50)">HAPPY</text>`],
+  ['best', `<path d="M16 18h68a12 12 0 0 1 12 12v28a12 12 0 0 1-12 12H46L28 88l3-18H16A12 12 0 0 1 4 58V30a12 12 0 0 1 12-12z" fill="#fff" stroke="#ff5d8f" stroke-width="4" stroke-linejoin="round"/><text x="50" y="54" text-anchor="middle" ${KR} font-weight="900" font-size="25" fill="#ff5d8f">최고!</text>`],
+  ['yay', `<polygon ${O} fill="#74c0fc" points="${starPts(50, 50, 48, 36, 12)}"/><text x="50" y="58" text-anchor="middle" ${EN} font-weight="900" font-size="22" fill="#fff">YAY!</text>`],
+].map(([id, b]) => { const url = svgUrl(b), img = new Image(); img.src = url; return {id, url, img}; });
+const STKBY = Object.fromEntries(STK.map(k => [k.id, k]));
+$('#pal').innerHTML = STK.map(k => `<button type="button" data-s="${k.id}" aria-label="스티커"><img src="${k.url}" alt=""></button>`).join('');
+
+// 날짜 · 스티커를 완성 사진(또는 영상 한 장면)에 그림
+function decorate(ctx, w, h, o){
+  if (o.date && S.date) drawDate(ctx, w, h);
+  if (!o.stk) return;
+  for (const k of S.stk){
+    const st = STKBY[k.id]; if (!st || !st.img.complete || !st.img.naturalWidth) continue;
+    const sz = k.s * w;
+    ctx.save();
+    ctx.translate(k.x * w, k.y * h); ctx.rotate(k.r);
+    ctx.shadowColor = 'rgba(0,0,0,.25)'; ctx.shadowBlur = sz * .04; ctx.shadowOffsetY = sz * .015;
+    ctx.drawImage(st.img, -sz / 2, -sz / 2, sz, sz);
+    ctx.restore();
+  }
+}
+let selStk = -1;
+ENTER.deco = () => {
+  title('꾸미기');
+  selStk = -1;
+  drawDeco();
+  nav({back: () => go('filter'), next: () => go('done')});
+  limit(CFG.lim ? Math.max(CFG.lim, 90) : 0, () => go('done'));
+};
+function drawDeco(){
+  compose($('#decoCv'), S.info.ps, picked(), S.filter, {date:true});
+  document.querySelectorAll('#dateSeg button').forEach(b => b.classList.toggle('on', +b.dataset.d === +S.date));
+  renderStage();
+}
+const placeStk = (el, k) => { el.style.left = k.x * 100 + '%'; el.style.top = k.y * 100 + '%'; el.style.width = k.s * 100 + '%'; el.style.transform = `translate(-50%,-50%) rotate(${k.r}rad)`; };
+function renderStage(){
+  const st = $('#stkStage');
+  st.innerHTML = S.stk.map((k, i) => `<div class="stk${i === selStk ? ' sel' : ''}" data-i="${i}"><img src="${STKBY[k.id].url}" alt="">${i === selStk ? '<b class="del" data-a="del">×</b><b class="rs" data-a="rs">⤡</b>' : ''}</div>`).join('');
+  st.querySelectorAll('.stk').forEach(el => placeStk(el, S.stk[+el.dataset.i]));
+}
+$('#dateSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.date = b.dataset.d === '1'; drawDeco(); });
+$('#pal').addEventListener('click', e => {
+  const b = e.target.closest('button[data-s]'); if (!b) return;
+  if (S.stk.length >= 24) return toast('스티커는 24개까지 붙일 수 있어요');
+  const I = S.info, narrow = I.W / I.H < .5, j = () => (Math.random() - .5) * .12;
+  S.stk.push({id:b.dataset.s, x:.5 + j(), y:.5 + j() * I.W / I.H, s:narrow ? .24 : .15, r:0});
+  selStk = S.stk.length - 1; renderStage();
+});
+$('#stkClr').addEventListener('click', () => { S.stk = []; selStk = -1; renderStage(); });
+let drag = null;
+$('#stkStage').addEventListener('pointerdown', e => {
+  const st = e.currentTarget, el = e.target.closest('.stk');
+  if (!el){ if (selStk >= 0){ selStk = -1; renderStage(); } return; }
+  e.preventDefault();
+  let i = +el.dataset.i;
+  if (e.target.dataset.a === 'del'){ S.stk.splice(i, 1); selStk = -1; renderStage(); return; }
+  if (i !== S.stk.length - 1){ S.stk.push(S.stk.splice(i, 1)[0]); i = S.stk.length - 1; } // 누른 스티커를 맨 위로
+  const resize = e.target.dataset.a === 'rs';
+  if (selStk !== i){ selStk = i; renderStage(); }
+  const rc = st.getBoundingClientRect(), k = S.stk[i];
+  const cx = rc.left + k.x * rc.width, cy = rc.top + k.y * rc.height;
+  drag = {id:e.pointerId, i, rc, resize, px:e.clientX, py:e.clientY, k0:{...k}, d0:Math.hypot(e.clientX - cx, e.clientY - cy) || 1, a0:Math.atan2(e.clientY - cy, e.clientX - cx), cx, cy};
+  st.setPointerCapture(e.pointerId);
+});
+$('#stkStage').addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const {rc, k0} = drag, k = S.stk[drag.i]; if (!k) return;
+  if (drag.resize){
+    k.s = Math.min(.9, Math.max(.05, k0.s * Math.hypot(e.clientX - drag.cx, e.clientY - drag.cy) / drag.d0));
+    k.r = k0.r + Math.atan2(e.clientY - drag.cy, e.clientX - drag.cx) - drag.a0;
+  } else {
+    k.x = Math.min(1, Math.max(0, k0.x + (e.clientX - drag.px) / rc.width));
+    k.y = Math.min(1, Math.max(0, k0.y + (e.clientY - drag.py) / rc.height));
+  }
+  const el = $(`#stkStage .stk[data-i="${drag.i}"]`); if (el) placeStk(el, k);
+});
+const endDrag = e => { if (drag && e.pointerId === drag.id) drag = null; };
+$('#stkStage').addEventListener('pointerup', endDrag);
+$('#stkStage').addEventListener('pointercancel', endDrag);
+
 /* ---------- 6. 완성 ---------- */
 const out = $('#out');
 ENTER.done = () => {
   title('');
-  compose(out, 1, picked(), S.filter);
+  compose(out, 1, picked(), S.filter, {date:true, stk:true});
   const W = S.info.W, H = S.info.H;
   $('#pageSize').textContent = `@page{size:${(W / 500).toFixed(2)}in ${(H / 500).toFixed(2)}in;margin:0}`;
   const left = CFG.lim ? Math.max(CFG.lim, 60) : 0;
