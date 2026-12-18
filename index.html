@@ -25,6 +25,8 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 #home{justify-self:start;display:flex;align-items:center;gap:7px;border:0;background:var(--tile);border-radius:6px;padding:0 14px;height:40px;font-size:15px;font-weight:600;color:#ddd}
 #home svg{width:16px;height:16px}
 #home.warn{background:var(--acc);color:#fff}
+/* 아이패드 전체화면에서는 왼쪽 위에 '전체화면 끄기' 버튼이 떠 있어서 처음으로 버튼을 오른쪽으로 비켜 둠 */
+html.ipad #home{margin-left:64px}
 #ttl{margin:0;font-size:26px;font-weight:700;letter-spacing:-.02em;text-align:center}
 #limit{justify-self:end;font-size:38px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 #limit.hurry{color:var(--acc)}
@@ -358,6 +360,7 @@ dialog h3{margin:0 0 14px;font-size:22px}
 <script>
 // 모든 코드를 함수 하나로 감쌈 (사파리에서 블록 { } 안의 함수가 변수를 못 찾는 문제 방지)
 (function(){
+if (/iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) document.documentElement.classList.add('ipad');
 let FR = window.PHOTOBOOTH_FRAMES || [];
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
