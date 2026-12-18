@@ -47,6 +47,10 @@
 - 나머지 글자: Pretendard
 - 말풍선 스티커 글씨: Gaegu Bold (SIL Open Font License). 스티커에 쓰이는 글자만 잘라서 `index.html` 안에 넣었어요. 말풍선 문구를 바꾸면 그 글자도 다시 넣어야 해요.
 
+## 셔터 소리
+
+- 찰칵 소리는 받은 mp3(camera-13695)를 `index.html` 안에 그대로 넣었어요. 바꾸려면 `SHUTTER_MP3` 값을 새 파일로 바꾸면 돼요.
+
 ## 사진 1시간 뒤 자동 삭제
 
 `.github/workflows/cleanup.yml`이 10분마다 돌면서 Cloudinary에서 `photobooth` 태그가 붙은 사진 중 1시간이 지난 것을 지워요(실제로는 업로드 후 60~70분 사이에 지워짐).
