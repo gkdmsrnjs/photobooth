@@ -6,7 +6,9 @@
 <meta name="theme-color" content="#1c1c1d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="대대네컷">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>대대네컷</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
@@ -25,8 +27,8 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 #home{justify-self:start;display:flex;align-items:center;gap:7px;border:0;background:var(--tile);border-radius:6px;padding:0 14px;height:40px;font-size:15px;font-weight:600;color:#ddd}
 #home svg{width:16px;height:16px}
 #home.warn{background:var(--acc);color:#fff}
-/* 아이패드 전체화면에서는 왼쪽 위에 '전체화면 끄기' 버튼이 떠 있어서 처음으로 버튼을 오른쪽으로 비켜 둠 */
-html.ipad #home{margin-left:64px}
+/* 아이패드 사파리 전체화면에서는 왼쪽 위에 '전체화면 끄기' 버튼이 떠 있어서 처음으로 버튼을 오른쪽으로 비켜 둠 */
+html.ipad.fsOn #home{margin-left:64px}
 #ttl{margin:0;font-size:26px;font-weight:700;letter-spacing:-.02em;text-align:center}
 #limit{justify-self:end;font-size:38px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 #limit.hurry{color:var(--acc)}
@@ -332,7 +334,7 @@ dialog h3{margin:0 0 14px;font-size:22px}
   <div class="f"><label for="cDev">카메라</label><select id="cDev"><option value="">기본 카메라</option></select></div>
   <div class="f"><label for="cLim">화면별 제한 시간(초, 0=끄기)</label><input type="number" id="cLim" min="0" max="600" step="10"></div>
   <div class="f"><label for="cAuto">완성되면 자동 저장</label><input type="checkbox" id="cAuto"></div>
-  <div class="f"><label for="cFs">시작할 때 전체화면</label><input type="checkbox" id="cFs"></div>
+  <div class="f"><label for="cFs">시작할 때 전체화면<br><small style="color:var(--mute)">아이패드는 꺼짐 · 홈 화면에 추가해서 쓰세요</small></label><input type="checkbox" id="cFs"></div>
   <p class="fh">QR로 사진 받기 (Cloudinary)</p>
   <div class="f"><label for="cName">Cloud name</label><input type="text" id="cName" autocomplete="off" spellcheck="false" placeholder="예: dxxxxxxxx"></div>
   <div class="f"><label for="cPreset">Upload preset</label><input type="password" id="cPreset" autocomplete="off" spellcheck="false" placeholder="예: photobooth"></div>
@@ -360,7 +362,13 @@ dialog h3{margin:0 0 14px;font-size:22px}
 <script>
 // 모든 코드를 함수 하나로 감쌈 (사파리에서 블록 { } 안의 함수가 변수를 못 찾는 문제 방지)
 (function(){
-if (/iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) document.documentElement.classList.add('ipad');
+const IPAD = /iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+if (IPAD) document.documentElement.classList.add('ipad');
+// 아이패드 사파리의 전체화면은 화면을 자주 누르면 '입력하는 것 같습니다' 경고가 계속 떠서 쓰지 않음
+// (아이패드는 '홈 화면에 추가'로 열면 주소창 없이 꽉 찬 화면이 됨)
+const fsAllowed = () => CFG.fs && !IPAD;
+const fsSync = () => document.documentElement.classList.toggle('fsOn', !!(document.fullscreenElement || document.webkitFullscreenElement));
+document.addEventListener('fullscreenchange', fsSync); document.addEventListener('webkitfullscreenchange', fsSync);
 let FR = window.PHOTOBOOTH_FRAMES || [];
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -459,14 +467,14 @@ ENTER.start = () => {
 };
 // 전체화면 설정이 켜져 있으면, 전체화면이 풀렸을 때 화면 아무 곳이나 누르면 다시 전체화면으로
 document.addEventListener('pointerdown', e => {
-  if (!CFG.fs || document.fullscreenElement || e.target.closest('dialog')) return;
+  if (!fsAllowed() || document.fullscreenElement || e.target.closest('dialog')) return;
   document.documentElement.requestFullscreen?.().catch(() => {});
 }, true);
 $('#s-start').addEventListener('click', e => {
   if (e.target.closest('#gear') || e.target.closest('#noFr')) return;
   if (!FR.length) return;
   unlockAudio();
-  if (CFG.fs && !document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+  if (fsAllowed() && !document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
   go('style');
 });
 
