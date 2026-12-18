@@ -345,6 +345,17 @@ dialog h3{margin:0 0 14px;font-size:22px}
 <script>document.write('<script src="frames.js?t=' + Date.now() + '"><\/script>');</script>
 <script src="qrcode.js"></script>
 <script>
+// 오류가 나면 화면 아래에 빨간 글씨로 보여줌 (아이패드처럼 개발자 도구가 없는 기기에서 원인 찾기용)
+(function(){
+  const show = m => { let el = document.getElementById('errBar'); if (!el){ el = document.createElement('div'); el.id = 'errBar';
+    el.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:99;background:#c92a2a;color:#fff;font:14px/1.4 sans-serif;padding:8px 12px;white-space:pre-wrap;pointer-events:none';
+    (document.body || document.documentElement).appendChild(el); }
+    el.textContent = '오류: ' + m; };
+  window.addEventListener('error', e => show((e.message || '') + (e.lineno ? ' (줄 ' + e.lineno + ')' : '')));
+  window.addEventListener('unhandledrejection', e => show(String(e.reason && e.reason.message || e.reason)));
+})();
+</script>
+<script>
 {
 let FR = window.PHOTOBOOTH_FRAMES || [];
 const $ = s => document.querySelector(s);
