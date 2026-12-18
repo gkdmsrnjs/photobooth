@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#1c1c1d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -196,7 +196,8 @@ html.ipad.fsOn #home{margin-left:64px}
 .counter button{white-space:nowrap;flex:none;min-width:max-content;height:auto;line-height:1.2;margin-top:8px;border:0;background:var(--tile);border-radius:4px;padding:8px 14px;font-size:15px;color:#ddd}
 #s-filter .two{align-items:stretch}#s-filter .pv{align-self:center}
 .filCol{display:flex;flex-direction:column;min-height:0;min-width:0}
-#s-filter .opts{flex-direction:row;gap:clamp(16px,3vw,36px);margin-top:20px;flex:none}#s-filter .opts>div{flex:1;min-width:0}#s-filter .opts .hint{font-size:20px;margin-bottom:10px}#s-filter .seg{margin-bottom:0}#s-filter .flipTip{margin:8px 0 0}
+.filRow{flex:1;min-height:0;display:flex;gap:clamp(18px,3vw,40px)}.filMain{flex:1;min-width:0;display:flex;flex-direction:column;min-height:0}
+#s-filter .opts{flex-direction:column;justify-content:center;gap:34px;flex:0 0 clamp(200px,22vw,260px)}#s-filter .opts>div{min-width:0;max-width:none}#s-filter .opts .seg button{max-width:none}#s-filter .opts .hint{font-size:20px;margin-bottom:10px}#s-filter .seg{margin-bottom:0}#s-filter .flipTip{margin:8px 0 0}
 .filBox{position:relative;flex:1;min-height:0}
 #fil{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-content:center;justify-content:center}
 #fil button{border:0;padding:10px;background:var(--tile);border-radius:3px;display:flex;flex-direction:column;gap:8px;align-items:center;font-size:17px;font-weight:600;outline:3px solid transparent;outline-offset:-3px}
@@ -228,15 +229,16 @@ html.ipad.fsOn #home{margin-left:64px}
 .tip button{border:0;background:var(--tile);color:#ddd;border-radius:4px;padding:7px 12px;font-size:15px}
 .stageWrap{position:relative;display:inline-block;line-height:0}
 #penCv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#decoTab{margin-bottom:14px}#decoTab button{max-width:160px;height:46px}
-#penBox{flex:1 1 0;min-height:0}#penBox[hidden],#stkTip[hidden],#pal[hidden]{display:none}#penBox .hint{margin-bottom:10px}
-#penCol{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:14px;padding:5px}
-#penCol i{width:48px;height:48px;border-radius:50%;cursor:pointer;box-shadow:0 0 0 1px rgba(255,255,255,.3) inset,0 0 0 1px rgba(0,0,0,.4);outline:4px solid transparent;outline-offset:4px}
+#penBox{flex:none;margin-top:18px}#penBox .hint{margin-bottom:10px}
+.penRow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-bottom:2px}
+#penCol{display:flex;flex-wrap:wrap;gap:10px;padding:5px}
+#penCol i{width:clamp(30px,3.2vw,40px);height:clamp(30px,3.2vw,40px);border-radius:50%;cursor:pointer;box-shadow:0 0 0 1px rgba(255,255,255,.3) inset,0 0 0 1px rgba(0,0,0,.4);outline:3px solid transparent;outline-offset:3px}
 #penCol i.on{outline-color:#fff}
-#penK{max-width:460px;margin-bottom:14px}#penK button{height:48px}
-.penW{display:flex;align-items:center;gap:16px;max-width:460px;margin:4px 0 6px;font-size:18px;font-weight:600}.penW span{flex:none}
+#penK{max-width:560px;margin-bottom:10px}#penK button{height:46px;font-size:16px}
+.penW{display:flex;align-items:center;gap:10px;flex:1 1 160px;min-width:140px;max-width:300px}
 #penW{flex:1;height:44px;accent-color:#fff;min-width:0}#penDot{flex:none;width:44px;height:44px;display:grid;place-items:center}#penDot::after{content:'';width:var(--d,10px);height:var(--d,10px);border-radius:50%;background:var(--c,#fff)}
 #s-deco.pen #stkStage{cursor:crosshair}#s-deco.pen .stk{pointer-events:none}
+html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
 #stkStage{position:absolute;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 .stk{position:absolute;touch-action:none}
 .stk img{width:100%;height:100%;display:block;pointer-events:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.22))}
@@ -295,6 +297,8 @@ dialog h3{margin:0 0 14px;font-size:22px}
   #s-filter .pv{order:-1;align-self:start}
   #s-filter .pv canvas{max-height:44dvh;max-width:92vw}
   #s-filter .filCol{justify-self:stretch;width:100%}
+  .filRow{flex-direction:column;gap:18px}
+  #penK{gap:6px}#penK button{font-size:14px;white-space:nowrap;padding:0 2px}#penCol{gap:7px;padding:4px 2px}#penCol i{width:30px;height:30px;outline-offset:2px}#s-filter .opts{flex-direction:row;flex:none;gap:20px}#s-filter .opts>div{flex:1}
   #s-filter .hint{text-align:center;margin-bottom:10px}
   .pv canvas{max-width:50vw}
   .dl canvas{max-width:52vw}
@@ -365,14 +369,15 @@ dialog h3{margin:0 0 14px;font-size:22px}
 
   <section id="s-filter" class="view" hidden>
     <div class="two">
-      <div class="filCol"><p class="hint">필터를 골라주세요</p><div class="filBox"><div id="fil"></div></div>
+      <div class="filCol"><div class="filRow">
+        <div class="filMain"><p class="hint">필터를 골라주세요</p><div class="filBox"><div id="fil"></div></div></div>
         <div class="opts">
-          <div><p class="hint">날짜를 넣을까요?</p>
-          <div class="seg" id="dateSeg"><button type="button" data-d="0">날짜 없이</button><button type="button" data-d="1">날짜 넣기</button></div></div>
-          <div><p class="hint">좌우 방향</p>
-          <div class="seg" id="flipSeg"><button type="button" data-d="0">화면에 보인 대로</button><button type="button" data-d="1">좌우 뒤집기</button></div><p class="tip flipTip">글씨가 거꾸로 보이면 '좌우 뒤집기'를 눌러주세요</p></div>
+          <div><p class="hint">날짜</p>
+          <div class="seg" id="dateSeg"><button type="button" data-d="0">넣지 않기</button><button type="button" data-d="1">넣기</button></div></div>
+          <div><p class="hint">좌우 반전</p>
+          <div class="seg" id="flipSeg"><button type="button" data-d="0">그대로</button><button type="button" data-d="1">반전</button></div><p class="tip flipTip">사진 속 글씨가 뒤집혀 보이면 '반전'을 눌러주세요</p></div>
         </div>
-      </div>
+      </div></div>
       <div class="pv"><canvas id="filCv"></canvas></div>
     </div>
   </section>
@@ -380,15 +385,15 @@ dialog h3{margin:0 0 14px;font-size:22px}
   <section id="s-deco" class="view" hidden>
     <div class="two">
       <div class="decoCol">
-        <div class="seg" id="decoTab"><button type="button" data-t="stk" class="on">스티커</button><button type="button" data-t="pen">손그림</button></div>
+        <p class="hint">스티커</p>
         <div id="pal"><div id="palGrid"></div></div>
-        <div id="penBox" hidden>
-          <div class="seg" id="penK"><button type="button" data-k="pen" class="on">기본 펜</button><button type="button" data-k="dash">점선</button><button type="button" data-k="neon">레이저</button></div>
-          <div id="penCol"></div>
-          <div class="penW"><span>굵기</span><input type="range" id="penW" min="1" max="12" step="1" value="4" aria-label="굵기"><i id="penDot"></i></div>
-          <p class="tip penTip">사진 위에 손가락으로 그려보세요 <button type="button" id="penUndo">한 획 지우기</button><button type="button" id="penClr">그림 모두 지우기</button></p>
+        <p class="tip" id="stkTip">눌러서 붙이고, 끌어서 옮기고, ⤡로 크기·방향을 바꿔요 <button type="button" id="stkClr">스티커 모두 지우기</button><span id="palPager" hidden><button type="button" data-p="-1" aria-label="이전">‹</button><b id="palPg"></b><button type="button" data-p="1" aria-label="다음">›</button></span></p>
+        <div id="penBox">
+          <p class="hint">손그림</p>
+          <div class="seg" id="penK"><button type="button" data-k="" class="on">✋ 옮기기</button><button type="button" data-k="pen">기본 펜</button><button type="button" data-k="dash">점선</button><button type="button" data-k="neon">레이저</button></div>
+          <div class="penRow"><div id="penCol"></div><div class="penW"><input type="range" id="penW" min="1" max="12" step="1" value="4" aria-label="굵기"><i id="penDot"></i></div></div>
+          <p class="tip penTip"><span id="penMsg">펜을 고르면 사진 위에 그릴 수 있어요</span> <button type="button" id="penUndo">한 획 지우기</button><button type="button" id="penClr">그림 모두 지우기</button></p>
         </div>
-        <p class="tip" id="stkTip">스티커를 눌러 붙이고, 끌어서 옮기고, ⤡로 크기·방향을 바꿔요 <button type="button" id="stkClr">모두 지우기</button><span id="palPager" hidden><button type="button" data-p="-1" aria-label="이전">‹</button><b id="palPg"></b><button type="button" data-p="1" aria-label="다음">›</button></span></p>
       </div>
       <div class="pv"><div class="stageWrap"><canvas id="decoCv"></canvas><canvas id="penCv"></canvas><div id="stkStage"></div></div></div>
     </div>
@@ -490,6 +495,10 @@ const frSrc = f => f.basic ? (f.src || (f.src = basicSrc(f.layout, basicColor)))
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+// 화면 확대 막기: 아이패드 사파리는 user-scalable=no를 무시해서 두 손가락 벌리기 / 두 번 톡톡을 직접 막음
+['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), {passive:false}));
+document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, {passive:false});
+// 두 번 톡톡 확대는 CSS touch-action:manipulation 으로 막음 (빠르게 연속으로 누르는 터치는 그대로 살림)
 const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
 const FILTERS = [{id:'none', name:'원본'}, {id:'bright', name:'밝게'}, {id:'y2k', name:'뽀샤시'}, {id:'warm', name:'웜톤'}, {id:'cool', name:'쿨톤'}, {id:'film', name:'필름'}, {id:'mono', name:'흑백'}, {id:'noir', name:'감성 흑백'}];
 const LAY = l => l === '1x4' ? '세로형 1×4' : l === '2x2' ? '2×2' : (l || '');
@@ -1368,7 +1377,7 @@ $('#selCv').addEventListener('click', e => {
 
 /* ---------- 5. 필터 ---------- */
 ENTER.filter = () => {
-  title('필터 · 날짜');
+  title('필터 선택');
   const p0 = S.takes[S.picks[0]];
   $('#fil').innerHTML = FILTERS.map(f => `<button type="button" data-f="${f.id}"><img src="${thumb(filtered(small(p0), f.id), 480)}" alt="">${f.name}</button>`).join('');
   drawFil(); fitFil();
@@ -1596,7 +1605,7 @@ let selStk = -1;
 // ---- 손그림 ----
 const PEN_COLS = ['#ffffff', '#111111', '#ff2d55', '#ff8fb8', '#ffd43b', '#4dabf7', '#40c057', '#9775fa'];
 const penWv = v => .002 + v * .0024; // 슬라이더 값 → 프레임 폭에 대한 비율
-let penC = '#ff2d55', penWs = 4, penK = 'pen', penOn = false, stroke = null;
+let penC = '#ff2d55', penWs = 4, penK = '', penLast = 'pen', penOn = false, stroke = null;
 // 펜 종류: 기본 펜 / 점선 / 레이저(네온처럼 빛나는 선)
 function drawStrokes(ctx, w, h, list, from = 0){
   if (!list) return;
@@ -1633,27 +1642,26 @@ function drawPen(live){
   const x = cv.getContext('2d'); x.clearRect(0, 0, w, h); x.drawImage(penBase, 0, 0);
   if (stroke) drawStrokes(x, w, h, [stroke.s]);
 }
-function setDecoTab(t){
-  penOn = t === 'pen'; $('#s-deco').classList.toggle('pen', penOn);
-  document.querySelectorAll('#decoTab button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
-  $('#pal').hidden = penOn; $('#stkTip').hidden = penOn; $('#penBox').hidden = !penOn;
+// 펜 종류를 고르면 그리기, '옮기기'를 고르면 스티커를 옮김 (한 화면에 함께)
+function setPenK(k){
+  penK = k; if (k) penLast = k; penOn = !!k; $('#s-deco').classList.toggle('pen', penOn);
   if (penOn && selStk >= 0){ selStk = -1; renderStage(); }
-  if (!penOn) requestAnimationFrame(fitPal);
+  $('#penMsg').textContent = penOn ? '사진 위에 손가락으로 그려보세요' : '펜을 고르면 사진 위에 그릴 수 있어요';
+  markPen();
 }
 $('#penCol').innerHTML = PEN_COLS.map(c => `<i role="button" aria-label="펜 색" data-c="${c}" style="background:${c}"></i>`).join('');
 const markPen = () => { document.querySelectorAll('#penCol i').forEach(i => i.classList.toggle('on', i.dataset.c === penC)); document.querySelectorAll('#penK button').forEach(b => b.classList.toggle('on', b.dataset.k === penK));
   const d = $('#penDot'); d.style.setProperty('--d', Math.max(3, Math.min(40, penWv(penWs) * 900)) + 'px'); d.style.setProperty('--c', penC); };
 markPen();
-$('#decoTab').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setDecoTab(b.dataset.t); });
-$('#penCol').addEventListener('click', e => { const i = e.target.closest('i[data-c]'); if (i){ penC = i.dataset.c; markPen(); } });
-$('#penW').addEventListener('input', e => { penWs = +e.target.value; markPen(); });
-$('#penK').addEventListener('click', e => { const b = e.target.closest('button'); if (b){ penK = b.dataset.k; markPen(); } });
+$('#penCol').addEventListener('click', e => { const i = e.target.closest('i[data-c]'); if (i){ penC = i.dataset.c; if (!penOn) setPenK(penLast); else markPen(); } });
+$('#penW').addEventListener('input', e => { penWs = +e.target.value; if (!penOn) setPenK(penLast); else markPen(); });
+$('#penK').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setPenK(b.dataset.k); });
 $('#penUndo').addEventListener('click', () => { S.draw.pop(); drawPen(); });
 $('#penClr').addEventListener('click', () => { S.draw = []; drawPen(); });
 new ResizeObserver(drawPen).observe($('#decoCv'));
 ENTER.deco = () => {
   title('꾸미기');
-  selStk = -1; S.draw = S.draw || []; setDecoTab('stk');
+  selStk = -1; S.draw = S.draw || []; setPenK('');
   drawDeco(); requestAnimationFrame(fitPal);
   nav({back: () => go('filter'), next: () => go('done')});
   limit(CFG.lim ? Math.max(CFG.lim, 90) : 0, () => go('done'));
@@ -1678,6 +1686,7 @@ $('#pal').addEventListener('click', e => {
   if (S.stk.length >= 24) return toast('스티커는 24개까지 붙일 수 있어요');
   const I = S.info, narrow = I.W / I.H < .5, j = () => (Math.random() - .5) * .12;
   S.stk.push({id:b.dataset.s, x:.5 + j(), y:.5 + j() * I.W / I.H, s:Math.min(.8, (narrow ? .26 : .19) * STKBY[b.dataset.s].w / 100 * (STKBY[b.dataset.s].z || 1)), r:0});
+  if (penOn) setPenK('');
   selStk = S.stk.length - 1; renderStage();
 });
 $('#stkClr').addEventListener('click', () => { S.stk = []; selStk = -1; renderStage(); });
