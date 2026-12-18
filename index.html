@@ -226,6 +226,14 @@ html.ipad.fsOn #home{margin-left:64px}
 #flipSeg{margin-bottom:8px}.flipTip{margin:0 0 22px;font-size:14px}
 .tip button{border:0;background:var(--tile);color:#ddd;border-radius:4px;padding:7px 12px;font-size:15px}
 .stageWrap{position:relative;display:inline-block;line-height:0}
+#penCv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#decoTab{margin-bottom:14px}#decoTab button{max-width:160px;height:46px}
+#penBox{flex:1 1 0;min-height:0}#penBox[hidden],#stkTip[hidden],#pal[hidden]{display:none}#penBox .hint{margin-bottom:10px}
+#penCol{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:14px;padding:5px}
+#penCol i{width:48px;height:48px;border-radius:50%;cursor:pointer;box-shadow:0 0 0 1px rgba(255,255,255,.3) inset,0 0 0 1px rgba(0,0,0,.4);outline:4px solid transparent;outline-offset:4px}
+#penCol i.on{outline-color:#fff}
+#penW{max-width:420px;margin-bottom:8px}#penW button{height:48px}
+#s-deco.pen #stkStage{cursor:crosshair}#s-deco.pen .stk{pointer-events:none}
 #stkStage{position:absolute;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 .stk{position:absolute;touch-action:none}
 .stk img{width:100%;height:100%;display:block;pointer-events:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.22))}
@@ -368,11 +376,18 @@ dialog h3{margin:0 0 14px;font-size:22px}
           <div><p class="hint">좌우 방향</p>
           <div class="seg" id="flipSeg"><button type="button" data-d="0">화면에 보인 대로</button><button type="button" data-d="1">좌우 뒤집기</button></div><p class="tip flipTip">글씨가 거꾸로 보이면 '좌우 뒤집기'를 눌러주세요</p></div>
         </div>
-        <p class="hint">스티커를 눌러 붙여보세요</p>
+        <div class="seg" id="decoTab"><button type="button" data-t="stk" class="on">스티커</button><button type="button" data-t="pen">손그림</button></div>
         <div id="pal"><div id="palGrid"></div></div>
-        <p class="tip">붙인 스티커는 끌어서 옮기고, ⤡로 크기·방향을 바꿔요 <button type="button" id="stkClr">모두 지우기</button><span id="palPager" hidden><button type="button" data-p="-1" aria-label="이전">‹</button><b id="palPg"></b><button type="button" data-p="1" aria-label="다음">›</button></span></p>
+        <div id="penBox" hidden>
+          <p class="hint">펜 색</p>
+          <div id="penCol"></div>
+          <p class="hint">굵기</p>
+          <div class="seg" id="penW"><button type="button" data-w="0">가늘게</button><button type="button" data-w="1" class="on">보통</button><button type="button" data-w="2">굵게</button></div>
+          <p class="tip penTip">사진 위에 손가락으로 그려보세요 <button type="button" id="penUndo">한 획 지우기</button><button type="button" id="penClr">그림 모두 지우기</button></p>
+        </div>
+        <p class="tip" id="stkTip">스티커를 눌러 붙이고, 끌어서 옮기고, ⤡로 크기·방향을 바꿔요 <button type="button" id="stkClr">모두 지우기</button><span id="palPager" hidden><button type="button" data-p="-1" aria-label="이전">‹</button><b id="palPg"></b><button type="button" data-p="1" aria-label="다음">›</button></span></p>
       </div>
-      <div class="pv"><div class="stageWrap"><canvas id="decoCv"></canvas><div id="stkStage"></div></div></div>
+      <div class="pv"><div class="stageWrap"><canvas id="decoCv"></canvas><canvas id="penCv"></canvas><div id="stkStage"></div></div></div>
     </div>
   </section>
 
@@ -813,17 +828,30 @@ function filtered(shot, f){
   const c = mk(shot.width, shot.height), x = c.getContext('2d');
   x.drawImage(shot, 0, 0);
   if (f === 'y2k'){
-    // 옛날 웹캠처럼 살짝 뭉개진 화질 + 뽀얗게 번지는 빛
-    const lo = mk(shot.width / 2.6, shot.height / 2.6); lo.getContext('2d').drawImage(shot, 0, 0, lo.width, lo.height);
-    x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(lo, 0, 0, c.width, c.height);
-    const bl = mk(shot.width / 16, shot.height / 16); bl.getContext('2d').drawImage(shot, 0, 0, bl.width, bl.height);
-    x.globalCompositeOperation = 'screen'; x.globalAlpha = .5; x.drawImage(bl, 0, 0, c.width, c.height);
+    // 몽환적인 뽀샤시: 색은 그대로 두고, 밝은 곳의 빛이 부드럽게 번지게 (소프트 포커스 + 빛 번짐)
+    const sw = shot.width, sh = shot.height, soft = (src, k) => { // 여러 번 줄였다 키워서 매끈하게 흐림
+      let cur = src; const st = [];
+      for (let q = 2; q <= k; q *= 2){ const t = mk(Math.max(1, sw / q), Math.max(1, sh / q)), tx = t.getContext('2d'); tx.imageSmoothingQuality = 'high'; tx.drawImage(cur, 0, 0, t.width, t.height); st.push(t); cur = t; }
+      for (let j = st.length - 2; j >= 0; j--){ const t = mk(st[j].width, st[j].height), tx = t.getContext('2d'); tx.imageSmoothingQuality = 'high'; tx.drawImage(cur, 0, 0, t.width, t.height); cur = t; }
+      return cur; };
+    // 밝은 부분만 뽑아서 크게 번지게
+    const bp = mk(sw / 4, sh / 4), bx = bp.getContext('2d'); bx.imageSmoothingQuality = 'high'; bx.drawImage(shot, 0, 0, bp.width, bp.height);
+    const bd = bx.getImageData(0, 0, bp.width, bp.height), q = bd.data;
+    for (let i = 0; i < q.length; i += 4){ const y = .299 * q[i] + .587 * q[i + 1] + .114 * q[i + 2], k = Math.max(0, (y - 120) / 135); const m = k * k * 1.4; q[i] *= m; q[i + 1] *= m; q[i + 2] *= m; }
+    bx.putImageData(bd, 0, 0);
+    const glow = soft(bp, 16), haze = soft(shot, 32);
+    x.imageSmoothingQuality = 'high';
+    x.globalAlpha = .28; x.drawImage(haze, 0, 0, sw, sh); // 전체가 살짝 부드럽게
+    x.globalCompositeOperation = 'screen'; x.globalAlpha = .85; x.drawImage(glow, 0, 0, sw, sh); // 하이라이트 빛 번짐
     x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1;
   }
   const id = x.getImageData(0, 0, c.width, c.height), d = id.data;
   const cl = v => v < 0 ? 0 : v > 255 ? 255 : v;
   // 화사하게: 중간 밝기를 끌어올리는 곡선 / 감성 흑백: 진한 대비 곡선
   const LUT = f === 'bright' ? Array.from({length:256}, (_, v) => 255 * Math.pow(v / 255, .72))
+            : f === 'y2k' ? Array.from({length:256}, (_, v) => { const t = v / 255; return 255 * (.07 + .93 * Math.pow(t, .92)) * .97 + 6; })
+            : f === 'film' ? (() => { const k = v => 1 / (1 + Math.exp(-(v / 255 - .5) * 6)), a = k(0), z = k(255);
+                                     return Array.from({length:256}, (_, v) => { const s = (k(v) - a) / (z - a), t = v / 255 * .4 + s * .6; return 255 * (.075 + t * .875); }); })()
             : f === 'noir' ? (() => { const k = v => 1 / (1 + Math.exp(-(v - 122) / 34)), a = k(0), z = k(255);
                                      return Array.from({length:256}, (_, v) => 255 * (k(v) - a) / (z - a)); })() : null;
   const W = c.width, H = c.height, cx = W / 2, cy = H / 2, R2 = cx * cx + cy * cy;
@@ -840,19 +868,24 @@ function filtered(shot, f){
     if (f === 'mono'){ let y = .299 * r + .587 * g + .114 * b; y = (y - 128) * 1.12 + 132; r = g = b = y; }
     else if (f === 'warm'){ r = r * .96 + 18; g = g * .97 + 8; b = b * .9 - 2; const y = .299 * r + .587 * g + .114 * b; r = y + (r - y) * 1.06; g = y + (g - y) * 1.06; b = y + (b - y) * 1.06; }
     else if (f === 'film'){
-      // 컬러 필름: 검정은 살짝 뜨고, 하이라이트는 따뜻하게, 그림자는 초록끼 + 굵은 입자 + 가장자리 어둡게
-      const p = i >> 2, dx = p % W - cx, dy = ((p / W) | 0) - cy, v = 1 - .22 * (dx * dx + dy * dy) / R2;
-      r = (r - 128) * .9 + 142; g = (g - 128) * .88 + 134; b = (b - 128) * .8 + 116;
-      const y0 = .299 * r + .587 * g + .114 * b, sh = Math.max(0, 1 - y0 / 140);
-      g += sh * 8; b += sh * 4; r -= sh * 4;
-      const n = grain(p, W) * 34 * mid(y0);
-      r = (r + n + grain(p, W, 0x1111) * 7) * v; g = (g + n) * v; b = (b + n + grain(p, W, 0x2222) * 7) * v;
+      // 후지 필름 느낌: 필름 곡선(검정은 뜨고 하이라이트는 부드럽게) + 그림자는 청록, 초록은 청록 쪽으로
+      // + 하이라이트는 깨끗한 민트빛 + 입자 + 가장자리 살짝 어둡게
+      const p = i >> 2, dx = p % W - cx, dy = ((p / W) | 0) - cy, v = 1 - .2 * (dx * dx + dy * dy) / R2;
+      r = LUT[r]; g = LUT[g]; b = LUT[b];
+      const gd = Math.max(0, g - Math.max(r, b)); b += gd * .45; r -= gd * .25; // 초록 → 청록
+      const rd = Math.max(0, r - Math.max(g, b)); b += rd * .08; g -= rd * .06; // 빨강은 살짝 깊게
+      let y0 = .299 * r + .587 * g + .114 * b;
+      const shd = Math.pow(Math.max(0, 1 - y0 / 150), 1.5), hi = Math.pow(Math.max(0, (y0 - 150) / 105), 2);
+      r += -12 * shd - 3 * hi; g += 7 * shd + 4 * hi; b += 9 * shd + 1 * hi;
+      y0 = .299 * r + .587 * g + .114 * b; r = y0 + (r - y0) * .94; g = y0 + (g - y0) * .94; b = y0 + (b - y0) * .94;
+      const n = grain(p, W) * 30 * mid(y0);
+      r = (r + n + grain(p, W, 0x1111) * 6) * v; g = (g + n) * v; b = (b + n + grain(p, W, 0x2222) * 6) * v;
     }
     else if (f === 'y2k'){
-      r = (r - 128) * .84 + 150; g = (g - 128) * .84 + 140; b = (b - 128) * .84 + 150;
-      const y = .299 * r + .587 * g + .114 * b; r = y + (r - y) * 1.12 + 6; g = y + (g - y) * 1.12 - 2; b = y + (b - y) * 1.12 + 8;
-      const p = i >> 2, dx = p % W - cx, dy = ((p / W) | 0) - cy, v = 1 - .14 * (dx * dx + dy * dy) / R2;
-      r *= v; g *= v; b *= v;
+      // 색은 그대로, 대비만 살짝 낮추고 그림자를 띄워 뽀얗게 + 가장자리가 하얗게 바래는 꿈결 느낌
+      r = LUT[r]; g = LUT[g]; b = LUT[b];
+      const p = i >> 2, dx = p % W - cx, dy = ((p / W) | 0) - cy, e = Math.pow((dx * dx + dy * dy) / R2, 1.6) * .32;
+      r += (255 - r) * e; g += (255 - g) * e; b += (255 - b) * e;
     }
     else if (f === 'cool'){ r = r * .94 + 2; g = g * .99 + 6; b = b * 1.04 + 16; }
     else if (f === 'bright'){
@@ -1061,7 +1094,7 @@ function renderStrip(){
 }
 ENTER.shoot = async () => {
   const tok = shootTok;
-  S.takes = []; S.picks = []; S.fr = null; S.info = null; S.shotAt = new Date(); S.date = false; S.flip = false; S.stk = []; S.videoP = null;
+  S.takes = []; S.picks = []; S.fr = null; S.info = null; S.shotAt = new Date(); S.date = false; S.flip = false; S.stk = []; S.draw = []; S.videoP = null;
   document.documentElement.style.setProperty('--ar', shotAr().toFixed(4));
   title('촬영');
   $('#prep').hidden = false; $('#live').hidden = true; $('#intro').hidden = true; $('#upBtn').hidden = true;
@@ -1137,8 +1170,8 @@ function stopClip(h){
   });
 }
 // 영상용 필터 (사진 필터와 비슷하게 보이도록 브라우저 기본 효과로 근사)
-const VFILTER = {none:'none', warm:'sepia(.18) saturate(1.1) brightness(1.04)', y2k:'brightness(1.14) contrast(.84) saturate(1.1) hue-rotate(-6deg)', mono:'grayscale(1) contrast(1.12) brightness(1.03)',
-  film:'sepia(.22) contrast(.9) brightness(1.05)', cool:'saturate(.95) hue-rotate(-8deg) brightness(1.04)',
+const VFILTER = {none:'none', warm:'sepia(.18) saturate(1.1) brightness(1.04)', y2k:'brightness(1.08) contrast(.9)', mono:'grayscale(1) contrast(1.12) brightness(1.03)',
+  film:'contrast(.92) saturate(.92) hue-rotate(6deg) brightness(1.03)', cool:'saturate(.95) hue-rotate(-8deg) brightness(1.04)',
   bright:'brightness(1.16) saturate(1.08)', noir:'grayscale(1) contrast(1.35) sepia(.14) brightness(1.06)'};
 async function makeVideo(){
   const I = S.info, takes = picked();
@@ -1411,11 +1444,11 @@ const STK_DEF = [
   // ---- 스티커 ----
   ['heart3d', 'deco', 100, 100, `<defs><radialGradient id="h" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffe3ec"/><stop offset=".45" stop-color="#ff9fbe"/><stop offset="1" stop-color="#e8608f"/></radialGradient></defs><path fill="url(#h)" d="${HEART}"/><ellipse cx="30" cy="28" rx="10" ry="6" fill="#fff" opacity=".85" transform="rotate(-30 30 28)"/>`],
   ['sparkle', 'deco', 100, 100, `<path ${L} fill="#fff2a8" d="M44 10c4 28 12 36 40 40-28 4-36 12-40 40-4-28-12-36-40-40 28-4 36-12 40-40z"/><path ${L} fill="#ffe38a" d="M80 8c2 8 4 10 12 12-8 2-10 4-12 12-2-8-4-10-12-12 8-2 10-4 12-12z"/>`],
-  ['bow', 'deco', 100, 100, `<g stroke="#b8406a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="#ffc2d4">`
+  ['bow', 'deco', 100, 100, `<g stroke="#8a0f2c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="#e8284f">`
     + `<path d="M46 47C38 24 14 14 7 28c-4 8 1 15 9 19-8 4-12 12-7 20 8 12 28 6 37-11zM54 47c8-23 32-33 39-19 4 8-1 15-9 19 8 4 12 12 7 20-8 12-28 6-37-11z"/></g>`
-    + `<path d="M42 46c-7-7-16-12-25-12M42 52c-7 5-15 9-23 9M58 46c7-7 16-12 25-12M58 52c7 5 15 9 23 9" stroke="#e86b95" stroke-width="2.6" fill="none" stroke-linecap="round"/>`
+    + `<path d="M42 46c-7-7-16-12-25-12M42 52c-7 5-15 9-23 9M58 46c7-7 16-12 25-12M58 52c7 5 15 9 23 9" stroke="#ad1238" stroke-width="2.6" fill="none" stroke-linecap="round"/>`
     + `${[[19, 28, 3.2], [30, 37, 2.4], [17, 60, 2.8], [81, 28, 3.2], [70, 37, 2.4], [83, 60, 2.8]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/>`).join('')}`
-    + `<rect x="40" y="39" width="20" height="21" rx="9" fill="#ff8fb2" stroke="#b8406a" stroke-width="3"/><path d="M45 45q5-2.5 10 0" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".85"/>`],
+    + `<rect x="40" y="39" width="20" height="21" rx="9" fill="#c8173f" stroke="#8a0f2c" stroke-width="3"/><path d="M45 45q5-2.5 10 0" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".85"/>`],
   ['crown', 'deco', 100, 100, `<path ${L} fill="#ffe38a" d="M17 80 14 34l19 20 17-30 17 30 19-20-3 46z"/><path d="M17 68h66" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/><circle ${L} cx="14" cy="32" r="5" fill="#ffadc6"/><circle ${L} cx="50" cy="22" r="5" fill="#a5d8ff"/><circle ${L} cx="86" cy="32" r="5" fill="#ffadc6"/><circle cx="34" cy="74" r="3" fill="#ff9fbf"/><circle cx="50" cy="74" r="3" fill="#a5d8ff"/><circle cx="66" cy="74" r="3" fill="#ff9fbf"/>`],
   ['mustache', 'deco', 100, 100, `<path stroke="#2a1d16" stroke-width="2" stroke-linejoin="round" fill="#4a3428" d="M50 44c-6-9-17-11-25-5-6 5-12 8-19 4-2-4 1-9 4-9-7-1-11 6-9 12 3 9 14 15 28 13 10-1 17-5 21-9 4 4 11 8 21 9 14 2 25-4 28-13 2-6-2-13-9-12 3 0 6 5 4 9-7 4-13 1-19-4-8-6-19-4-25 5z" transform="translate(5 5) scale(.9)"/>`],
   ['glasses', 'deco', 100, 100, `<circle cx="28" cy="50" r="17" fill="#e3f2ff" opacity=".7"/><circle cx="72" cy="50" r="17" fill="#e3f2ff" opacity=".7"/><g fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"><circle cx="28" cy="50" r="17"/><circle cx="72" cy="50" r="17"/><path d="M45 48q5-6 10 0M11 45 5 39M89 45l6-6"/></g><path d="M19 43q4-5 9-5M63 43q4-5 9-5" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>`],
@@ -1443,7 +1476,7 @@ const STK_DEF = [
   ['k-dd', 'talk', 170, 116, bub('<ellipse cx="85" cy="52" rx="78" ry="44"/><path d="M48 86 34 112l40-22z"/>', '#fff', 2.2, '#111'), [['대대☆', 85, 53, 40, '#111', {f:'cg'}]]],
   ['k-grace', 'talk', 160, 58, `<rect x="4" y="4" width="152" height="50" fill="#fff" ${LBs(1.6)}/>`, [['은혜 충만', 80, 30, 26, '#111', {f:'my'}]]],
   ['tv-q', 'talk', 360, 100, qBar(360, 100), [['Q', 43, 42, 62, '#fff', {f:'my', grad:['#fff4b0', '#c47a0e'], stroke:'#2a1800', sw:3}], ['', 222, 51, 33, '#111', {segs:[['지금 ', 'myr', '#141414', 1], ['지쳤나요?', 'my', '#3b150a', 1.12]]}]]],
-  ['tv-no', 'talk', 210, 80, tvBox(210, 80, true), [['아니요', 116, 42, 46, '#c8101c', {f:'ga9', grad:['#ff3a3a', '#9c0008'], stroke:'#fff', sw:5, ls:-1}]]],
+  ['tv-no', 'talk', 194, 80, tvBox(194, 80, false), [['아니요', 97, 42, 46, '#c8101c', {f:'ga9', grad:['#ff3a3a', '#9c0008'], stroke:'#fff', sw:5, ls:-1}]]],
   ['k-king', 'talk', 170, 90, ``, [['킹청', 85, 46, 66, '#f2a900', {f:'han', grad:['#fff3a0', '#f2a900'], stroke:'#3a2200', sw:8}]]],
 ];
 
@@ -1540,6 +1573,7 @@ new ResizeObserver(fitPal).observe($('#pal'));
 function decorate(ctx, w, h, o){
   if (o.date && S.date) drawDate(ctx, w, h);
   if (!o.stk) return;
+  drawStrokes(ctx, w, h, S.draw);
   for (const k of S.stk){
     const st = STKBY[k.id]; if (!st || !st.img) continue;
     const sw = k.s * w, sh = sw * st.h / st.w;
@@ -1551,9 +1585,47 @@ function decorate(ctx, w, h, o){
   }
 }
 let selStk = -1;
+// ---- 손그림 ----
+const PEN_COLS = ['#ffffff', '#111111', '#ff2d55', '#ff8fb8', '#ffd43b', '#4dabf7', '#40c057', '#9775fa'];
+const PEN_W = [.006, .011, .02]; // 프레임 폭에 대한 비율
+let penC = '#ff2d55', penWi = 1, penOn = false, stroke = null;
+function drawStrokes(ctx, w, h, list, from = 0){
+  if (!list) return;
+  ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  for (let n = from; n < list.length; n++){
+    const s = list[n], p = s.pts; ctx.strokeStyle = ctx.fillStyle = s.c; ctx.lineWidth = s.w * w;
+    if (p.length === 1){ ctx.beginPath(); ctx.arc(p[0][0] * w, p[0][1] * h, s.w * w / 2, 0, 7); ctx.fill(); continue; }
+    ctx.beginPath(); ctx.moveTo(p[0][0] * w, p[0][1] * h);
+    for (let j = 1; j < p.length - 1; j++){ const mx = (p[j][0] + p[j + 1][0]) / 2, my = (p[j][1] + p[j + 1][1]) / 2; ctx.quadraticCurveTo(p[j][0] * w, p[j][1] * h, mx * w, my * h); }
+    const l = p[p.length - 1]; ctx.lineTo(l[0] * w, l[1] * h); ctx.stroke();
+  }
+  ctx.restore();
+}
+function drawPen(){
+  const cv = $('#penCv'), base = $('#decoCv'); if (!cv || !base) return;
+  const r = Math.min(2, devicePixelRatio || 1), w = Math.round(base.clientWidth * r), h = Math.round(base.clientHeight * r); if (!w || !h) return;
+  if (cv.width !== w || cv.height !== h){ cv.width = w; cv.height = h; }
+  const x = cv.getContext('2d'); x.clearRect(0, 0, w, h); drawStrokes(x, w, h, S.draw);
+}
+function setDecoTab(t){
+  penOn = t === 'pen'; $('#s-deco').classList.toggle('pen', penOn);
+  document.querySelectorAll('#decoTab button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  $('#pal').hidden = penOn; $('#stkTip').hidden = penOn; $('#penBox').hidden = !penOn;
+  if (penOn && selStk >= 0){ selStk = -1; renderStage(); }
+  if (!penOn) requestAnimationFrame(fitPal);
+}
+$('#penCol').innerHTML = PEN_COLS.map(c => `<i role="button" aria-label="펜 색" data-c="${c}" style="background:${c}"></i>`).join('');
+const markPen = () => { document.querySelectorAll('#penCol i').forEach(i => i.classList.toggle('on', i.dataset.c === penC)); document.querySelectorAll('#penW button').forEach(b => b.classList.toggle('on', +b.dataset.w === penWi)); };
+markPen();
+$('#decoTab').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setDecoTab(b.dataset.t); });
+$('#penCol').addEventListener('click', e => { const i = e.target.closest('i[data-c]'); if (i){ penC = i.dataset.c; markPen(); } });
+$('#penW').addEventListener('click', e => { const b = e.target.closest('button'); if (b){ penWi = +b.dataset.w; markPen(); } });
+$('#penUndo').addEventListener('click', () => { S.draw.pop(); drawPen(); });
+$('#penClr').addEventListener('click', () => { S.draw = []; drawPen(); });
+new ResizeObserver(drawPen).observe($('#decoCv'));
 ENTER.deco = () => {
   title('꾸미기');
-  selStk = -1;
+  selStk = -1; S.draw = S.draw || []; setDecoTab('stk');
   drawDeco(); requestAnimationFrame(fitPal);
   nav({back: () => go('filter'), next: () => go('done')});
   limit(CFG.lim ? Math.max(CFG.lim, 90) : 0, () => go('done'));
@@ -1562,7 +1634,7 @@ function drawDeco(){
   compose($('#decoCv'), S.info.ps, picked(), S.filter, {date:true});
   document.querySelectorAll('#dateSeg button').forEach(b => b.classList.toggle('on', +b.dataset.d === +S.date));
   document.querySelectorAll('#flipSeg button').forEach(b => b.classList.toggle('on', +b.dataset.d === +S.flip));
-  renderStage();
+  renderStage(); drawPen();
 }
 const placeStk = (el, k) => { el.style.left = k.x * 100 + '%'; el.style.top = k.y * 100 + '%'; el.style.width = k.s * 100 + '%'; el.style.transform = `translate(-50%,-50%) rotate(${k.r}rad)`; };
 function renderStage(){
@@ -1583,7 +1655,15 @@ $('#pal').addEventListener('click', e => {
 $('#stkClr').addEventListener('click', () => { S.stk = []; selStk = -1; renderStage(); });
 let drag = null;
 $('#stkStage').addEventListener('pointerdown', e => {
-  const st = e.currentTarget, el = e.target.closest('.stk');
+  const st = e.currentTarget;
+  if (penOn){
+    if (stroke) return; // 한 손가락만
+    e.preventDefault(); if (S.draw.length >= 300) return toast('그림이 너무 많아요. 한 획 지우기를 눌러주세요');
+    const rc = st.getBoundingClientRect();
+    stroke = {id:e.pointerId, rc, s:{c:penC, w:PEN_W[penWi], pts:[[(e.clientX - rc.left) / rc.width, (e.clientY - rc.top) / rc.height]]}};
+    S.draw.push(stroke.s); drawPen(); st.setPointerCapture(e.pointerId); return;
+  }
+  const el = e.target.closest('.stk');
   if (!el){ if (selStk >= 0){ selStk = -1; renderStage(); } return; }
   e.preventDefault();
   let i = +el.dataset.i;
@@ -1597,6 +1677,12 @@ $('#stkStage').addEventListener('pointerdown', e => {
   st.setPointerCapture(e.pointerId);
 });
 $('#stkStage').addEventListener('pointermove', e => {
+  if (stroke && e.pointerId === stroke.id){
+    const {rc, s} = stroke, evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+    for (const v of (evs.length ? evs : [e])){ const q = [(v.clientX - rc.left) / rc.width, (v.clientY - rc.top) / rc.height], l = s.pts[s.pts.length - 1];
+      if (Math.hypot((q[0] - l[0]) * rc.width, (q[1] - l[1]) * rc.height) >= 1.5) s.pts.push(q); }
+    drawPen(); return;
+  }
   if (!drag || e.pointerId !== drag.id) return;
   const {rc, k0} = drag, k = S.stk[drag.i]; if (!k) return;
   if (drag.resize){
@@ -1608,7 +1694,7 @@ $('#stkStage').addEventListener('pointermove', e => {
   }
   const el = $(`#stkStage .stk[data-i="${drag.i}"]`); if (el) placeStk(el, k);
 });
-const endDrag = e => { if (drag && e.pointerId === drag.id) drag = null; };
+const endDrag = e => { if (drag && e.pointerId === drag.id) drag = null; if (stroke && e.pointerId === stroke.id) stroke = null; };
 $('#stkStage').addEventListener('pointerup', endDrag);
 $('#stkStage').addEventListener('pointercancel', endDrag);
 
