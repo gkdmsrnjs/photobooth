@@ -81,12 +81,12 @@ html.ipad.fsOn #home{margin-left:64px}
 .fc{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:10px}
 .fc{min-width:0}
 .ftab{margin:0;width:min(420px,80vw)}
-#frPick{display:flex;flex-direction:column;align-items:stretch;gap:44px;min-width:0;align-self:stretch}
-#frPick .ftab{width:100%;margin:0}#frPick .ftab button{height:56px;font-size:20px;max-width:none}
-#frPick #colSw{gap:22px 0;grid-template-columns:repeat(4,auto);justify-content:space-between;padding:6px 9px}#frPick #colSw i{width:min(64px,calc((100cqw - 18px) / 5.5));height:min(64px,calc((100cqw - 18px) / 5.5))}
-.fthumbs{display:flex;flex-direction:row;gap:12px;align-items:flex-start;justify-content:space-between;padding:0 6px}
+#frPick{grid-area:fr;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:clamp(18px,3vw,40px);min-width:0;padding-top:14px;border-top:1px solid #333}
+#frPick .ftab{flex-direction:column;width:clamp(110px,12vw,150px);margin:0;flex:none}#frPick .ftab button{height:52px;font-size:19px;max-width:none;flex:none}
+#frPick #colSw{gap:16px;grid-template-columns:repeat(4,auto);padding:6px}#frPick #colSw i{width:clamp(40px,5vw,56px);height:clamp(40px,5vw,56px)}
+.fthumbs{display:flex;flex-direction:row;gap:clamp(16px,2.4vw,32px);align-items:flex-start;padding:0 6px}
 .ft{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:8px;color:#ddd;font-size:15px;min-width:0}
-.ft img{height:min(30vh,320px,var(--k,3) * (100cqw - 48px) / 3);object-fit:contain;width:auto;display:block;border-radius:2px;outline:3px solid transparent;outline-offset:3px}
+.ft img{height:var(--th);object-fit:contain;width:auto;display:block;border-radius:2px;outline:3px solid transparent;outline-offset:3px}
 .ft.on img{outline-color:#fff}.ft.on{color:#fff;font-weight:700}.ftab button{max-width:none}
 .ftab button.on{background:#fff;color:#111}
 .glab{margin:0 0 14px;font-size:19px;font-weight:700;color:#eee;text-align:center}
@@ -178,9 +178,10 @@ html.ipad.fsOn #home{margin-left:64px}
 
 /* 4. 사진 선택 · 필터 */
 .two{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(20px,4vw,56px);align-items:center;padding:0 3vw 8px}
-#s-select .two{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto;align-content:start;grid-template-areas:"cnt side" "pv side" "takes takes";gap:18px clamp(16px,3vw,40px)}#selCnt{grid-area:cnt;justify-self:center}#s-select .pv{grid-area:pv;align-self:start;justify-self:center}#s-select .pv canvas{max-height:48dvh;max-width:44vw}
-.selSide{grid-area:side;justify-self:center;align-self:start;grid-row:1 / span 2;display:flex;flex-direction:column;align-items:stretch;gap:18px;min-width:0;width:min(100%,520px);container-type:inline-size}
-#s-select .takesBox{grid-area:takes;justify-self:stretch;width:100%;margin-top:18px}
+#s-select{--th:min(17vh,160px)}#s-select .two{grid-template-columns:auto minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"left takes" "fr fr";align-items:stretch;gap:20px clamp(24px,4vw,56px);padding-top:4px}
+.selLeft{grid-area:left;display:flex;flex-direction:column;align-items:center;gap:14px;min-height:0}
+#s-select .pv{flex:1;min-height:0;display:flex;justify-content:center;align-items:flex-start}#s-select .pv canvas{max-height:100%;max-width:38vw;width:auto;height:auto}
+#s-select .takesBox{grid-area:takes;min-height:0}
 #selCnt{aspect-ratio:auto;display:grid;grid-template-columns:auto auto;justify-content:center;align-items:baseline;gap:10px 10px;padding:0;overflow:visible}#selCnt button{grid-column:1/-1;justify-self:center}#selCnt small{font-size:22px;font-weight:600;color:#fff;white-space:nowrap}#selCnt button{margin:0;padding:8px 18px;font-size:15px}#selCnt b{font-size:22px;font-weight:600;color:#fff;letter-spacing:0;line-height:inherit}
 .pv canvas{display:block;max-height:calc(100dvh - var(--top) - var(--bot) - 16px);max-width:100%;box-shadow:0 18px 40px -16px rgba(0,0,0,.9)}
 /* 사진 목록은 칸 크기를 정확히 재서 꽉 맞게 (브라우저마다 높이 계산이 달라 잘리는 문제 방지) */
@@ -194,10 +195,9 @@ html.ipad.fsOn #home{margin-left:64px}
 .counter small{font-size:16px;color:#ddd}
 .counter b{font-size:clamp(28px,min(5vw,7vh),64px);font-weight:800;letter-spacing:-.03em;line-height:1}
 .counter button{white-space:nowrap;flex:none;min-width:max-content;height:auto;line-height:1.2;margin-top:8px;border:0;background:var(--tile);border-radius:4px;padding:8px 14px;font-size:15px;color:#ddd}
-#s-filter .two{align-items:stretch}#s-filter .pv{align-self:center}
-.filCol{display:flex;flex-direction:column;min-height:0;min-width:0}
-.filRow{flex:1;min-height:0;display:flex;gap:clamp(18px,3vw,40px)}.filMain{flex:1;min-width:0;display:flex;flex-direction:column;min-height:0}
-#s-filter .opts{flex-direction:column;justify-content:center;gap:34px;flex:0 0 clamp(200px,22vw,260px)}#s-filter .opts>div{min-width:0;max-width:none}#s-filter .opts .seg button{max-width:none}#s-filter .opts .hint{font-size:20px;margin-bottom:10px}#s-filter .seg{margin-bottom:0}#s-filter .flipTip{margin:8px 0 0}
+#s-filter .two{grid-template-columns:auto minmax(0,1fr) clamp(190px,19vw,240px);align-items:stretch}#s-filter .pv{align-self:center}#s-filter .pv canvas{max-width:30vw}
+.filMain{min-width:0;display:flex;flex-direction:column;min-height:0}
+#s-filter .opts{flex-direction:column;justify-content:center;gap:34px;min-width:0}#s-filter .opts>div{min-width:0;max-width:none}#s-filter .opts .seg button{max-width:none}#s-filter .opts .hint{font-size:20px;margin-bottom:10px}#s-filter .seg{margin-bottom:0}#s-filter .flipTip{margin:8px 0 0}
 .filBox{position:relative;flex:1;min-height:0}
 #fil{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-content:center;justify-content:center}
 #fil button{border:0;padding:10px;background:var(--tile);border-radius:3px;display:flex;flex-direction:column;gap:8px;align-items:center;font-size:17px;font-weight:600;outline:3px solid transparent;outline-offset:-3px}
@@ -207,7 +207,7 @@ html.ipad.fsOn #home{margin-left:64px}
 
 /* 꾸미기 (날짜 · 스티커) */
 #s-deco .two{align-items:stretch;grid-template-rows:minmax(0,1fr)}#s-deco .pv{align-self:center}
-.decoCol{display:flex;flex-direction:column;min-height:0;min-width:0;justify-content:flex-start;overflow:hidden;padding-top:clamp(0px,4vh,40px)}
+.decoCol{display:flex;flex-direction:column;min-height:0;min-width:0;justify-content:flex-start;overflow:hidden;padding-top:clamp(0px,2vh,24px);padding-bottom:28px}
 .decoCol .hint{margin-bottom:10px;font-size:20px}
 .seg{display:flex;gap:8px;margin-bottom:36px}
 .opts{display:flex;flex-direction:column;gap:4px}.opts>div{max-width:400px}.opts .seg button{font-size:17px;padding:0 8px}
@@ -229,15 +229,13 @@ html.ipad.fsOn #home{margin-left:64px}
 .tip button{border:0;background:var(--tile);color:#ddd;border-radius:4px;padding:7px 12px;font-size:15px}
 .stageWrap{position:relative;display:inline-block;line-height:0}
 #penCv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#penBox{flex:none;margin-top:18px}#penBox .hint{margin-bottom:10px}
-.penRow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-bottom:2px}
-#penCol{display:flex;flex-wrap:wrap;gap:10px;padding:5px}
-#penCol i{width:clamp(30px,3.2vw,40px);height:clamp(30px,3.2vw,40px);border-radius:50%;cursor:pointer;box-shadow:0 0 0 1px rgba(255,255,255,.3) inset,0 0 0 1px rgba(0,0,0,.4);outline:3px solid transparent;outline-offset:3px}
-#penCol i.on{outline-color:#fff}
-#penK{max-width:560px;margin-bottom:10px}#penK button{height:46px;font-size:16px}
+#penBox{flex:none;margin-top:14px}#penBox .hint{margin-bottom:10px}
+#brushes{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;max-width:780px;margin-bottom:12px}
+#brushes button{border:0;padding:0;border-radius:10px;background:#3a3a3e;aspect-ratio:2/1;outline:3px solid transparent;outline-offset:2px;overflow:hidden}#brushes button.on{outline-color:#fff;background:#4a4a50}#brushes canvas{width:100%;height:100%;display:block;pointer-events:none}
+.penRow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;max-width:780px}.penLab{font-size:16px;font-weight:600;color:#ddd}.penRow button{border:0;background:var(--tile);color:#ddd;border-radius:4px;padding:9px 12px;font-size:15px}
 .penW{display:flex;align-items:center;gap:10px;flex:1 1 160px;min-width:140px;max-width:300px}
 #penW{flex:1;height:44px;accent-color:#fff;min-width:0}#penDot{flex:none;width:44px;height:44px;display:grid;place-items:center}#penDot::after{content:'';width:var(--d,10px);height:var(--d,10px);border-radius:50%;background:var(--c,#fff)}
-#s-deco.pen #stkStage{cursor:crosshair}#s-deco.pen .stk{pointer-events:none}
+#s-deco.pen #stkStage{cursor:crosshair}#s-deco.pen .stk{cursor:move}
 html,body{-webkit-text-size-adjust:100%}*{touch-action:manipulation}
 #stkStage{position:absolute;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 .stk{position:absolute;touch-action:none}
@@ -290,15 +288,13 @@ dialog h3{margin:0 0 14px;font-size:22px}
   #strip{flex-direction:row;justify-content:center}
   #strip i{width:auto;height:64px}
   .two{padding:0 2vw 8px;gap:20px}
-  #s-select .pv canvas{max-height:50dvh;max-width:52vw}
+  #s-select .pv canvas{max-width:50vw}#s-select{--th:min(15vh,170px)}
   .frow.basic{flex-direction:column}
   .frow.basic .fc img{max-height:calc(100dvh - var(--top) - var(--bot) - 420px)}
-  #s-filter .two{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);justify-items:center;gap:14px}
+  #s-filter .two{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;justify-items:center;gap:14px}#s-filter .filMain,#s-filter .opts{justify-self:stretch;width:100%}
   #s-filter .pv{order:-1;align-self:start}
   #s-filter .pv canvas{max-height:44dvh;max-width:92vw}
-  #s-filter .filCol{justify-self:stretch;width:100%}
-  .filRow{flex-direction:column;gap:18px}
-  #penK{gap:6px}#penK button{font-size:14px;white-space:nowrap;padding:0 2px}#penCol{gap:7px;padding:4px 2px}#penCol i{width:30px;height:30px;outline-offset:2px}#s-filter .opts{flex-direction:row;flex:none;gap:20px}#s-filter .opts>div{flex:1}
+  #brushes{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}#s-filter .opts{flex-direction:row;gap:20px}#s-filter .opts>div{flex:1}
   #s-filter .hint{text-align:center;margin-bottom:10px}
   .pv canvas{max-width:50vw}
   .dl canvas{max-width:52vw}
@@ -357,28 +353,25 @@ dialog h3{margin:0 0 14px;font-size:22px}
 
   <section id="s-select" class="view" hidden>
     <div class="two">
-      <div class="pv"><canvas id="selCv"></canvas></div>
-      <div class="counter" id="selCnt"><small>사진을 골라주세요</small><b id="cntTxt">0/4</b><button type="button" id="autoPick">자동 선택</button></div>
-      <div class="selSide">
-        <div id="frPick"></div>
+      <div class="selLeft">
+        <div class="counter" id="selCnt"><small>사진을 골라주세요</small><b id="cntTxt">0/4</b><button type="button" id="autoPick">자동 선택</button></div>
+        <div class="pv"><canvas id="selCv"></canvas></div>
       </div>
       <div class="takesBox"><div id="takes"></div></div>
-
+      <div id="frPick"></div>
     </div>
   </section>
 
   <section id="s-filter" class="view" hidden>
     <div class="two">
-      <div class="filCol"><div class="filRow">
+      <div class="pv"><canvas id="filCv"></canvas></div>
         <div class="filMain"><p class="hint">필터를 골라주세요</p><div class="filBox"><div id="fil"></div></div></div>
         <div class="opts">
           <div><p class="hint">날짜</p>
           <div class="seg" id="dateSeg"><button type="button" data-d="0">넣지 않기</button><button type="button" data-d="1">넣기</button></div></div>
           <div><p class="hint">좌우 반전</p>
-          <div class="seg" id="flipSeg"><button type="button" data-d="0">그대로</button><button type="button" data-d="1">반전</button></div><p class="tip flipTip">사진 속 글씨가 뒤집혀 보이면 '반전'을 눌러주세요</p></div>
+          <div class="seg" id="flipSeg"><button type="button" data-d="0">그대로</button><button type="button" data-d="1">반전</button></div></div>
         </div>
-      </div></div>
-      <div class="pv"><canvas id="filCv"></canvas></div>
     </div>
   </section>
 
@@ -390,9 +383,9 @@ dialog h3{margin:0 0 14px;font-size:22px}
         <p class="tip" id="stkTip">눌러서 붙이고, 끌어서 옮기고, ⤡로 크기·방향을 바꿔요 <button type="button" id="stkClr">스티커 모두 지우기</button><span id="palPager" hidden><button type="button" data-p="-1" aria-label="이전">‹</button><b id="palPg"></b><button type="button" data-p="1" aria-label="다음">›</button></span></p>
         <div id="penBox">
           <p class="hint">손그림</p>
-          <div class="seg" id="penK"><button type="button" data-k="" class="on">✋ 옮기기</button><button type="button" data-k="pen">기본 펜</button><button type="button" data-k="dash">점선</button><button type="button" data-k="neon">레이저</button></div>
-          <div class="penRow"><div id="penCol"></div><div class="penW"><input type="range" id="penW" min="1" max="12" step="1" value="4" aria-label="굵기"><i id="penDot"></i></div></div>
-          <p class="tip penTip"><span id="penMsg">펜을 고르면 사진 위에 그릴 수 있어요</span> <button type="button" id="penUndo">한 획 지우기</button><button type="button" id="penClr">그림 모두 지우기</button></p>
+          <div id="brushes"></div>
+          <div class="penRow"><span class="penLab">굵기</span><div class="penW"><input type="range" id="penW" min="1" max="12" step="1" value="4" aria-label="굵기"><i id="penDot"></i></div><button type="button" id="penUndo">한 획 지우기</button><button type="button" id="penClr">그림 모두 지우기</button></div>
+          <p class="tip penTip" id="penMsg">브러시를 고르면 사진 위에 그릴 수 있어요</p>
         </div>
       </div>
       <div class="pv"><div class="stageWrap"><canvas id="decoCv"></canvas><canvas id="penCv"></canvas><div id="stkStage"></div></div></div>
@@ -1302,7 +1295,7 @@ function renderFrPick(){
   const tabs = `<div class="seg ftab">${[['dd', '대대'], ['basic', '기본']].map(([k, t]) => `<button type="button" data-t="${k}" class="${S.ftab === k ? 'on' : ''}">${t}</button>`).join('')}</div>`;
   const body = S.ftab === 'basic'
     ? `<div id="colSw">${BASIC_COLORS.map(([n, c]) => `<i role="button" aria-label="${n}" title="${n}" data-c="${c}" class="${c === basicColor ? 'on' : ''}" style="background:${c}"></i>`).join('')}</div>`
-    : `<div class="fthumbs" style="--k:${S.lay === '2x2' ? 1.5 : 3}">${tabFrames().map(f => `<button type="button" class="ft${S.fr && S.fr.id === f.id ? ' on' : ''}" data-id="${esc(f.id)}"><img src="${esc(frSrc(f))}" alt=""><span>${esc(f.name)}</span></button>`).join('')}</div>`;
+    : `<div class="fthumbs">${tabFrames().map(f => `<button type="button" class="ft${S.fr && S.fr.id === f.id ? ' on' : ''}" data-id="${esc(f.id)}"><img src="${esc(frSrc(f))}" alt=""><span>${esc(f.name)}</span></button>`).join('')}</div>`;
   $('#frPick').innerHTML = tabs + body;
 }
 async function pickFrame(id){
@@ -1328,22 +1321,17 @@ $('#frPick').addEventListener('click', e => {
 });
 function fitTakes(){
   const el = $('#takes'); if (!el || $('#s-select').hidden || !S.info) return;
-  const ar = shotAr(), n = el.children.length, g = 6;
-  const box = el.parentElement, two = $('#s-select .two'), cs = getComputedStyle(two);
-  const port = matchMedia('(max-aspect-ratio:1/1)').matches;
-  const rg = parseFloat(cs.rowGap || 0), other = Math.max($('#selCnt').offsetHeight + rg + $('#s-select .pv').offsetHeight, $('.selSide').offsetHeight);
-  const gaps = rg + parseFloat(getComputedStyle(box).marginTop || 0);
-  const W = box.clientWidth, H = two.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - gaps - other - 4;
-  if (!W || H <= 0) return;
-  let best = 0, bc = 4, r = 1; // 4장 이상씩 한 줄에, 가장 크게 보이는 배열로
-  for (let c = Math.min(4, n); c <= n; c++){
-    const rr = Math.ceil(n / c), w = Math.floor(Math.min((W - g * (c - 1)) / c, (H - g * (rr - 1)) / rr * ar));
-    if (w > best){ best = w; bc = c; r = rr; }
+  const ar = shotAr(), n = el.children.length, g = 8, box = el.parentElement;
+  const W = box.clientWidth, H = box.clientHeight; if (!W || !H) return;
+  let best = 0, bc = 2; // 오른쪽 칸에 가장 크게 들어가는 배열
+  for (let c = 1; c <= n; c++){
+    const r = Math.ceil(n / c), w = Math.floor(Math.min((W - g * (c - 1)) / c, ((H - g * (r - 1)) / r) * ar));
+    if (w > best){ best = w; bc = c; }
   }
+  el.style.gap = g + 'px';
   el.style.gridTemplateColumns = `repeat(${bc}, ${best}px)`;
-  box.style.height = Math.ceil(r * best / ar + g * (r - 1)) + 'px';
 }
-new ResizeObserver(fitTakes).observe($('#s-select .two'));
+new ResizeObserver(fitTakes).observe($("#s-select .takesBox"));
 // 필터 목록도 칸 크기에 꽉 맞게 (버튼 = 사진 + 이름 글자)
 function fitFil(){
   const el = $('#fil'); if (!el || $('#s-filter').hidden || !S.info) return;
@@ -1566,9 +1554,10 @@ buildStickers();
 let palList = [], palPage = 0, palKey = '', palPages = 1;
 function fitPal(){
   const box = $('#pal'), el = $('#palGrid'), n = palList.length; if (!n){ el.innerHTML = ''; return; }
+  box.style.flex = ''; // 남은 공간을 다 재 본 뒤, 실제로 쓰는 높이만큼만 차지 (아래 손그림 칸이 바로 붙게)
   const g = 8, W = box.clientWidth - 2, H = box.clientHeight - 2; if (W <= 0 || H <= 0) return;
   const wide = k => k.w / k.h >= 2.7, cells = palList.reduce((a, k) => a + (wide(k) ? 2 : 1), 0); // 가로로 긴 말풍선은 두 칸
-  const minS = 62, maxS = 120;
+  const minS = 54, maxS = 84; // 스티커 칸은 너무 크지 않게 (손그림 칸에 자리를 더 줌)
   // 폭을 꽉 채우면서 세로에 다 들어가는 가장 큰 칸 크기
   // c칸 줄에 빈틈을 채워 가며(dense) 놓았을 때 몇 줄이 되는지
   const rowsFor = c => { const occ = []; const free = (r, q) => !(occ[r] && occ[r][q]);
@@ -1595,6 +1584,7 @@ function fitPal(){
   palPages = pages;
   $('#palPager').hidden = pages < 2;
   $('#palPg').textContent = `${palPage + 1} / ${pages}`;
+  box.style.flex = `0 0 ${Math.ceil(el.scrollHeight) + 2}px`;
 }
 $('#palPager').addEventListener('click', e => {
   const b = e.target.closest('button[data-p]'); if (!b) return;
@@ -1659,19 +1649,23 @@ function drawPen(live){
   if (stroke) drawStrokes(x, w, h, [stroke.s]);
 }
 // 펜 종류를 고르면 그리기, '옮기기'를 고르면 스티커를 옮김 (한 화면에 함께)
+// 브러시(종류+색)를 고르면 빈 곳은 그리기, 스티커는 언제든 끌어서 옮기기. 고른 브러시를 다시 누르면 끔
 function setPenK(k){
   penK = k; if (k) penLast = k; penOn = !!k; $('#s-deco').classList.toggle('pen', penOn);
-  if (penOn && selStk >= 0){ selStk = -1; renderStage(); }
-  $('#penMsg').textContent = penOn ? '사진 위에 손가락으로 그려보세요' : '펜을 고르면 사진 위에 그릴 수 있어요';
+  $('#penMsg').textContent = penOn ? '사진 위에 손가락으로 그려보세요 · 붙인 스티커는 그대로 끌어서 옮길 수 있어요' : '브러시를 고르면 사진 위에 그릴 수 있어요';
   markPen();
 }
-$('#penCol').innerHTML = PEN_COLS.map(c => `<i role="button" aria-label="펜 색" data-c="${c}" style="background:${c}"></i>`).join('');
-const markPen = () => { document.querySelectorAll('#penCol i').forEach(i => i.classList.toggle('on', i.dataset.c === penC)); document.querySelectorAll('#penK button').forEach(b => b.classList.toggle('on', b.dataset.k === penK));
+const BR_KINDS = ['pen', 'dash', 'neon'];
+$('#brushes').innerHTML = BR_KINDS.map(k => PEN_COLS.map(c => `<button type="button" data-k="${k}" data-c="${c}" aria-label="${{pen:'기본 펜', dash:'점선', neon:'레이저'}[k]}"><canvas width="160" height="80"></canvas></button>`).join('')).join('');
+// 각 브러시 칸에 실제 선 모양을 그려서 보여줌
+document.querySelectorAll('#brushes button').forEach(b => { const cv = b.firstChild, x = cv.getContext('2d');
+  const pts = Array.from({length:24}, (_, i) => { const t = i / 23; return [.14 + t * .72, .5 - Math.sin(t * Math.PI * 2) * .22]; });
+  drawStrokes(x, 160, 80, [{c:b.dataset.c, w:b.dataset.k === 'neon' ? .045 : .06, k:b.dataset.k, pts}]); });
+const markPen = () => { document.querySelectorAll('#brushes button').forEach(b => b.classList.toggle('on', b.dataset.k === penK && b.dataset.c === penC));
   const d = $('#penDot'); d.style.setProperty('--d', Math.max(3, Math.min(40, penWv(penWs) * 900)) + 'px'); d.style.setProperty('--c', penC); };
 markPen();
-$('#penCol').addEventListener('click', e => { const i = e.target.closest('i[data-c]'); if (i){ penC = i.dataset.c; if (!penOn) setPenK(penLast); else markPen(); } });
+$('#brushes').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (penOn && penK === b.dataset.k && penC === b.dataset.c) return setPenK(''); penC = b.dataset.c; setPenK(b.dataset.k); });
 $('#penW').addEventListener('input', e => { penWs = +e.target.value; if (!penOn) setPenK(penLast); else markPen(); });
-$('#penK').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setPenK(b.dataset.k); });
 $('#penUndo').addEventListener('click', () => { S.draw.pop(); drawPen(); });
 $('#penClr').addEventListener('click', () => { S.draw = []; drawPen(); });
 new ResizeObserver(drawPen).observe($('#decoCv'));
@@ -1702,14 +1696,13 @@ $('#pal').addEventListener('click', e => {
   if (S.stk.length >= 24) return toast('스티커는 24개까지 붙일 수 있어요');
   const I = S.info, narrow = I.W / I.H < .5, j = () => (Math.random() - .5) * .12;
   S.stk.push({id:b.dataset.s, x:.5 + j(), y:.5 + j() * I.W / I.H, s:Math.min(.8, (narrow ? .26 : .19) * STKBY[b.dataset.s].w / 100 * (STKBY[b.dataset.s].z || 1)), r:0});
-  if (penOn) setPenK('');
   selStk = S.stk.length - 1; renderStage();
 });
 $('#stkClr').addEventListener('click', () => { S.stk = []; selStk = -1; renderStage(); });
 let drag = null;
 $('#stkStage').addEventListener('pointerdown', e => {
   const st = e.currentTarget;
-  if (penOn){
+  if (penOn && !e.target.closest('.stk')){
     if (stroke) return; // 한 손가락만
     e.preventDefault(); if (S.draw.length >= 300) return toast('그림이 너무 많아요. 한 획 지우기를 눌러주세요');
     const rc = st.getBoundingClientRect();
