@@ -438,11 +438,12 @@ let FR = window.PHOTOBOOTH_FRAMES || [];
 const BASIC_COLORS = [['흰색','#ffffff'],['검정','#141414'],['분홍','#f6c5d3'],['하늘','#bcdcf3'],['노랑','#f9e3a0'],['연두','#cde6b6'],['보라','#d6caf0'],['베이지','#e8dac4']];
 let basicColor = '#ffffff';
 function basicSrc(layout, color){
-  const two = layout === '2x2', W = two ? 2000 : 1000;
-  const sh = two ? 1008 : 554, gap = two ? 65 : 36, top = two ? 84 : 68, bot = two ? 130 : 110, n = two ? 2 : 4;
-  const ys = Array.from({length:n}, (_, i) => [top + i * (sh + gap), top + i * (sh + gap) + sh - 1]);
-  const H = top + n * sh + (n - 1) * gap + bot;
-  const xs = two ? [[84, 967], [1032, 1915]] : [[68, 931]];
+  // 크기는 다른 프레임과 같게(1000×3000 / 2000×3000), 여백만 얇게 → 사진 칸이 커짐
+  const two = layout === '2x2', W = two ? 2000 : 1000, H = 3000;
+  const m = two ? 50 : 40, gap = two ? 40 : 30, bot = two ? 130 : 110, n = two ? 2 : 4;
+  const sh = Math.floor((H - m - bot - (n - 1) * gap) / n), sw = two ? (W - 2 * m - gap) / 2 : W - 2 * m;
+  const ys = Array.from({length:n}, (_, i) => [m + i * (sh + gap), m + i * (sh + gap) + sh - 1]);
+  const xs = two ? [[m, m + sw - 1], [m + sw + gap, m + 2 * sw + gap - 1]] : [[m, m + sw - 1]];
   const c = mk(W, H), x = c.getContext('2d');
   x.fillStyle = color; x.fillRect(0, 0, W, H);
   x.globalCompositeOperation = 'destination-out';
@@ -1319,11 +1320,10 @@ const STK_DEF = [
   // ---- 스티커 ----
   ['heart3d', 'deco', 100, 100, `<defs><radialGradient id="h" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffe3ec"/><stop offset=".45" stop-color="#ff9fbe"/><stop offset="1" stop-color="#e8608f"/></radialGradient></defs><path fill="url(#h)" d="${HEART}"/><ellipse cx="30" cy="28" rx="10" ry="6" fill="#fff" opacity=".85" transform="rotate(-30 30 28)"/>`],
   ['sparkle', 'deco', 100, 100, `<path ${L} fill="#fff2a8" d="M44 10c4 28 12 36 40 40-28 4-36 12-40 40-4-28-12-36-40-40 28-4 36-12 40-40z"/><path ${L} fill="#ffe38a" d="M80 8c2 8 4 10 12 12-8 2-10 4-12 12-2-8-4-10-12-12 8-2 10-4 12-12z"/>`],
-  ['bow', 'deco', 100, 100, `<g stroke="#b8406a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">`
-    + `<path fill="#ffb3c9" d="M45 56 31 80l10-1 5 9 8-28zM55 56l14 24-10-1-5 9-8-28z"/>`
-    + `<path fill="#ffc2d4" d="M47 45C39 24 15 16 8 31c-6 14 3 31 17 32 10 1 18-4 22-10zM53 45c8-21 32-29 39-14 6 14-3 31-17 32-10 1-18-4-22-10z"/></g>`
-    + `<path d="M42 47c-7-5-15-8-24-8M42 52c-6 3-13 5-20 4M58 47c7-5 15-8 24-8M58 52c6 3 13 5 20 4" stroke="#e86b95" stroke-width="2.6" fill="none" stroke-linecap="round"/>`
-    + `${[[18, 31, 3.2], [13, 46, 2.6], [27, 57, 2.4], [82, 31, 3.2], [87, 46, 2.6], [73, 57, 2.4]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/>`).join('')}`
+  ['bow', 'deco', 100, 100, `<g stroke="#b8406a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="#ffc2d4">`
+    + `<path d="M46 47C38 24 14 14 7 28c-4 8 1 15 9 19-8 4-12 12-7 20 8 12 28 6 37-11zM54 47c8-23 32-33 39-19 4 8-1 15-9 19 8 4 12 12 7 20-8 12-28 6-37-11z"/></g>`
+    + `<path d="M42 46c-7-7-16-12-25-12M42 52c-7 5-15 9-23 9M58 46c7-7 16-12 25-12M58 52c7 5 15 9 23 9" stroke="#e86b95" stroke-width="2.6" fill="none" stroke-linecap="round"/>`
+    + `${[[19, 28, 3.2], [30, 37, 2.4], [17, 60, 2.8], [81, 28, 3.2], [70, 37, 2.4], [83, 60, 2.8]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/>`).join('')}`
     + `<rect x="40" y="39" width="20" height="21" rx="9" fill="#ff8fb2" stroke="#b8406a" stroke-width="3"/><path d="M45 45q5-2.5 10 0" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".85"/>`],
   ['crown', 'deco', 100, 100, `<path ${L} fill="#ffe38a" d="M17 80 14 34l19 20 17-30 17 30 19-20-3 46z"/><path d="M17 68h66" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/><circle ${L} cx="14" cy="32" r="5" fill="#ffadc6"/><circle ${L} cx="50" cy="22" r="5" fill="#a5d8ff"/><circle ${L} cx="86" cy="32" r="5" fill="#ffadc6"/><circle cx="34" cy="74" r="3" fill="#ff9fbf"/><circle cx="50" cy="74" r="3" fill="#a5d8ff"/><circle cx="66" cy="74" r="3" fill="#ff9fbf"/>`],
   ['mustache', 'deco', 100, 100, `<path stroke="#2a1d16" stroke-width="2" stroke-linejoin="round" fill="#4a3428" d="M50 44c-6-9-17-11-25-5-6 5-12 8-19 4-2-4 1-9 4-9-7-1-11 6-9 12 3 9 14 15 28 13 10-1 17-5 21-9 4 4 11 8 21 9 14 2 25-4 28-13 2-6-2-13-9-12 3 0 6 5 4 9-7 4-13 1-19-4-8-6-19-4-25 5z" transform="translate(5 5) scale(.9)"/>`],
@@ -1349,7 +1349,7 @@ const STK_DEF = [
   ['k-grace', 'talk', 160, 58, `<rect x="4" y="4" width="152" height="50" fill="#fff" ${LBs(1.6)}/>`, [['은혜 충만', 80, 30, 26, '#111', {f:'my'}]]],
   ['k-amen', 'talk', 170, 130, `<polygon points="${jag(85, 65, 82, 62, 16, .3, 21, .5)}" fill="#ffe066" ${LB}/>`, [['아멘!', 85, 66, 40, '#c8101c', {f:'ga9', grad:['#ff3a3a', '#9c0008'], stroke:'#fff', sw:6, ls:1}]]],
   ['tv-q', 'talk', 360, 100, qBar(360, 100), [['Q', 43, 42, 62, '#fff', {f:'my', grad:['#fff4b0', '#c47a0e'], stroke:'#2a1800', sw:3}], ['', 222, 51, 33, '#111', {segs:[['지금 ', 'myr', '#141414', 1], ['지쳤나요?', 'my', '#3b150a', 1.12]]}]]],
-  ['tv-no', 'talk', 210, 80, tvBox(210, 80, true), [['아니요', 116, 42, 46, '#c8101c', {f:'ga9', grad:['#ff3a3a', '#9c0008'], stroke:'#fff', sw:5, ls:3}]]],
+  ['tv-no', 'talk', 210, 80, tvBox(210, 80, true), [['아니요', 116, 42, 46, '#c8101c', {f:'ga9', grad:['#ff3a3a', '#9c0008'], stroke:'#fff', sw:5, ls:-1}]]],
   ['k-dd', 'talk', 170, 116, bub('<ellipse cx="85" cy="52" rx="78" ry="44"/><path d="M48 86 34 112l40-22z"/>', '#fff', 2.2, '#111'), [['대대☆', 85, 53, 40, '#111', {f:'cg'}]]],
 ];
 
