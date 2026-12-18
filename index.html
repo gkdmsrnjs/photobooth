@@ -84,9 +84,9 @@ html.ipad.fsOn #home{margin-left:64px}
 #frPick{display:flex;flex-direction:column;align-items:flex-start;gap:12px;min-width:0;align-self:stretch}
 #frPick .ftab{width:min(240px,100%)}#frPick .ftab button{height:44px;font-size:17px}
 #frPick #colSw{gap:12px;grid-template-columns:repeat(4,auto)}#frPick #colSw i{width:clamp(38px,4.4vw,52px);height:clamp(38px,4.4vw,52px)}
-.fthumbs{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
-.ft{border:0;background:none;padding:0;display:flex;align-items:center;gap:8px;color:#ddd;font-size:15px}
-.ft img{height:clamp(46px,7vh,70px);width:auto;display:block;border-radius:2px;outline:3px solid transparent;outline-offset:3px}
+.fthumbs{display:flex;flex-direction:row;gap:clamp(12px,2vw,24px);align-items:flex-start}
+.ft{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:8px;color:#ddd;font-size:15px;min-width:0}
+.ft img{height:clamp(110px,22vh,220px);max-width:calc((50vw - 90px) / 3);object-fit:contain;width:auto;display:block;border-radius:2px;outline:3px solid transparent;outline-offset:3px}
 .ft.on img{outline-color:#fff}.ft.on{color:#fff;font-weight:700}.ftab button{max-width:none}
 .ftab button.on{background:#fff;color:#111}
 .glab{margin:0 0 14px;font-size:19px;font-weight:700;color:#eee;text-align:center}
@@ -176,7 +176,7 @@ html.ipad.fsOn #home{margin-left:64px}
 /* 4. 사진 선택 · 필터 */
 .two{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(20px,4vw,56px);align-items:center;padding:0 3vw 8px}
 #s-select .two{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto;align-content:center;grid-template-areas:"pv side" "takes takes";gap:16px clamp(16px,3vw,40px)}#s-select .pv{grid-area:pv;align-self:start;justify-self:center}#s-select .pv canvas{max-height:46dvh;max-width:60vw}
-.selSide{grid-area:side;justify-self:start;align-self:start;display:flex;flex-direction:column;align-items:flex-start;gap:16px;min-width:0;width:100%;max-width:280px}
+.selSide{grid-area:side;justify-self:start;align-self:start;display:flex;flex-direction:column;align-items:flex-start;gap:16px;min-width:0;width:100%;max-width:520px}
 #s-select .takesBox{grid-area:takes;justify-self:stretch;width:100%}
 #selCnt{aspect-ratio:auto;flex-direction:row;flex-wrap:wrap;justify-content:flex-start;align-items:baseline;gap:6px 10px;padding:0;overflow:visible}#selCnt small{font-size:15px;white-space:nowrap}#selCnt button{margin:0 0 0 4px;padding:6px 12px;font-size:14px;align-self:center}#selCnt b{font-size:15px;font-weight:400;color:#ddd;letter-spacing:0}
 .pv canvas{display:block;max-height:calc(100dvh - var(--top) - var(--bot) - 16px);max-width:100%;box-shadow:0 18px 40px -16px rgba(0,0,0,.9)}
