@@ -81,7 +81,7 @@ html.ipad.fsOn #home{margin-left:64px}
 .fc{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:10px}
 .fc{min-width:0}
 .ftab{margin:0;width:min(420px,80vw)}
-#frPick{display:flex;flex-direction:column;align-items:flex-start;gap:12px;min-width:0}
+#frPick{display:flex;flex-direction:column;align-items:flex-start;gap:12px;min-width:0;align-self:stretch}
 #frPick .ftab{width:min(240px,100%)}#frPick .ftab button{height:44px;font-size:17px}
 #frPick #colSw{gap:12px;grid-template-columns:repeat(4,auto)}#frPick #colSw i{width:clamp(38px,4.4vw,52px);height:clamp(38px,4.4vw,52px)}
 .fthumbs{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
@@ -175,10 +175,10 @@ html.ipad.fsOn #home{margin-left:64px}
 
 /* 4. 사진 선택 · 필터 */
 .two{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(20px,4vw,56px);align-items:center;padding:0 3vw 8px}
-#s-select .two{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:auto auto;align-content:center;grid-template-areas:". pv side" "takes takes takes";justify-items:center;gap:16px clamp(16px,3vw,40px)}#s-select .pv{grid-area:pv;align-self:center}#s-select .pv canvas{max-height:46dvh;max-width:60vw}
-.selSide{grid-area:side;justify-self:start;align-self:center;display:flex;flex-direction:column;align-items:flex-start;gap:16px;min-width:0;width:100%;max-width:280px}
+#s-select .two{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto;align-content:center;grid-template-areas:"pv side" "takes takes";gap:16px clamp(16px,3vw,40px)}#s-select .pv{grid-area:pv;align-self:start;justify-self:center}#s-select .pv canvas{max-height:46dvh;max-width:60vw}
+.selSide{grid-area:side;justify-self:start;align-self:start;display:flex;flex-direction:column;align-items:flex-start;gap:16px;min-width:0;width:100%;max-width:280px}
 #s-select .takesBox{grid-area:takes;justify-self:stretch;width:100%}
-#selCnt{aspect-ratio:auto;flex-direction:row;flex-wrap:wrap;justify-content:flex-start;align-items:baseline;gap:6px 10px;padding:0;overflow:visible}#selCnt small{font-size:15px;white-space:nowrap}#selCnt button{margin:0 0 0 4px;padding:6px 12px;font-size:14px;align-self:center}#selCnt b{font-size:22px;letter-spacing:0}
+#selCnt{aspect-ratio:auto;flex-direction:row;flex-wrap:wrap;justify-content:flex-start;align-items:baseline;gap:6px 10px;padding:0;overflow:visible}#selCnt small{font-size:15px;white-space:nowrap}#selCnt button{margin:0 0 0 4px;padding:6px 12px;font-size:14px;align-self:center}#selCnt b{font-size:15px;font-weight:400;color:#ddd;letter-spacing:0}
 .pv canvas{display:block;max-height:calc(100dvh - var(--top) - var(--bot) - 16px);max-width:100%;box-shadow:0 18px 40px -16px rgba(0,0,0,.9)}
 /* 사진 목록은 칸 크기를 정확히 재서 꽉 맞게 (브라우저마다 높이 계산이 달라 잘리는 문제 방지) */
 .takesBox{position:relative;min-height:0;min-width:0}
