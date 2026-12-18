@@ -85,9 +85,10 @@ html.ipad.fsOn #home{margin-left:64px}
 .fc.on .im{outline-color:#fff}
 .fc i{font-style:normal;font-size:12px;background:#fff;color:#111;padding:1px 8px;border-radius:2px;font-weight:600}
 .fc span{font-size:17px}
-#colRow{margin-bottom:14px}
-#colSw{display:flex;flex-wrap:wrap;gap:10px}
-#colSw i{width:34px;height:34px;border-radius:50%;box-shadow:0 0 0 1px rgba(255,255,255,.35) inset,0 0 0 1px rgba(0,0,0,.4);outline:3px solid transparent;outline-offset:3px;cursor:pointer}
+#s-color .two{align-items:center}
+.colCol{display:flex;flex-direction:column;align-items:center;justify-content:center}
+#colSw{display:grid;grid-template-columns:repeat(4,auto);gap:22px}
+#colSw i{width:clamp(54px,7vw,76px);height:clamp(54px,7vw,76px);border-radius:50%;box-shadow:0 0 0 1px rgba(255,255,255,.35) inset,0 0 0 1px rgba(0,0,0,.4);outline:4px solid transparent;outline-offset:5px;cursor:pointer}
 #colSw i.on{outline-color:#fff}
 
 /* 3. 촬영 */
@@ -116,6 +117,8 @@ html.ipad.fsOn #home{margin-left:64px}
 #artBg .flake{fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;filter:drop-shadow(0 0 2px rgba(110,140,185,.55))}
 #artBg.yellow{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .6 0 0 0 0 .45 0 0 0 0 .1 0 0 0 .08 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(ellipse at 50% 45%,#fee978,#fde15b 80%) #fde461}
 #artBg.yellow .logo{height:min(44vh,40vw)}
+#artBg.basic{background:radial-gradient(110% 90% at 50% 35%,#f3b9c6 0%,#e597aa 100%)}
+#artBg.basic .t{position:absolute;white-space:nowrap;font-family:'PCPeaceTitle',Pretendard,sans-serif;font-weight:300;font-size:clamp(80px,13vw,190px);letter-spacing:-.02em;color:#fff;text-shadow:0 2px 18px rgba(150,50,80,.25)}
 #artBg.sfc{background:radial-gradient(ellipse at 50% 50%,#1a5bad,#134c96 85%) #1551a0}
 #artBg.sfc .title{width:min(58vw,100vh)}
 #artBg.sfc .sw{width:clamp(260px,44vw,620px);fill:#9cc0e8}
@@ -190,7 +193,7 @@ html.ipad.fsOn #home{margin-left:64px}
 .decoCol{display:flex;flex-direction:column;min-height:0;min-width:0;justify-content:flex-start;overflow:hidden;padding-top:clamp(0px,4vh,40px)}
 .decoCol .hint{margin-bottom:10px;font-size:20px}
 .seg{display:flex;gap:8px;margin-bottom:36px}
-.opts{display:flex;flex-wrap:wrap;gap:0 28px}.opts>div{flex:1;min-width:190px;max-width:380px}.opts .seg button{font-size:17px;padding:0 8px}
+.opts{display:flex;flex-direction:column;gap:4px}.opts>div{max-width:400px}.opts .seg button{font-size:17px;padding:0 8px}
 .seg button{flex:1;max-width:200px;height:52px;border:0;border-radius:4px;background:var(--tile);color:#ddd;font-size:18px;font-weight:700;outline:3px solid transparent;outline-offset:-3px}
 .seg button.on{background:#fff;color:#111}
 #pal{min-height:0;flex:1 1 0;overflow:hidden;max-width:780px}
@@ -263,6 +266,9 @@ dialog h3{margin:0 0 14px;font-size:22px}
   #selCnt{flex-direction:column;gap:6px;align-self:center;justify-self:start}#selCnt button{margin-top:8px}#selCnt b{font-size:clamp(36px,6vw,64px)}
   #s-select .pv canvas{max-height:44dvh;max-width:92vw}
   #s-select .takesBox{justify-self:stretch;align-self:start;width:100%}
+  #s-color .two{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;align-content:center;justify-items:center;gap:24px}
+  #s-color .pv{order:-1;align-self:start}
+  #s-color .pv canvas{max-height:52dvh;max-width:92vw}
   #s-filter .two{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);justify-items:center;gap:14px}
   #s-filter .pv{order:-1;align-self:start}
   #s-filter .pv canvas{max-height:44dvh;max-width:92vw}
@@ -330,6 +336,12 @@ dialog h3{margin:0 0 14px;font-size:22px}
     </div>
   </section>
 
+  <section id="s-color" class="view" hidden>
+    <div class="two">
+      <div class="colCol"><p class="hint">프레임 색상을 골라주세요</p><div id="colSw"></div></div>
+      <div class="pv"><canvas id="colCv"></canvas></div>
+    </div>
+  </section>
   <section id="s-filter" class="view" hidden>
     <div class="two">
       <div class="filCol"><p class="hint">필터를 골라주세요</p><div class="filBox"><div id="fil"></div></div></div>
@@ -340,7 +352,6 @@ dialog h3{margin:0 0 14px;font-size:22px}
   <section id="s-deco" class="view" hidden>
     <div class="two">
       <div class="decoCol">
-        <div id="colRow" hidden><p class="hint">프레임 색상</p><div id="colSw"></div></div>
         <div class="opts">
           <div><p class="hint">날짜를 넣을까요?</p>
           <div class="seg" id="dateSeg"><button type="button" data-d="0">날짜 없이</button><button type="button" data-d="1">날짜 넣기</button></div></div>
@@ -427,8 +438,10 @@ let FR = window.PHOTOBOOTH_FRAMES || [];
 const BASIC_COLORS = [['흰색','#ffffff'],['검정','#141414'],['분홍','#f6c5d3'],['하늘','#bcdcf3'],['노랑','#f9e3a0'],['연두','#cde6b6'],['보라','#d6caf0'],['베이지','#e8dac4']];
 let basicColor = '#ffffff';
 function basicSrc(layout, color){
-  const two = layout === '2x2', W = two ? 2000 : 1000, H = 3000;
-  const ys = two ? [[446, 1453], [1518, 2525]] : [[324, 877], [913, 1466], [1502, 2055], [2091, 2644]];
+  const two = layout === '2x2', W = two ? 2000 : 1000;
+  const sh = two ? 1008 : 554, gap = two ? 65 : 36, top = two ? 84 : 68, bot = two ? 130 : 110, n = two ? 2 : 4;
+  const ys = Array.from({length:n}, (_, i) => [top + i * (sh + gap), top + i * (sh + gap) + sh - 1]);
+  const H = top + n * sh + (n - 1) * gap + bot;
   const xs = two ? [[84, 967], [1032, 1915]] : [[68, 931]];
   const c = mk(W, H), x = c.getContext('2d');
   x.fillStyle = color; x.fillRect(0, 0, W, H);
@@ -438,7 +451,7 @@ function basicSrc(layout, color){
   }
   return c.toDataURL('image/png');
 }
-['1x4', '2x2'].forEach(l => { if (FR.some(f => f.layout === l)) FR.unshift({id: 'basic-' + l, name: '기본', layout: l, basic: true, src: ''}); });
+['1x4', '2x2'].forEach(l => { if (FR.some(f => f.layout === l)) FR.unshift({id: 'basic-' + l, name: '기본', layout: l, basic: true, src: '', theme: 'basic'}); });
 FR.sort((a, b) => (b.basic ? 1 : 0) - (a.basic ? 1 : 0));
 function setBasicColor(color){
   basicColor = color;
@@ -449,7 +462,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
-const FILTERS = [{id:'none', name:'원본'}, {id:'bright', name:'밝게'}, {id:'soft', name:'핑크빛'}, {id:'mono', name:'흑백'}, {id:'film', name:'필름'}, {id:'cool', name:'쿨톤'}, {id:'noir', name:'감성 흑백'}];
+const FILTERS = [{id:'none', name:'원본'}, {id:'bright', name:'밝게'}, {id:'y2k', name:'뽀샤시'}, {id:'soft', name:'핑크빛'}, {id:'mono', name:'흑백'}, {id:'film', name:'필름'}, {id:'cool', name:'쿨톤'}, {id:'noir', name:'감성 흑백'}];
 const LAY = l => l === '1x4' ? '세로형 1×4' : l === '2x2' ? '2×2' : (l || '');
 const design = f => f.design || f.name;
 let DESIGNS = [...new Set(FR.map(design))];
@@ -511,7 +524,7 @@ $('#next').addEventListener('click', () => NAV.next && !$('#nextw').classList.co
 const ENTER = {};
 function go(scr){
   S.scr = scr; limit(0); shootTok++; nav({}); $('#app').classList.remove('fbg', 'art', 'themed', 'camerr'); showArt('');
-  ['start','style','frame','shoot','select','filter','deco','done'].forEach(n => $('#s-' + n).hidden = n !== scr);
+  ['start','style','frame','shoot','select','color','filter','deco','done'].forEach(n => $('#s-' + n).hidden = n !== scr);
   $('#top').hidden = scr === 'start';
   resetHome();
   if (scr !== 'shoot') stopCam();
@@ -667,6 +680,7 @@ const ART_THEMES = {
     ${flake('left:4vw;top:13vh;width:clamp(34px,4.2vw,58px)')}${flake('right:4vw;top:12vh;width:clamp(32px,3.6vw,52px)')}
     ${flake('left:4vw;bottom:24vh;width:clamp(26px,3vw,44px)')}${flake('right:6vw;bottom:19vh;width:clamp(24px,2.6vw,40px)')}
     ${flake('left:20vw;top:22vh;width:clamp(12px,1.2vw,18px);opacity:.8')}${flake('right:17vw;top:58vh;width:clamp(12px,1.2vw,18px);opacity:.8')}`,
+  basic: () => `<b class="t mid">대대네컷</b>`,
   yellow: () => `<img class="logo mid" src="frames/art-cu-logo.webp" alt="">`,
   sfc: () => `<i class="sw a">${SWOOSH}</i><i class="sw b">${SWOOSH}</i><img class="title mid" src="frames/art-sfc-title.webp" alt="">`,
 };
@@ -752,6 +766,14 @@ function filtered(shot, f){
   if (shot._f[f]) return shot._f[f];
   const c = mk(shot.width, shot.height), x = c.getContext('2d');
   x.drawImage(shot, 0, 0);
+  if (f === 'y2k'){
+    // 옛날 웹캠처럼 살짝 뭉개진 화질 + 뽀얗게 번지는 빛
+    const lo = mk(shot.width / 2.6, shot.height / 2.6); lo.getContext('2d').drawImage(shot, 0, 0, lo.width, lo.height);
+    x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(lo, 0, 0, c.width, c.height);
+    const bl = mk(shot.width / 16, shot.height / 16); bl.getContext('2d').drawImage(shot, 0, 0, bl.width, bl.height);
+    x.globalCompositeOperation = 'screen'; x.globalAlpha = .5; x.drawImage(bl, 0, 0, c.width, c.height);
+    x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1;
+  }
   const id = x.getImageData(0, 0, c.width, c.height), d = id.data;
   const cl = v => v < 0 ? 0 : v > 255 ? 255 : v;
   // 화사하게: 중간 밝기를 끌어올리는 곡선 / 감성 흑백: 진한 대비 곡선
@@ -768,6 +790,12 @@ function filtered(shot, f){
     if (f === 'mono'){ let y = .299 * r + .587 * g + .114 * b; y = (y - 128) * 1.12 + 132; r = g = b = y; }
     else if (f === 'soft'){ r = r * .86 + 46; g = g * .86 + 38; b = b * .86 + 40; }
     else if (f === 'film'){ r = (r - 128) * .9 + 140; g = (g - 128) * .9 + 132; b = (b - 128) * .82 + 116; const n = grain(i >> 2, W) * 18; r += n; g += n; b += n; }
+    else if (f === 'y2k'){
+      r = (r - 128) * .84 + 150; g = (g - 128) * .84 + 140; b = (b - 128) * .84 + 150;
+      const y = .299 * r + .587 * g + .114 * b; r = y + (r - y) * 1.12 + 6; g = y + (g - y) * 1.12 - 2; b = y + (b - y) * 1.12 + 8;
+      const p = i >> 2, dx = p % W - cx, dy = ((p / W) | 0) - cy, v = 1 - .14 * (dx * dx + dy * dy) / R2;
+      r *= v; g *= v; b *= v;
+    }
     else if (f === 'cool'){ r = r * .94 + 2; g = g * .99 + 6; b = b * 1.04 + 16; }
     else if (f === 'bright'){
       r = LUT[r] + 6; g = LUT[g] + 3; b = LUT[b];
@@ -975,13 +1003,12 @@ ENTER.shoot = async () => {
   app.style.removeProperty('--fbgc');
   app.classList.add('fbg'); app.classList.toggle('art', !!art); app.classList.toggle('themed', !!theme); app.classList.remove('camerr');
   showArt(theme);
-  if (art) title('카메라 준비 중입니다');
   if (art && !theme) edgeColor(art).then(c => { if (c && tok === shootTok) app.style.setProperty('--fbgc', c); });
-  $('#prepTxt').textContent = '카메라 준비 중입니다.';
+  $('#prepTxt').textContent = '';
   nav({back: () => go('frame')});
   video.classList.toggle('mir', CFG.mirror);
   // 준비 화면 카운트다운과 카메라 켜기를 동시에
-  const prepSec = 5;
+  const prepSec = 3;
   const el = $('#limit'); el.hidden = false; el.classList.remove('hurry');
   const camP = startCam();
   for (let s = prepSec; s > 0; s--){ if (tok !== shootTok) return; el.textContent = s; await sleep(1000); }
@@ -1138,7 +1165,7 @@ ENTER.select = () => {
 ;
   $('#cntTxt').textContent = `0/${n}`;
   drawSel(); fitTakes();
-  limit(CFG.lim, () => { autoPick(); go('filter'); });
+  limit(CFG.lim, () => { autoPick(); go(afterSel()); });
 };
 function fitTakes(){
   const el = $('#takes'); if (!el || $('#s-select').hidden || !S.info) return;
@@ -1175,7 +1202,7 @@ function drawSel(){
   });
   const done = S.picks.filter(k => k >= 0).length;
   $('#cntTxt').textContent = `${done}/${S.picks.length}`;
-  if (done === S.picks.length) nav({next: () => go('filter')});
+  if (done === S.picks.length) nav({next: () => go(afterSel())});
   else nav({});
 }
 function autoPick(){
@@ -1206,7 +1233,7 @@ ENTER.filter = () => {
   const p0 = S.takes[S.picks[0]];
   $('#fil').innerHTML = FILTERS.map(f => `<button type="button" data-f="${f.id}"><img src="${thumb(filtered(p0, f.id), 480)}" alt="">${f.name}</button>`).join('');
   drawFil(); fitFil();
-  nav({back: () => go('select'), next: () => go('deco')});
+  nav({back: () => go(afterSel() === 'color' ? 'color' : 'select'), next: () => go('deco')});
   limit(CFG.lim, () => go('deco'));
 };
 function drawFil(){
@@ -1280,12 +1307,11 @@ const STK_DEF = [
   // ---- 스티커 ----
   ['heart3d', 'deco', 100, 100, `<defs><radialGradient id="h" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffe3ec"/><stop offset=".45" stop-color="#ff9fbe"/><stop offset="1" stop-color="#e8608f"/></radialGradient></defs><path fill="url(#h)" d="${HEART}"/><ellipse cx="30" cy="28" rx="10" ry="6" fill="#fff" opacity=".85" transform="rotate(-30 30 28)"/>`],
   ['sparkle', 'deco', 100, 100, `<path ${L} fill="#fff2a8" d="M44 10c4 28 12 36 40 40-28 4-36 12-40 40-4-28-12-36-40-40 28-4 36-12 40-40z"/><path ${L} fill="#ffe38a" d="M80 8c2 8 4 10 12 12-8 2-10 4-12 12-2-8-4-10-12-12 8-2 10-4 12-12z"/>`],
-  ['bow', 'deco', 100, 100, `<defs><linearGradient id="rb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc2d6"/><stop offset="1" stop-color="#ff86ad"/></linearGradient><linearGradient id="rk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9fbf"/><stop offset="1" stop-color="#f06a96"/></linearGradient></defs>`
-    + `<path ${L} fill="url(#rb)" d="M45 54 33 88l8-4 5 8 7-36z"/><path ${L} fill="url(#rb)" d="M55 54l12 34-8-4-5 8-7-36z"/>`
+  ['bow', 'deco', 100, 100, `<defs><linearGradient id="rb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc2d6"/><stop offset="1" stop-color="#ff86ad"/></linearGradient><linearGradient id="rk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9fbf"/><stop offset="1" stop-color="#f06a96"/></linearGradient></defs>` + `<g transform="translate(-6 6) scale(1.12)">`
     + `<path ${L} fill="url(#rb)" d="M50 49C40 31 15 21 8 34c-6 12 4 26 20 25 10-1 17-5 22-10z"/><path ${L} fill="url(#rb)" d="M50 49C60 31 85 21 92 34c6 12-4 26-20 25-10-1-17-5-22-10z"/>`
     + `<path d="M48 49C40 40 27 36 19 41c8 1 19 4 29 8zM52 49c8-9 21-13 29-8-8 1-19 4-29 8z" fill="#e45588" opacity=".55"/>`
     + `<path d="M15 36q4-8 13-7M85 36q-4-8-13-7" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round" opacity=".9"/>`
-    + `<rect ${L} x="41" y="39" width="18" height="20" rx="8" fill="url(#rk)"/><path d="M45 44q5-2 10 0" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".8"/>`],
+    + `<rect ${L} x="41" y="39" width="18" height="20" rx="8" fill="url(#rk)"/><path d="M45 44q5-2 10 0" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".8"/></g>`],
   ['crown', 'deco', 100, 100, `<path ${L} fill="#ffe38a" d="M17 80 14 34l19 20 17-30 17 30 19-20-3 46z"/><path d="M17 68h66" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/><circle ${L} cx="14" cy="32" r="5" fill="#ffadc6"/><circle ${L} cx="50" cy="22" r="5" fill="#a5d8ff"/><circle ${L} cx="86" cy="32" r="5" fill="#ffadc6"/><circle cx="34" cy="74" r="3" fill="#ff9fbf"/><circle cx="50" cy="74" r="3" fill="#a5d8ff"/><circle cx="66" cy="74" r="3" fill="#ff9fbf"/>`],
   ['mustache', 'deco', 100, 100, `<path stroke="#2a1d16" stroke-width="2" stroke-linejoin="round" fill="#4a3428" d="M50 44c-6-9-17-11-25-5-6 5-12 8-19 4-2-4 1-9 4-9-7-1-11 6-9 12 3 9 14 15 28 13 10-1 17-5 21-9 4 4 11 8 21 9 14 2 25-4 28-13 2-6-2-13-9-12 3 0 6 5 4 9-7 4-13 1-19-4-8-6-19-4-25 5z" transform="translate(5 5) scale(.9)"/>`],
   ['glasses', 'deco', 100, 100, `<circle cx="28" cy="50" r="17" fill="#e3f2ff" opacity=".7"/><circle cx="72" cy="50" r="17" fill="#e3f2ff" opacity=".7"/><g fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"><circle cx="28" cy="50" r="17"/><circle cx="72" cy="50" r="17"/><path d="M45 48q5-6 10 0M11 45 5 39M89 45l6-6"/></g><path d="M19 43q4-5 9-5M63 43q4-5 9-5" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>`],
@@ -1415,7 +1441,6 @@ let selStk = -1;
 ENTER.deco = () => {
   title('꾸미기');
   selStk = -1;
-  $('#colRow').hidden = !S.fr.basic; renderColSw();
   drawDeco(); requestAnimationFrame(fitPal);
   nav({back: () => go('filter'), next: () => go('done')});
   limit(CFG.lim ? Math.max(CFG.lim, 90) : 0, () => go('done'));
@@ -1432,6 +1457,14 @@ function renderStage(){
   st.innerHTML = S.stk.map((k, i) => `<div class="stk${i === selStk ? ' sel' : ''}" data-i="${i}" style="aspect-ratio:${STKBY[k.id].w}/${STKBY[k.id].h}"><img src="${STKBY[k.id].url}" alt="">${i === selStk ? '<b class="del" data-a="del">×</b><b class="rs" data-a="rs">⤡</b>' : ''}</div>`).join('');
   st.querySelectorAll('.stk').forEach(el => placeStk(el, S.stk[+el.dataset.i]));
 }
+const afterSel = () => S.fr && S.fr.basic ? 'color' : 'filter';
+ENTER.color = () => {
+  title('프레임 색상');
+  renderColSw(); drawCol();
+  nav({back: () => go('select'), next: () => go('filter')});
+  limit(CFG.lim, () => go('filter'));
+};
+function drawCol(){ compose($('#colCv'), S.info.ps, picked(), 'none'); }
 function renderColSw(){
   $('#colSw').innerHTML = BASIC_COLORS.map(([n, c]) => `<i role="button" aria-label="${n}" title="${n}" data-c="${c}" class="${c === basicColor ? 'on' : ''}" style="background:${c}"></i>`).join('');
 }
@@ -1440,7 +1473,7 @@ $('#colSw').addEventListener('click', async e => {
   const fr = S.fr; setBasicColor(b.dataset.c); renderColSw();
   const info = await analyze(fr);
   if (S.fr !== fr || b.dataset.c !== basicColor) return;
-  S.info = info; drawDeco(); requestAnimationFrame(fitPal);
+  S.info = info; drawCol();
 });
 $('#dateSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.date = b.dataset.d === '1'; drawDeco(); });
 $('#flipSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.flip = b.dataset.d === '1'; drawDeco(); });
