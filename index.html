@@ -25,7 +25,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 /* 상단 · 하단 공통 바 */
 #top{height:var(--top);flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 24px}
 #home{justify-self:start;display:flex;align-items:center;gap:7px;border:0;background:var(--tile);border-radius:6px;padding:0 14px;height:40px;font-size:15px;font-weight:600;color:#ddd}
-#home svg{width:16px;height:16px}
+#home svg{width:19px;height:19px}
 #home.warn{background:var(--acc);color:#fff}
 /* 아이패드 사파리 전체화면에서는 왼쪽 위에 '전체화면 끄기' 버튼이 떠 있어서 처음으로 버튼을 오른쪽으로 비켜 둠 */
 html.ipad.fsOn #home{margin-left:64px}
@@ -280,7 +280,7 @@ dialog h3{margin:0 0 14px;font-size:22px}
 <div id="artBg" hidden></div>
 <div id="app">
   <header id="top" hidden>
-    <button id="home" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-4"/></svg><span>처음으로</span></button>
+    <button id="home" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11h5v-6h4v6h5V9"/></svg><span>처음으로</span></button>
     <h1 id="ttl"></h1>
     <div id="limit" hidden></div>
   </header>
