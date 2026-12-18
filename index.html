@@ -115,15 +115,17 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 .two{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(20px,4vw,56px);align-items:center;padding:0 3vw 8px}
 #s-select .two{align-items:stretch}#s-select .pv{align-self:center}
 .pv canvas{display:block;max-height:calc(100dvh - var(--top) - var(--bot) - 16px);max-width:100%;box-shadow:0 18px 40px -16px rgba(0,0,0,.9)}
-#takes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;height:100%;overflow:hidden;align-content:center;justify-content:center}
-#takes button{position:relative;border:0;padding:0;aspect-ratio:var(--ar);background:var(--tile);overflow:hidden}
+/* 사진 목록은 칸 크기를 정확히 재서 꽉 맞게 (브라우저마다 높이 계산이 달라 잘리는 문제 방지) */
+.takesBox{position:relative;min-height:0;min-width:0}
+#takes{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;overflow:hidden;align-content:center;justify-content:center}
+#takes button[data-i]{position:relative;border:0;padding:0;aspect-ratio:var(--ar);background:var(--tile);overflow:hidden}
 #takes img{display:block;width:100%;height:100%;object-fit:cover}
 #takes button.on{outline:4px solid #fff;outline-offset:-4px}
 #takes button.on::after{content:attr(data-n);position:absolute;top:8px;left:8px;width:34px;height:34px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:800;font-size:18px}
-.counter{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;aspect-ratio:var(--ar);text-align:center}
+.counter{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;aspect-ratio:var(--ar);min-height:0;overflow:hidden;text-align:center}
 .counter small{font-size:16px;color:#ddd}
-.counter b{font-size:clamp(40px,5vw,64px);font-weight:800;letter-spacing:-.03em;line-height:1}
-.counter button{white-space:nowrap;flex:none;height:40px;margin-top:10px;border:0;background:var(--tile);border-radius:4px;padding:8px 14px;font-size:15px;color:#ddd}
+.counter b{font-size:clamp(28px,min(5vw,7vh),64px);font-weight:800;letter-spacing:-.03em;line-height:1}
+.counter button{white-space:nowrap;flex:none;min-width:max-content;height:auto;line-height:1.2;margin-top:6px;border:0;background:var(--tile);border-radius:4px;padding:8px 14px;font-size:15px;color:#ddd}
 #fil{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-content:center}
 #fil button{border:0;padding:10px;background:var(--tile);border-radius:3px;display:flex;flex-direction:column;gap:8px;align-items:center;font-size:17px;font-weight:600;outline:3px solid transparent;outline-offset:-3px}
 #fil img{width:100%;aspect-ratio:var(--ar);object-fit:cover;display:block}
@@ -174,6 +176,7 @@ dialog h3{margin:0 0 14px;font-size:22px}
   #strip i{width:auto;height:64px}
   .two{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);justify-items:center}
   .two .pv{order:-1}
+  #s-select .takesBox{justify-self:stretch;align-self:stretch;width:100%}
   .pv canvas{max-height:44dvh}
   #s-done{flex-direction:column}
   .dl canvas{max-height:48dvh}
@@ -230,7 +233,7 @@ dialog h3{margin:0 0 14px;font-size:22px}
 
   <section id="s-select" class="view" hidden>
     <div class="two">
-      <div id="takes"></div>
+      <div class="takesBox"><div id="takes"></div></div>
       <div class="pv"><canvas id="selCv"></canvas></div>
     </div>
   </section>
@@ -257,8 +260,6 @@ dialog h3{margin:0 0 14px;font-size:22px}
         <button class="btn dk" id="qrRetry" type="button" hidden>다시 시도</button>
       </div>
       <button class="btn" id="save" type="button">사진 저장</button>
-      <button class="btn dk" id="printBtn" type="button">인쇄하기</button>
-      <button class="btn dk" id="share" type="button" hidden>공유하기</button>
       <p class="note" id="bye"></p>
     </div>
   </section>
@@ -387,6 +388,11 @@ ENTER.start = () => {
   noFrames();
   Object.assign(S, {lay:null, fr:null, info:null, takes:[], picks:[], filter:'none'});
 };
+// 전체화면 설정이 켜져 있으면, 전체화면이 풀렸을 때 화면 아무 곳이나 누르면 다시 전체화면으로
+document.addEventListener('pointerdown', e => {
+  if (!CFG.fs || document.fullscreenElement || e.target.closest('dialog')) return;
+  document.documentElement.requestFullscreen?.().catch(() => {});
+}, true);
 $('#s-start').addEventListener('click', e => {
   if (e.target.closest('#gear') || e.target.closest('#noFr')) return;
   if (!FR.length) return;
@@ -587,6 +593,25 @@ function compose(cv, scale, photos, filter){
     }
   });
   ctx.drawImage(scale === I.ps ? I.pov : I.ov, 0, 0, cv.width, cv.height);
+  drawDate(ctx, cv.width, cv.height);
+}
+// 프레임 오른쪽 아래에 촬영 날짜(YYYY.MM.DD)를 작게
+function drawDate(ctx, w, h){
+  const I = S.info, d = S.shotAt || new Date();
+  const txt = `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
+  if (!I.dateInk){ // 글자 자리의 배경 밝기를 보고 글자색을 고름
+    const x = I.ov.getContext('2d'), rw = Math.round(I.W * .2), rh = Math.round(I.H * .03);
+    const px = x.getImageData(I.W - rw - Math.round(I.W * .02), I.H - rh - Math.round(I.H * .008), rw, rh).data;
+    let L = 0, n = 0;
+    for (let i = 0; i < px.length; i += 16){ if (px[i + 3] < 128) continue; L += .299 * px[i] + .587 * px[i + 1] + .114 * px[i + 2]; n++; }
+    I.dateInk = (n ? L / n : 255) > 150 ? 'rgba(30,30,30,.72)' : 'rgba(255,255,255,.9)';
+  }
+  const fs = Math.max(9, Math.round(h * .0125));
+  ctx.save();
+  ctx.font = `600 ${fs}px Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif`;
+  ctx.fillStyle = I.dateInk; ctx.textAlign = 'right'; ctx.textBaseline = 'alphabetic';
+  ctx.fillText(txt, w - Math.round(w * .035), h - Math.round(h * .012));
+  ctx.restore();
 }
 function thumb(c, w = 360){
   const k = w / c.width, t = mk(w, c.height * k);
@@ -670,7 +695,7 @@ function renderStrip(){
 }
 ENTER.shoot = async () => {
   const tok = shootTok;
-  S.takes = []; S.picks = [];
+  S.takes = []; S.picks = []; S.shotAt = new Date();
   const s0 = S.info.slots[0];
   document.documentElement.style.setProperty('--ar', (s0.w / s0.h).toFixed(4));
   title('촬영');
@@ -828,7 +853,6 @@ ENTER.done = () => {
   compose(out, 1, picked(), S.filter);
   const W = S.info.W, H = S.info.H;
   $('#pageSize').textContent = `@page{size:${(W / 500).toFixed(2)}in ${(H / 500).toFixed(2)}in;margin:0}`;
-  $('#share').hidden = !navigator.canShare;
   const left = CFG.lim ? Math.max(CFG.lim, 60) : 0;
   $('#bye').textContent = left ? `${left}초 뒤 처음 화면으로 돌아가요` : '';
   limit(left, () => go('start'));
@@ -894,20 +918,6 @@ async function save(){
   toast('사진을 저장했어요');
 }
 $('#save').addEventListener('click', save);
-$('#printBtn').addEventListener('click', async () => {
-  const img = $('#printImg'), b = await blob();
-  if (img.src.startsWith('blob:')) URL.revokeObjectURL(img.src);
-  img.src = URL.createObjectURL(b);
-  await img.decode().catch(() => {});
-  window.print();
-});
-$('#share').addEventListener('click', async () => {
-  try {
-    const f = new File([await blob()], fname(), {type:'image/png'});
-    if (navigator.canShare({files:[f]})) await navigator.share({files:[f], title:'네컷 사진'});
-    else toast('이 기기에서는 공유를 지원하지 않아요');
-  } catch (e){ if (e.name !== 'AbortError') toast('공유하지 못했어요'); }
-});
 
 /* ---------- 처음으로(두 번 눌러 확인) ---------- */
 let homeT = 0;
