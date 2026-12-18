@@ -109,8 +109,8 @@ html.ipad.fsOn #home{margin-left:64px}
 /* 디자인별 배경 그림(bg)이 있으면: 그림이 잘 보이게 미리보기 프레임은 숨기고 안내는 아래쪽에 */
 #app.fbg.art{background:var(--fbg) center/cover no-repeat var(--fbgc,#222)}
 #app.art #prepImg{display:none}
-#app.art .pill{position:fixed;left:50%;bottom:max(27vh,190px);transform:translateX(-50%);z-index:2;white-space:nowrap}
-#app.camerr .pill{white-space:normal;max-width:90vw}
+#app.art .pill{display:none}
+#app.art.camerr .pill{display:block;position:fixed;left:50%;bottom:max(27vh,190px);transform:translateX(-50%);z-index:2;max-width:90vw}
 #app.art #ttl,#app.art #limit{text-shadow:none;background:rgba(24,24,26,.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff}
 #app.art #ttl{justify-self:center;padding:9px 26px;border-radius:999px;font-size:clamp(17px,1.9vw,22px);font-weight:600}
 #app.art #limit{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-size:30px}
@@ -1067,6 +1067,7 @@ ENTER.shoot = async () => {
   app.classList.add('fbg'); app.classList.toggle('art', !!art); app.classList.toggle('themed', !!theme); app.classList.remove('camerr');
   showArt(theme);
   if (art && !theme) edgeColor(art).then(c => { if (c && tok === shootTok) app.style.setProperty('--fbgc', c); });
+  title('카메라 준비 중입니다');
   $('#prepTxt').textContent = '카메라 준비 중입니다.';
   nav({back: () => go('style')});
   video.classList.toggle('mir', CFG.mirror);
@@ -1441,7 +1442,7 @@ const STK_DEF = [
   ['k-amen', 'talk', 170, 130, `<polygon points="${jag(85, 65, 82, 62, 16, .3, 21, .5)}" fill="#ffe066" ${LB}/>`, [['아멘!', 85, 66, 40, '#c8101c', {f:'ga9', grad:['#ff3a3a', '#9c0008'], stroke:'#fff', sw:6, ls:1}]]],
   ['tv-q', 'talk', 360, 100, qBar(360, 100), [['Q', 43, 42, 62, '#fff', {f:'my', grad:['#fff4b0', '#c47a0e'], stroke:'#2a1800', sw:3}], ['', 222, 51, 33, '#111', {segs:[['지금 ', 'myr', '#141414', 1], ['지쳤나요?', 'my', '#3b150a', 1.12]]}]]],
   ['tv-no', 'talk', 210, 80, tvBox(210, 80, true), [['아니요', 116, 42, 46, '#c8101c', {f:'ga9', grad:['#ff3a3a', '#9c0008'], stroke:'#fff', sw:5, ls:-1}]]],
-  ['k-king', 'talk', 180, 110, `<g transform="translate(6 -2) rotate(-16 30 20)"><path d="M8 34 4 8l14 12 12-18 12 18 14-12-4 26z" fill="#ffd84d" stroke="#3a2200" stroke-width="3" stroke-linejoin="round"/><circle cx="30" cy="22" r="3.4" fill="#ff5a7a"/></g>`, [['킹청', 98, 68, 66, '#f2a900', {f:'han', grad:['#fff3a0', '#f2a900'], stroke:'#3a2200', sw:8}]]],
+  ['k-king', 'talk', 170, 90, ``, [['킹청', 85, 46, 66, '#f2a900', {f:'han', grad:['#fff3a0', '#f2a900'], stroke:'#3a2200', sw:8}]]],
   ['k-dd', 'talk', 170, 116, bub('<ellipse cx="85" cy="52" rx="78" ry="44"/><path d="M48 86 34 112l40-22z"/>', '#fff', 2.2, '#111'), [['대대☆', 85, 53, 40, '#111', {f:'cg'}]]],
 ];
 
