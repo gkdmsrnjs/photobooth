@@ -96,6 +96,31 @@ html.ipad.fsOn #home{margin-left:64px}
 #app.art #ttl{justify-self:center;padding:9px 26px;border-radius:999px;font-size:clamp(17px,1.9vw,22px);font-weight:600}
 #app.art #limit{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-size:30px}
 @media (max-aspect-ratio:1/1){#app.fbg.art{background-size:auto,100% auto}}
+/* 디자인 배경을 코드로 그림 (글자·로고만 그림 파일) — 어떤 화면 비율에서도 선명하고 빈 곳 없이 */
+#app.fbg.art.themed{background:none}
+#app.themed{position:relative;z-index:1}
+#artBg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+#artBg img,#artBg svg,#artBg i{position:absolute;display:block}
+#artBg .sw svg{position:static;width:100%;height:auto}
+#artBg .mid{left:50%;top:50%;transform:translate(-50%,-50%)}
+#artBg.winter{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .52 0 0 0 0 .64 0 0 0 .10 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(circle,rgba(255,255,255,.9) 0 1.6px,transparent 2.2px) 23px 41px/173px 157px,radial-gradient(circle,rgba(255,255,255,.75) 0 1.2px,transparent 1.8px) 97px 13px/211px 193px,radial-gradient(circle,rgba(255,255,255,.6) 0 1px,transparent 1.6px) 61px 88px/127px 239px,radial-gradient(ellipse at 50% 42%,#edf2f8,#dfe7f1 75%) #e4ebf4}
+#artBg.winter .title{left:50%;top:39%;transform:translate(-50%,-50%);width:min(60vw,98vh)}
+#artBg.winter .cloud{left:0;right:0;bottom:-2px;height:clamp(44px,8vh,86px);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 80' width='240' height='80'%3E%3Cg fill='%23dcd4c4'%3E%3Ccircle cx='0' cy='50' r='30'/%3E%3Ccircle cx='46' cy='44' r='27'/%3E%3Ccircle cx='92' cy='50' r='25'/%3E%3Ccircle cx='138' cy='40' r='31'/%3E%3Ccircle cx='190' cy='48' r='27'/%3E%3Ccircle cx='240' cy='50' r='30'/%3E%3Crect y='52' width='240' height='28'/%3E%3C/g%3E%3Cg fill='%23f7f2e8'%3E%3Ccircle cx='0' cy='55' r='27'/%3E%3Ccircle cx='46' cy='49' r='24'/%3E%3Ccircle cx='92' cy='55' r='22'/%3E%3Ccircle cx='138' cy='45' r='28'/%3E%3Ccircle cx='190' cy='53' r='24'/%3E%3Ccircle cx='240' cy='55' r='27'/%3E%3Crect y='58' width='240' height='22'/%3E%3C/g%3E%3Cg fill='%23fff' opacity='.8'%3E%3Ccircle cx='132' cy='30' r='9'/%3E%3Ccircle cx='40' cy='35' r='7'/%3E%3Ccircle cx='186' cy='38' r='7'/%3E%3C/g%3E%3C/svg%3E") 0 100%/auto 100% repeat-x;filter:drop-shadow(0 -2px 6px rgba(150,165,190,.35))}
+#artBg.winter .church{left:50%;bottom:calc(clamp(44px,8vh,86px)*.18);transform:translateX(-50%);height:clamp(110px,min(27vh,30vw),270px)}
+#artBg .flake{fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;filter:drop-shadow(0 0 2px rgba(110,140,185,.55))}
+#artBg.yellow{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .6 0 0 0 0 .45 0 0 0 0 .1 0 0 0 .08 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(ellipse at 50% 45%,#fee978,#fde15b 80%) #fde461}
+#artBg.yellow .logo{height:min(62vh,58vw)}
+#artBg.sfc{background:radial-gradient(ellipse at 50% 50%,#1a5bad,#134c96 85%) #1551a0}
+#artBg.sfc .title{width:min(58vw,100vh)}
+#artBg.sfc .sw{width:clamp(260px,44vw,620px);fill:#9cc0e8}
+#artBg.sfc .sw.a{left:0;top:0}
+#artBg.sfc .sw.b{right:0;bottom:0;transform:rotate(180deg)}
+@media (max-aspect-ratio:1/1){
+  #artBg.winter .title{width:84vw;top:36%}
+  #artBg.yellow .logo{height:auto;width:66vw}
+  #artBg.sfc .title{width:84vw}
+  #artBg.sfc .sw{width:70vw}
+}
 #prepImg{height:min(52vh,560px);max-width:80vw;object-fit:contain;transform:rotate(-4deg);filter:drop-shadow(0 24px 40px rgba(0,0,0,.45))}
 .pill{background:rgba(20,20,22,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:999px;padding:14px 34px;text-align:center}
 .pill b{display:block;font-size:clamp(20px,2.2vw,28px);font-weight:700}
@@ -254,6 +279,7 @@ dialog h3{margin:0 0 14px;font-size:22px}
 <style id="pageSize"></style>
 </head>
 <body>
+<div id="artBg" hidden></div>
 <div id="app">
   <header id="top" hidden>
     <button id="home" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-4"/></svg><span>처음으로</span></button>
@@ -452,7 +478,7 @@ $('#next').addEventListener('click', () => NAV.next && !$('#nextw').classList.co
 
 const ENTER = {};
 function go(scr){
-  S.scr = scr; limit(0); shootTok++; nav({}); $('#app').classList.remove('fbg', 'art', 'camerr');
+  S.scr = scr; limit(0); shootTok++; nav({}); $('#app').classList.remove('fbg', 'art', 'themed', 'camerr'); showArt('');
   ['start','style','frame','shoot','select','filter','deco','done'].forEach(n => $('#s-' + n).hidden = n !== scr);
   $('#top').hidden = scr === 'start';
   resetHome();
@@ -586,6 +612,33 @@ function findSlots(W, H, test){
   const slots = keep.map((l, k) => { const [y0, y1] = span(rows[k]), [x0, x1] = span(cols[k]); return {x:x0, y:y0, w:x1 - x0 + 1, h:y1 - y0 + 1}; });
   slots.sort((a, b) => Math.abs(a.y - b.y) < Math.min(a.h, b.h) / 2 ? a.x - b.x : a.y - b.y);
   return {slots, lab, idx};
+}
+// 촬영 준비 화면 디자인 배경: 배경은 코드(CSS/SVG)로 그리고 글자·로고만 그림 파일을 얹는다
+const FLAKE = (() => { let d = '';
+  for (let i = 0; i < 6; i++) d += `<g transform="rotate(${i * 60})"><path d="M0 0V-44M0-26 -11-36M0-26 11-36M0-12 -7-19M0-12 7-19"/></g>`;
+  return d; })();
+const flake = (st) => `<svg class="flake" viewBox="-50 -50 100 100" style="${st}">${FLAKE}</svg>`;
+const SPARK = (x, y, r) => `<path transform="translate(${x} ${y}) scale(${r / 10})" d="M0-10Q1.6-1.6 10 0Q1.6 1.6 0 10Q-1.6 1.6-10 0Q-1.6-1.6 0-10Z"/>`;
+const SWOOSH = `<svg viewBox="0 0 400 190">
+  <path d="M-10 128Q120 30 360 2Q150 46-10 150Z"/>
+  <path opacity=".75" d="M14 160Q130 74 300 50Q130 86 14 160Z"/>
+  <path opacity=".55" d="M-10 52Q90 6 240-6Q95 22-10 62Z"/>
+  <path d="M178 84h16l-9 9h-16ZM200 84h16l-9 9h-16ZM222 84h16l-9 9h-16Z"/>
+  ${SPARK(178, 22, 9)}${SPARK(70, 118, 7)}${SPARK(262, 68, 5)}</svg>`;
+const ART_THEMES = {
+  winter: () => `<img class="title" src="frames/art-usfc-title.webp" alt="">
+    <img class="church" src="frames/art-usfc-church.webp" alt=""><i class="cloud"></i>
+    ${flake('left:4vw;top:13vh;width:clamp(34px,4.2vw,58px)')}${flake('right:4vw;top:12vh;width:clamp(32px,3.6vw,52px)')}
+    ${flake('left:4vw;bottom:24vh;width:clamp(26px,3vw,44px)')}${flake('right:6vw;bottom:19vh;width:clamp(24px,2.6vw,40px)')}
+    ${flake('left:20vw;top:22vh;width:clamp(12px,1.2vw,18px);opacity:.8')}${flake('right:17vw;top:58vh;width:clamp(12px,1.2vw,18px);opacity:.8')}`,
+  yellow: () => `<img class="logo mid" src="frames/art-cu-logo.webp" alt="">`,
+  sfc: () => `<i class="sw a">${SWOOSH}</i><i class="sw b">${SWOOSH}</i><img class="title mid" src="frames/art-sfc-title.webp" alt="">`,
+};
+function showArt(theme){
+  const el = $('#artBg');
+  if (!theme){ el.hidden = true; el.className = ''; el.innerHTML = ''; return; }
+  if (el.dataset.t !== theme){ el.innerHTML = ART_THEMES[theme](); el.dataset.t = theme; }
+  el.className = theme; el.hidden = false;
 }
 // 배경 그림 가장자리 색 (세로 화면에서 그림 위아래 빈 곳을 채우는 색)
 async function edgeColor(src){
@@ -857,12 +910,13 @@ ENTER.shoot = async () => {
   title('촬영');
   $('#prep').hidden = false; $('#live').hidden = true; $('#intro').hidden = true; $('#upBtn').hidden = true;
   $('#prepImg').src = S.fr.src;
-  const app = $('#app'), art = S.fr.bg;
-  app.style.setProperty('--fbg', `url("${art || frameBg(S.info)}")`);
+  const app = $('#app'), theme = ART_THEMES[S.fr.theme] ? S.fr.theme : '', art = theme || S.fr.bg;
+  app.style.setProperty('--fbg', theme ? 'none' : `url("${art || frameBg(S.info)}")`);
   app.style.removeProperty('--fbgc');
-  app.classList.add('fbg'); app.classList.toggle('art', !!art); app.classList.remove('camerr');
+  app.classList.add('fbg'); app.classList.toggle('art', !!art); app.classList.toggle('themed', !!theme); app.classList.remove('camerr');
+  showArt(theme);
   if (art) title('카메라 준비 중입니다');
-  if (art) edgeColor(art).then(c => { if (c && tok === shootTok) app.style.setProperty('--fbgc', c); });
+  if (art && !theme) edgeColor(art).then(c => { if (c && tok === shootTok) app.style.setProperty('--fbgc', c); });
   $('#prepTxt').textContent = '카메라 준비 중입니다.';
   nav({back: () => go('frame')});
   video.classList.toggle('mir', CFG.mirror);
@@ -880,7 +934,7 @@ ENTER.shoot = async () => {
     return;
   }
   nav({});
-  $('#app').classList.remove('fbg', 'art', 'camerr'); title('촬영');
+  $('#app').classList.remove('fbg', 'art', 'themed', 'camerr'); showArt(''); title('촬영');
   // 어두운 화면에 "촬영이 시작됩니다" 잠깐 보여주고 촬영 시작
   el.hidden = true; $('#prep').hidden = true; $('#intro').hidden = false;
   await sleep(2500);

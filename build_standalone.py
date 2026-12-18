@@ -30,6 +30,8 @@ frames = head + sep + re.sub(r"((?:src|bg):\s*)'([^']+)'", inline, body)
 tag = '''<script>document.write('<script src="frames.js?t=' + Date.now() + '"><\\/script>');</script>'''
 assert tag in html, 'index.html 안에서 frames.js 스크립트 태그를 찾지 못했어요'
 html = html.replace(tag, '<script>\n' + frames + '\n</script>')
+# 촬영 준비 화면 배경용 글자·로고 그림(frames/art-*.webp)도 넣음
+html = re.sub(r'()"(frames/art-[^"]+)"', inline, html)
 for lib in ['qrcode.js']:
     t = f'<script src="{lib}"></script>'
     if t in html:
