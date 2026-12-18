@@ -750,13 +750,36 @@ function beep(freq = 880, dur = .09, vol = .18){
     o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + dur);
   } catch (e){}
 }
+// 카메라 셔터 "찰-칵": 미러가 올라가는 소리 + 셔터막이 닫히는 소리를 직접 합성
+let shutterBuf = null;
+function makeShutter(){
+  const sr = ac.sampleRate, n = Math.round(sr * .26), buf = ac.createBuffer(1, n, sr), ch = buf.getChannelData(0);
+  // [시작 시각, 세기, 몸통 저음 Hz, 금속 울림 Hz]
+  const clicks = [[0, .75, 210, 3400], [.088, 1, 160, 2700]];
+  let lp = 0;
+  for (let i = 0; i < n; i++){
+    const t = i / sr; let v = 0;
+    const w = Math.random() * 2 - 1; lp += (w - lp) * .55; // 거친 고음을 살짝 깎은 잡음
+    for (const [c, amp, body, ring] of clicks){
+      const d = t - c; if (d < 0) continue;
+      v += amp * (lp * Math.exp(-d / .0045) * .9                       // 딸깍 하는 순간
+               + Math.sin(2 * Math.PI * body * d) * Math.exp(-d / .022) * .55   // 둔탁한 몸통
+               + Math.sin(2 * Math.PI * ring * d) * Math.exp(-d / .010) * .22   // 금속 울림
+               + Math.sin(2 * Math.PI * ring * 1.47 * d) * Math.exp(-d / .006) * .12
+               + lp * Math.exp(-d / .03) * .08);                        // 남는 기계 소리
+    }
+    ch[i] = v;
+  }
+  let pk = 0; for (let i = 0; i < n; i++) pk = Math.max(pk, Math.abs(ch[i]));
+  for (let i = 0; i < n; i++) ch[i] *= .95 / (pk || 1);
+  return buf;
+}
 function shutter(){
   if (!ac) return;
   try {
-    const n = ac.sampleRate * .13, buf = ac.createBuffer(1, n, ac.sampleRate), ch = buf.getChannelData(0);
-    for (let i = 0; i < n; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 3;
-    const src = ac.createBufferSource(), g = ac.createGain(); g.gain.value = .55;
-    src.buffer = buf; src.connect(g).connect(ac.destination); src.start();
+    shutterBuf = shutterBuf || makeShutter();
+    const src = ac.createBufferSource(), g = ac.createGain(); g.gain.value = .8;
+    src.buffer = shutterBuf; src.connect(g).connect(ac.destination); src.start();
   } catch (e){}
 }
 
