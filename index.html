@@ -160,7 +160,7 @@ html.ipad.fsOn #home{margin-left:64px}
 
 /* 4. 사진 선택 · 필터 */
 .two{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(20px,4vw,56px);align-items:center;padding:0 3vw 8px}
-#s-select{--th:min(17vh,160px)}#s-select .two{grid-template-columns:auto minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"left takes" "fr fr";align-items:stretch;gap:20px clamp(24px,4vw,56px);padding-top:4px}
+#s-select{--th:min(17vh,160px)}#s-select .two{grid-template-columns:auto minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"left takes" "left fr";align-items:stretch;gap:20px clamp(24px,4vw,56px);padding-top:4px}
 .selLeft{grid-area:left;display:flex;flex-direction:column;align-items:center;gap:14px;min-height:0}
 #s-select .pv{flex:1;min-height:0;display:flex;justify-content:center;align-items:flex-start}#s-select .pv canvas{max-height:100%;max-width:38vw;width:auto;height:auto}
 #s-select .takesBox{grid-area:takes;min-height:0}
@@ -177,10 +177,10 @@ html.ipad.fsOn #home{margin-left:64px}
 .counter small{font-size:16px;color:#ddd}
 .counter b{font-size:clamp(28px,min(5vw,7vh),64px);font-weight:800;letter-spacing:-.03em;line-height:1}
 .counter button{white-space:nowrap;flex:none;min-width:max-content;height:auto;line-height:1.2;margin-top:8px;border:0;background:var(--tile);border-radius:4px;padding:8px 14px;font-size:15px;color:#ddd}
-#s-filter .two{grid-template-columns:auto minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"pv opts" "fil fil";align-items:stretch;row-gap:14px}#s-filter .pv{grid-area:pv;min-height:0;height:100%;display:flex;align-items:center;justify-content:center}#s-filter .pv canvas{max-height:100%;max-width:38vw;width:auto;height:auto}
+#s-filter .two{grid-template-columns:auto minmax(0,1fr);column-gap:clamp(24px,4vw,56px);grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"pv opts" "pv fil";align-items:stretch;row-gap:14px}#s-filter .pv{grid-area:pv;min-height:0;height:100%;display:flex;align-items:center;justify-content:center}#s-filter .pv canvas{max-height:100%;max-width:45vw;width:auto;height:auto}
 .filMain{grid-area:fil;min-width:0;display:flex;flex-direction:column;min-height:0;border-top:1px solid #333;padding-top:12px}
-#s-filter .opts{grid-area:opts;flex-direction:column;justify-content:center;align-items:center;gap:40px;min-width:0}#s-filter .opts>div{min-width:0;width:min(100%,380px);max-width:none}#s-filter .opts .seg button{max-width:none;height:56px;font-size:19px}#s-filter .opts .hint{font-size:20px;margin-bottom:10px;text-align:center}#s-filter .seg{margin-bottom:0}
-.filBox{position:relative;flex:none;height:clamp(120px,21vh,190px)}
+#s-filter .opts{grid-area:opts;flex-direction:column;justify-content:center;align-items:center;gap:28px;min-width:0}#s-filter .opts>div{min-width:0;width:min(100%,280px);max-width:none}#s-filter .opts .seg button{max-width:none;height:48px;font-size:17px}#s-filter .opts .hint{font-size:20px;margin-bottom:10px;text-align:center}#s-filter .seg{margin-bottom:0}
+.filBox{position:relative;flex:none;height:clamp(96px,14vh,130px)}
 #fil{position:absolute;inset:0;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;align-content:center;justify-content:center}
 #fil button{border:0;padding:6px;background:var(--tile);border-radius:3px;display:flex;flex-direction:column;gap:5px;align-items:center;font-size:15px;font-weight:600;outline:3px solid transparent;outline-offset:-3px;min-width:0;white-space:nowrap}
 #fil img{width:100%;aspect-ratio:var(--ar);object-fit:cover;display:block}
@@ -188,9 +188,9 @@ html.ipad.fsOn #home{margin-left:64px}
 .hint{margin:0 0 14px;font-size:22px;font-weight:600}
 
 /* 프레임 고르기 */
-#frmGrid{grid-area:fr;display:grid;grid-template-columns:repeat(10,auto);gap:10px clamp(8px,1.4vw,20px);justify-content:center;padding-top:14px;border-top:1px solid #333}
-.fo{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:5px;color:#ccc;font-size:12px;width:clamp(58px,7vw,80px)}
-.fo i{display:block;width:clamp(42px,min(4.6vw,6vh),58px);aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 1px rgba(255,255,255,.25) inset,0 2px 6px rgba(0,0,0,.4);outline:3px solid transparent;outline-offset:3px}
+#frmGrid{grid-area:fr;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px clamp(4px,.8vw,12px);justify-content:center;padding-top:14px;border-top:1px solid #333}
+.fo{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:5px;color:#ccc;font-size:12px;min-width:0;max-width:80px;justify-self:center}
+.fo i{display:block;flex:none;--d:clamp(36px,min(4.2vw,6vh),56px);width:var(--d);height:var(--d);aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 1px rgba(255,255,255,.25) inset,0 2px 6px rgba(0,0,0,.4);outline:3px solid transparent;outline-offset:3px}
 .fo i.art{position:relative;overflow:hidden}
 .fo i.art>*{position:absolute;display:block}
 .fo i.yellow img{width:64%;left:18%;top:17%}
@@ -225,13 +225,13 @@ html.ipad.fsOn #home{margin-left:64px}
 .tip button{border:0;background:var(--tile);color:#ddd;border-radius:4px;padding:7px 12px;font-size:15px}
 .stageWrap{position:relative;display:inline-block;line-height:0}
 #penCv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#penBox{flex:none;margin-top:14px}#penBox .hint{margin-bottom:10px}
+#penBox{flex:none;margin-top:clamp(28px,6vh,64px)}.penAct{display:flex;gap:10px;flex-wrap:nowrap}.penAct button{border:0;background:var(--tile);color:#ddd;border-radius:4px;padding:10px 16px;font-size:15px;white-space:nowrap}#penBox .hint{margin-bottom:10px}
 #s-deco{--stk:clamp(52px,min(5.6vw,7.5vh),70px)} /* 브러시 칸도 스티커 칸과 비슷한 크기 */
-#brushes{display:flex;gap:8px;margin-bottom:12px;padding:3px}
-#penCols{display:grid;grid-template-columns:repeat(8,minmax(0,calc(var(--stk,64px)*.56)));gap:10px;margin-bottom:14px;padding:3px}
+#brushes{display:flex;gap:8px;margin-bottom:22px;padding:3px}
+#penCols{display:grid;grid-template-columns:repeat(8,minmax(0,calc(var(--stk,64px)*.56)));gap:10px;margin-bottom:26px;padding:3px}
 #penCols button{border:0;padding:0;width:100%;aspect-ratio:1;border-radius:50%;background:var(--c);box-shadow:0 0 0 1px rgba(255,255,255,.3) inset;outline:3px solid transparent;outline-offset:3px}#penCols button.on{outline-color:#fff}
 #brushes button{border:0;padding:0;border-radius:12px;background:#3a3a3e;height:var(--stk,64px);flex:0 1 calc(var(--stk,64px)*2 + 8px);min-width:0;outline:3px solid transparent;outline-offset:2px;overflow:hidden}#brushes button.on{outline-color:#fff;background:#4a4a50}#brushes canvas{width:100%;height:100%;display:block;pointer-events:none}
-.penRow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;max-width:780px}.penLab{font-size:16px;font-weight:600;color:#ddd}.penRow button{border:0;background:var(--tile);color:#ddd;border-radius:4px;padding:9px 12px;font-size:15px}
+.penRow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;max-width:780px;margin-bottom:24px}.penLab{font-size:16px;font-weight:600;color:#ddd}.penRow button{border:0;background:var(--tile);color:#ddd;border-radius:4px;padding:9px 12px;font-size:15px}
 .penW{display:flex;align-items:center;gap:10px;flex:1 1 160px;min-width:140px;max-width:300px}
 #penW{flex:1;height:44px;accent-color:#fff;min-width:0}#penDot{flex:none;width:44px;height:44px;display:grid;place-items:center}#penDot::after{content:'';width:var(--d,10px);height:var(--d,10px);border-radius:50%;background:var(--c,#fff)}
 #s-deco.pen #stkStage{cursor:crosshair}#s-deco.pen .stk{cursor:move}
@@ -287,9 +287,9 @@ dialog h3{margin:0 0 14px;font-size:22px}
   #strip{flex-direction:row;justify-content:center}
   #strip i{width:auto;height:64px}
   .two{padding:0 2vw 8px;gap:20px}
+  #s-select .two{grid-template-areas:"left takes" "fr fr"}.fo i{--d:clamp(36px,6.2vw,56px)}#s-filter .two{grid-template-areas:"pv opts" "fil fil"}#s-filter .pv canvas{max-width:50vw}
   #s-select .pv canvas{max-width:50vw}#s-select{--th:min(15vh,170px)}
-  #s-filter .pv canvas{max-width:50vw}
-  #s-filter .filBox{height:clamp(110px,14vh,170px)}
+  #s-filter .filBox{height:clamp(96px,10vh,130px)}
 
 
   .pv canvas{max-width:50vw}
@@ -376,12 +376,13 @@ dialog h3{margin:0 0 14px;font-size:22px}
       <div class="decoCol">
         <p class="hint">스티커</p>
         <div id="pal"><div id="palGrid"></div></div>
-        <p class="tip" id="stkTip">눌러서 붙이고, 끌어서 옮기고, ⤡로 크기·방향을 바꿔요 <button type="button" id="stkClr">스티커 모두 지우기</button><span id="palPager" hidden><button type="button" data-p="-1" aria-label="이전">‹</button><b id="palPg"></b><button type="button" data-p="1" aria-label="다음">›</button></span></p>
+        <p class="tip" id="stkTip"><button type="button" id="stkClr">스티커 모두 지우기</button><span id="palPager" hidden><button type="button" data-p="-1" aria-label="이전">‹</button><b id="palPg"></b><button type="button" data-p="1" aria-label="다음">›</button></span></p>
         <div id="penBox">
           <p class="hint">브러시</p>
           <div id="brushes"></div>
           <div id="penCols"></div>
-          <div class="penRow"><span class="penLab">굵기</span><div class="penW"><input type="range" id="penW" min="1" max="12" step="1" value="4" aria-label="굵기"><i id="penDot"></i></div><button type="button" id="penUndo">한 획 지우기</button><button type="button" id="penClr">그림 모두 지우기</button></div>
+          <div class="penRow"><span class="penLab">굵기</span><div class="penW"><input type="range" id="penW" min="1" max="12" step="1" value="4" aria-label="굵기"></div></div>
+          <div class="penAct"><button type="button" id="penUndo">한 획 지우기</button><button type="button" id="penClr">전체 지우기</button></div>
         </div>
       </div>
       <div class="pv"><div class="stageWrap"><canvas id="decoCv"></canvas><canvas id="penCv"></canvas><div id="stkStage"></div></div></div>
@@ -457,16 +458,17 @@ const fsSync = () => document.documentElement.classList.toggle('fsOn', !!(docume
 document.addEventListener('fullscreenchange', fsSync); document.addEventListener('webkitfullscreenchange', fsSync);
 let FR = window.PHOTOBOOTH_FRAMES || [];
 /* 기본 프레임: 코드로 그리는 단색 프레임 (색상 선택 가능) */
-const BASIC_COLORS = [['흰색','#ffffff'],['검정','#141414'],['분홍','#f6c5d3'],['하늘','#bcdcf3']];
+const BASIC_COLORS = [['흰색','#ffffff'],['검정','#141414'],['핑크','#f6c5d3'],['블루','#a9cdf0'],['민트','#bfe8da'],['옐로우','#f9e3a0']];
 // 기본 프레임 무늬 (단색 + 땡땡이·눈·체크 등)
 const BASIC_STYLES = [...BASIC_COLORS.map(([n, c]) => ({id:c, name:n, bg:c})),
-  {id:'dots-pink', name:'땡땡이', bg:'#f7c6d4', pat:'dots', fg:'#ffffff'},
-  {id:'snow', name:'눈 내리는', bg:'#2b3f6e', pat:'snow', fg:'#ffffff'}];
+  {id:'dots', name:'도트', bg:'#24305a', pat:'dots', fg:'#ffffff'},
+  {id:'winter', name:'윈터', bg:'#6f8fbd', pat:'winter'}];
 const bStyle = id => BASIC_STYLES.find(b => b.id === id) || BASIC_STYLES[0];
 // 무늬 그리기: u = 무늬 한 칸 크기(px)
 function drawBasicBg(x, W, H, st, u){
   x.fillStyle = st.bg; x.fillRect(0, 0, W, H);
   if (!st.pat) return;
+  if (st.pat === 'winter') return drawWinterBg(x, W, H);
   const rnd = n => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
   x.save(); x.fillStyle = x.strokeStyle = st.fg;
   const star = (cx, cy, R) => { x.beginPath(); for (let i = 0; i < 10; i++){ const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? R * .45 : R; x.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); } x.closePath(); x.fill(); };
@@ -494,7 +496,128 @@ function drawBasicBg(x, W, H, st, u){
   }
   x.restore();
 }
+// ---- 윈터 프레임: 사진처럼 보이게 빛·그림자·눈발을 그림 ----
+const wr = n => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
+function softDot(x, cx, cy, r, col, a){
+  const g = x.createRadialGradient(cx, cy, 0, cx, cy, r);
+  g.addColorStop(0, `rgba(${col},${a})`); g.addColorStop(.45, `rgba(${col},${a * .75})`); g.addColorStop(1, `rgba(${col},0)`);
+  x.fillStyle = g; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill();
+}
+function drawWinterBg(x, W, H){
+  const s = W / 1000;
+  // 눈 오는 저녁 하늘
+  let g = x.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#22375e'); g.addColorStop(.45, '#5577a6'); g.addColorStop(.85, '#a9c0dc'); g.addColorStop(1, '#dfe8f3');
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  // 멀리 흐릿한 불빛(보케)
+  for (let i = 0; i < 46 * W / 1000; i++){
+    const warm = wr(i * 9) < .35;
+    softDot(x, wr(i * 3 + 1) * W, wr(i * 5 + 2) * H, (40 + wr(i * 7) * 90) * s, warm ? '255,214,160' : '210,228,255', .1 + wr(i * 11) * .16);
+  }
+  // 아래 눈 쌓인 땅
+  const gy = H - 150 * s;
+  g = x.createLinearGradient(0, gy - 40 * s, 0, H);
+  g.addColorStop(0, '#f4f8fd'); g.addColorStop(.5, '#e3ecf6'); g.addColorStop(1, '#c4d4e8');
+  x.fillStyle = g; x.beginPath(); x.moveTo(0, H);
+  for (let p = 0; p <= W; p += 20 * s) x.lineTo(p, gy + Math.sin(p / (130 * s)) * 14 * s + Math.sin(p / (47 * s)) * 5 * s);
+  x.lineTo(W, H); x.closePath(); x.fill();
+  // 내리는 눈 (멀리는 작고 또렷, 가까이는 크고 흐릿)
+  const n = Math.round(W * H / 2600);
+  for (let i = 0; i < n; i++){
+    const z = wr(i * 13 + 5) ** 3, r = (3 + z * 22) * s;
+    softDot(x, wr(i * 17 + 3) * W, wr(i * 19 + 7) * H, r, '255,255,255', .55 + (1 - z) * .4);
+  }
+}
+// 사진 칸 위에 소복이 쌓인 눈
+function snowCap(x, x0, y0, w, s){
+  const h = 26 * s;
+  x.save();
+  x.shadowColor = 'rgba(30,50,90,.35)'; x.shadowBlur = 10 * s; x.shadowOffsetY = 5 * s;
+  const g = x.createLinearGradient(0, y0 - h, 0, y0 + h);
+  g.addColorStop(0, '#ffffff'); g.addColorStop(.6, '#f1f6fc'); g.addColorStop(1, '#cfdcec');
+  x.fillStyle = g; x.beginPath(); x.moveTo(x0 - 6 * s, y0 - 4 * s);
+  for (let p = 0; p <= w + 12 * s; p += 14 * s){
+    const k = (x0 + p) / s;
+    x.lineTo(x0 - 6 * s + p, y0 - h * .55 - Math.abs(Math.sin(k / 37)) * h * .35);
+  }
+  for (let p = w + 12 * s; p >= 0; p -= 14 * s){
+    const k = (x0 + p) / s, e = Math.min(1, Math.min(p, w + 12 * s - p) / (60 * s));
+    x.lineTo(x0 - 6 * s + p, y0 + (8 + Math.abs(Math.sin(k / 23)) * 10 + Math.abs(Math.sin(k / 71)) * 8) * s * e);
+  }
+  x.closePath(); x.fill(); x.restore();
+}
+// 눈사람 (구마다 빛과 그림자를 넣어 입체적으로)
+function drawSnowman(x, cx, by, h){
+  const r1 = h * .2, r2 = h * .15, r3 = h * .115;
+  const y1 = by - r1 * .92, y2 = y1 - r1 * .8 - r2 * .72, y3 = y2 - r2 * .8 - r3 * .78;
+  x.save();
+  // 바닥 그림자
+  x.save(); x.translate(cx + r1 * .25, by); x.scale(1, .2);
+  let g = x.createRadialGradient(0, 0, 0, 0, 0, r1 * 1.5); g.addColorStop(0, 'rgba(40,60,100,.5)'); g.addColorStop(1, 'rgba(40,60,100,0)');
+  x.fillStyle = g; x.beginPath(); x.arc(0, 0, r1 * 1.5, 0, 7); x.fill(); x.restore();
+  const twig = (sx, sy, dir) => {
+    x.strokeStyle = '#4a3020'; x.lineCap = 'round';
+    x.lineWidth = r2 * .09; x.beginPath(); x.moveTo(sx, sy); x.quadraticCurveTo(sx + dir * r2 * .8, sy - r2 * .35, sx + dir * r2 * 1.55, sy - r2 * .9); x.stroke();
+    x.lineWidth = r2 * .055; x.beginPath(); x.moveTo(sx + dir * r2 * 1.1, sy - r2 * .5); x.lineTo(sx + dir * r2 * 1.45, sy - r2 * .38); x.stroke();
+    x.beginPath(); x.moveTo(sx + dir * r2 * 1.3, sy - r2 * .72); x.lineTo(sx + dir * r2 * 1.35, sy - r2 * 1.1); x.stroke();
+  };
+  twig(cx - r2 * .8, y2 - r2 * .1, -1); twig(cx + r2 * .8, y2 - r2 * .1, 1);
+  const ball = (y, r, seed) => {
+    x.save();
+    x.shadowColor = 'rgba(30,50,90,.35)'; x.shadowBlur = r * .25; x.shadowOffsetY = r * .08;
+    const g = x.createRadialGradient(cx - r * .38, y - r * .42, r * .05, cx, y, r);
+    g.addColorStop(0, '#ffffff'); g.addColorStop(.5, '#f3f7fc'); g.addColorStop(.82, '#ccd9ea'); g.addColorStop(1, '#9db1cc');
+    x.fillStyle = g; x.beginPath(); x.arc(cx, y, r, 0, 7); x.fill(); x.restore();
+    // 눈 뭉친 결
+    x.save(); x.beginPath(); x.arc(cx, y, r, 0, 7); x.clip();
+    for (let i = 0; i < 160; i++){
+      const a = wr(seed + i) * 7, d = Math.sqrt(wr(seed + i * 3)) * r, px = cx + Math.cos(a) * d, py = y + Math.sin(a) * d;
+      x.fillStyle = wr(seed + i * 7) < .5 ? 'rgba(120,145,180,.16)' : 'rgba(255,255,255,.5)';
+      x.beginPath(); x.arc(px, py, r * (.015 + wr(seed + i * 5) * .03), 0, 7); x.fill();
+    }
+    // 가장자리 하늘빛 반사
+    const rg = x.createRadialGradient(cx + r * .5, y + r * .3, r * .2, cx, y, r * 1.05);
+    rg.addColorStop(.7, 'rgba(170,200,240,0)'); rg.addColorStop(1, 'rgba(170,200,240,.35)');
+    x.fillStyle = rg; x.fillRect(cx - r, y - r, r * 2, r * 2); x.restore();
+  };
+  ball(y1, r1, 10); ball(y2, r2, 400); ball(y3, r3, 900);
+  const coal = (px, py, r) => {
+    const g = x.createRadialGradient(px - r * .35, py - r * .35, r * .1, px, py, r);
+    g.addColorStop(0, '#6b6b70'); g.addColorStop(.35, '#26262a'); g.addColorStop(1, '#0a0a0c');
+    x.fillStyle = g; x.beginPath(); x.ellipse(px, py, r, r * .9, .3, 0, 7); x.fill();
+  };
+  // 목도리
+  x.save();
+  const sc = (y, w, hh) => { const g = x.createLinearGradient(0, y - hh, 0, y + hh); g.addColorStop(0, '#d8323f'); g.addColorStop(.5, '#b81f2e'); g.addColorStop(1, '#7d1220'); return g; };
+  const ny = y2 - r2 * .78;
+  x.fillStyle = sc(ny, r2, r2 * .2); x.beginPath(); x.ellipse(cx, ny, r2 * .82, r2 * .2, 0, 0, 7); x.fill();
+  x.beginPath(); x.moveTo(cx + r2 * .25, ny); x.lineTo(cx + r2 * .55, ny + r2 * .05); x.lineTo(cx + r2 * .62, ny + r2 * .9); x.lineTo(cx + r2 * .32, ny + r2 * .85); x.closePath(); x.fill();
+  x.strokeStyle = 'rgba(255,240,230,.55)'; x.lineWidth = r2 * .05;
+  for (const t of [.3, .55]){ x.beginPath(); x.moveTo(cx + r2 * (.29 + t * .3), ny + r2 * t * .95); x.lineTo(cx + r2 * (.57 + t * .06), ny + r2 * t * .95); x.stroke(); }
+  x.restore();
+  // 단추·눈·코
+  coal(cx, y2 - r2 * .15, r2 * .09); coal(cx + r2 * .02, y2 + r2 * .25, r2 * .09); coal(cx + r2 * .03, y1 - r1 * .35, r1 * .07);
+  coal(cx - r3 * .36, y3 - r3 * .2, r3 * .1); coal(cx + r3 * .28, y3 - r3 * .22, r3 * .1);
+  for (let i = 0; i < 5; i++){ const a = Math.PI * (.2 + i * .15); coal(cx - r3 * .05 + Math.cos(a) * r3 * .5, y3 + r3 * .05 + Math.sin(a) * r3 * .35, r3 * .045); }
+  g = x.createLinearGradient(cx, y3 - r3 * .1, cx, y3 + r3 * .12);
+  g.addColorStop(0, '#ffa14a'); g.addColorStop(.5, '#f07a1c'); g.addColorStop(1, '#b8500d');
+  x.fillStyle = g; x.beginPath(); x.moveTo(cx - r3 * .02, y3 - r3 * .1); x.quadraticCurveTo(cx + r3 * .5, y3 - r3 * .02, cx + r3 * .78, y3 + r3 * .04); x.quadraticCurveTo(cx + r3 * .4, y3 + r3 * .1, cx - r3 * .02, y3 + r3 * .1); x.closePath(); x.fill();
+  // 털모자
+  const hy = y3 - r3 * .55;
+  g = x.createLinearGradient(cx - r3, 0, cx + r3, 0); g.addColorStop(0, '#7d1220'); g.addColorStop(.4, '#c9293a'); g.addColorStop(1, '#6e0f1c');
+  x.fillStyle = g; x.beginPath(); x.moveTo(cx - r3 * .82, hy); x.quadraticCurveTo(cx - r3 * .7, y3 - r3 * 1.45, cx + r3 * .05, y3 - r3 * 1.5); x.quadraticCurveTo(cx + r3 * .75, y3 - r3 * 1.4, cx + r3 * .82, hy); x.closePath(); x.fill();
+  g = x.createLinearGradient(0, hy - r3 * .15, 0, hy + r3 * .15); g.addColorStop(0, '#fbfbfb'); g.addColorStop(1, '#c9d2de');
+  x.fillStyle = g; x.beginPath(); x.ellipse(cx, hy, r3 * .88, r3 * .17, 0, 0, 7); x.fill();
+  softDot(x, cx + r3 * .05, y3 - r3 * 1.52, r3 * .3, '255,255,255', 1);
+  x.restore();
+}
+function addGrain(x, W, H, amt){
+  const id = x.getImageData(0, 0, W, H), d = id.data;
+  for (let i = 0; i < d.length; i += 4){ if (d[i + 3] < 8) continue; const n = (Math.random() - .5) * amt; d[i] += n; d[i + 1] += n; d[i + 2] += n; }
+  x.putImageData(id, 0, 0);
+}
 let basicColor = '#ffffff';
+const BASIC_SLOTS = {};
 function basicSrc(layout, color){
   // 크기는 다른 프레임과 같게(1000×3000 / 2000×3000), 여백만 얇게 → 사진 칸이 커짐
   const two = layout === '2x2', W = two ? 2000 : 1000, H = 3000;
@@ -504,10 +627,17 @@ function basicSrc(layout, color){
   const xs = two ? [[m, m + sw - 1], [m + sw + gap, m + 2 * sw + gap - 1]] : [[m, m + sw - 1]];
   const c = mk(W, H), x = c.getContext('2d');
   drawBasicBg(x, W, H, bStyle(color), 1000 / 9);
-  x.globalCompositeOperation = 'destination-out';
+  x.globalCompositeOperation = 'destination-out'; x.fillStyle = '#000'; // 무늬가 남긴 칠하기 색과 상관없이 칸을 확실히 뚫음
   for (const [y0, y1] of ys) for (const [x0, x1] of xs){
     x.beginPath(); x.roundRect ? x.roundRect(x0, y0, x1 - x0 + 1, y1 - y0 + 1, 14) : x.rect(x0, y0, x1 - x0 + 1, y1 - y0 + 1); x.fill();
   }
+  x.globalCompositeOperation = 'source-over';
+  if (bStyle(color).pat === 'winter'){ // 눈이 쌓인 칸 + 사진 위에 살짝 걸친 눈사람
+    for (const [y0] of ys) for (const [x0, x1] of xs) snowCap(x, x0, y0, x1 - x0, 1000 / W * (two ? 2 : 1));
+    drawSnowman(x, xs[0][0] + (two ? 260 : 185), H - 36, two ? 820 : 560);
+    addGrain(x, W, H, 10);
+  }
+  BASIC_SLOTS[layout] = ys.flatMap(([y0, y1]) => xs.map(([x0, x1]) => ({x:x0, y:y0, w:x1 - x0 + 1, h:y1 - y0 + 1}))); // 칸 위치를 직접 기억 (눈사람이 사진 위에 걸쳐도 칸을 정확히 앎)
   return c.toDataURL('image/png');
 }
 ['1x4', '2x2'].forEach(l => { if (FR.some(f => f.layout === l)) FR.unshift({id: 'basic-' + l, name: '기본', layout: l, basic: true, src: '', theme: 'basic'}); });
@@ -676,7 +806,7 @@ const layFrames = () => FR.filter(f => (f.layout || '') === S.lay);
 // 사진 선택 화면 아래: 대대 프레임 + 기본 무늬를 모두 동그라미로
 function circleBg(st){
   if (!st.pat) return st.bg;
-  if (!st._sw){ const c = mk(160, 160); drawBasicBg(c.getContext('2d'), 160, 160, st, 44); st._sw = `url(${c.toDataURL()}) center/cover`; }
+  if (!st._sw){ const c = mk(160, 160); drawBasicBg(c.getContext('2d'), 160, 160, st, 44); if (st.pat === 'winter') drawSnowman(c.getContext('2d'), 80, 150, 140); st._sw = `url(${c.toDataURL()}) center/cover`; }
   return st._sw;
 }
 // 대대 프레임 동그라미: 촬영 준비 배경처럼 따로 그린 작은 그림
@@ -686,8 +816,9 @@ const FO_ART = {
   winter: () => `<img class="g" src="frames/art-usfc-ground.webp" alt=""><img class="t" src="frames/art-usfc-title.webp" alt="">${flake('left:16%;top:9%;width:17%')}${flake('right:14%;top:14%;width:12%')}`,
 };
 const frArt = f => FO_ART[f.theme] ? `<i class="art ${f.theme}">${FO_ART[f.theme]()}</i>` : `<i style="background:url('${esc(frSrc(f))}') center 6%/cover"></i>`;
+const FR_ORD = {sfc:0, yellow:1, winter:2}, frOrder = a => a.slice().sort((x, y) => (FR_ORD[x.theme] ?? 9) - (FR_ORD[y.theme] ?? 9));
 function renderFrm(){
-  const fs = layFrames().filter(f => !f.basic), basic = layFrames().find(f => f.basic);
+  const fs = frOrder(layFrames().filter(f => !f.basic)), basic = layFrames().find(f => f.basic);
   const on = (f, id) => S.fr && S.fr.id === f.id && (!f.basic || basicColor === id) ? ' on' : '';
   $('#frmGrid').innerHTML = fs.map(f => `<button type="button" class="fo${on(f)}" data-id="${esc(f.id)}">${frArt(f)}<span>${esc(f.name)}</span></button>`).join('')
     + (basic ? BASIC_STYLES.map(st => `<button type="button" class="fo${on(basic, st.id)}" data-id="${esc(basic.id)}" data-b="${st.id}"><i style="background:${circleBg(st)}"></i><span>${esc(st.name)}</span></button>`).join('') : '');
@@ -801,7 +932,7 @@ async function analyze(fr){
   let id;
   try { id = x.getImageData(0, 0, W, H); } catch (e) { throw new Error('TAINT'); }
   const d = id.data;
-  let r = findSlots(W, H, p => d[p * 4 + 3] < 128);
+  let r = fr.basic && BASIC_SLOTS[fr.layout] ? {slots: BASIC_SLOTS[fr.layout]} : findSlots(W, H, p => d[p * 4 + 3] < 128);
   if (!r.slots.length){
     const T = fr.whiteThreshold || 235;
     r = findSlots(W, H, p => { const i = p * 4; return d[i] >= T && d[i + 1] >= T && d[i + 2] >= T; });
@@ -1272,7 +1403,7 @@ ENTER.select = () => {
   $('#takes').innerHTML = S.takes.map((t, i) => `<button type="button" data-i="${i}"><img src="${t._th}" alt="${i + 1}번째 사진"></button>`).join('')
 ;
   $('#cntTxt').textContent = `0/${n}`;
-  if (!S.fr){ if (basicColor !== '#ffffff') setBasicColor('#ffffff'); pickFrame((layFrames().find(f => !f.basic) || layFrames()[0]).id); } // 처음엔 대대 첫 프레임으로 보여줌
+  if (!S.fr){ if (basicColor !== '#ffffff') setBasicColor('#ffffff'); pickFrame((frOrder(layFrames().filter(f => !f.basic))[0] || layFrames()[0]).id); } // 처음엔 대대 첫 프레임으로 보여줌
   else { renderFrm(); if (S.info){ drawSel(); fitTakes(); } }
   limit(CFG.lim, () => { autoPick(); if (S.info) go(afterSel()); });
 };
@@ -1630,7 +1761,7 @@ const drawBrushes = () => document.querySelectorAll('#brushes button').forEach(b
   drawStrokes(x, 200, 90, [{c:penC, w:b.dataset.k === 'neon' ? .04 : .05, k:b.dataset.k, pts}]); });
 const markPen = () => { document.querySelectorAll('#brushes button').forEach(b => b.classList.toggle('on', penOn && b.dataset.k === penK));
   document.querySelectorAll('#penCols button').forEach(b => b.classList.toggle('on', b.dataset.c === penC));
-  const d = $('#penDot'); d.style.setProperty('--d', Math.max(3, Math.min(40, penWv(penWs) * 900)) + 'px'); d.style.setProperty('--c', penC); };
+};
 drawBrushes(); markPen();
 $('#brushes').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (penOn && penK === b.dataset.k) return setPenK(''); setPenK(b.dataset.k); });
 $('#penCols').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; penC = b.dataset.c; drawBrushes(); setPenK(penOn ? penK : penLast); });
