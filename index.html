@@ -750,25 +750,23 @@ function beep(freq = 880, dur = .09, vol = .18){
     o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + dur);
   } catch (e){}
 }
-// 카메라 셔터 "찰-칵": 미러가 올라가는 소리 + 셔터막이 닫히는 소리를 직접 합성
+// 카메라 셔터 "찰칵": 밝고 짧은 '찰'(쓱 하는 잡음) + 바로 이어지는 또렷한 '칵'(딸깍)
 let shutterBuf = null;
 function makeShutter(){
-  const sr = ac.sampleRate, n = Math.round(sr * .26), buf = ac.createBuffer(1, n, sr), ch = buf.getChannelData(0);
-  // [시작 시각, 세기, 몸통 저음 Hz, 금속 울림 Hz]
-  const clicks = [[0, .75, 210, 3400], [.088, 1, 160, 2700]];
-  let lp = 0;
+  const sr = ac.sampleRate, n = Math.round(sr * .16), buf = ac.createBuffer(1, n, sr), ch = buf.getChannelData(0);
+  // 잡음을 원하는 음역만 남기는 필터 (band-pass)
+  const bp = (f, q) => { const w = 2 * Math.PI * f / sr, al = Math.sin(w) / (2 * q), a0 = 1 + al;
+    const c = [al / a0, 0, -al / a0, -2 * Math.cos(w) / a0, (1 - al) / a0]; let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+    return x => { const y = c[0] * x + c[1] * x1 + c[2] * x2 - c[3] * y1 - c[4] * y2; x2 = x1; x1 = x; y2 = y1; y1 = y; return y; }; };
+  const hiss = bp(5200, .9), snap = bp(2300, 2.2), knock = bp(900, 1.4);
+  const env = (d, a, k) => d < 0 ? 0 : (d < a ? d / a : Math.exp(-(d - a) / k));
+  const C = .048; // '칵'이 들어오는 시각
   for (let i = 0; i < n; i++){
-    const t = i / sr; let v = 0;
-    const w = Math.random() * 2 - 1; lp += (w - lp) * .55; // 거친 고음을 살짝 깎은 잡음
-    for (const [c, amp, body, ring] of clicks){
-      const d = t - c; if (d < 0) continue;
-      v += amp * (lp * Math.exp(-d / .0045) * .9                       // 딸깍 하는 순간
-               + Math.sin(2 * Math.PI * body * d) * Math.exp(-d / .022) * .55   // 둔탁한 몸통
-               + Math.sin(2 * Math.PI * ring * d) * Math.exp(-d / .010) * .22   // 금속 울림
-               + Math.sin(2 * Math.PI * ring * 1.47 * d) * Math.exp(-d / .006) * .12
-               + lp * Math.exp(-d / .03) * .08);                        // 남는 기계 소리
-    }
-    ch[i] = v;
+    const t = i / sr, w = Math.random() * 2 - 1;
+    ch[i] = hiss(w) * env(t, .002, .014) * 1.6            // 찰
+          + snap(w) * env(t - C, .0005, .006) * 3.2        // 칵 (딸깍)
+          + knock(w) * env(t - C, .0008, .012) * 1.4       // 칵 (살짝 단단한 느낌)
+          + Math.sin(2 * Math.PI * 2300 * (t - C)) * env(t - C, .0005, .004) * .35;
   }
   let pk = 0; for (let i = 0; i < n; i++) pk = Math.max(pk, Math.abs(ch[i]));
   for (let i = 0; i < n; i++) ch[i] *= .95 / (pk || 1);
