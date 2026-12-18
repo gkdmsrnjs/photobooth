@@ -1187,21 +1187,25 @@ const leaf = k => `<path d="${HEART}" transform="rotate(${k * 90} 50 52) transla
 const tinyStar = (x, y, r = 6) => `<polygon points="${starPts(x, y, r, r * .45)}" fill="#fff" ${LBs(1.6)}/>`;
 const sparkle = (x, y, r = 7, c = '#111') => `<path d="M${x} ${y - r}c${r * .12} ${r * .7} ${r * .3} ${r * .88} ${r} ${r}c${-r * .7} ${r * .12} ${-r * .88} ${r * .3} ${-r} ${r}c${-r * .12} ${-r * .7} ${-r * .3} ${-r * .88} ${-r} ${-r}c${r * .7} ${-r * .12} ${r * .88} ${-r * .3} ${r} ${-r}z" fill="${c}"/>`;
 // 방송 자막 느낌 (TV 예능 자막)
-const tvBox = (w, h, tail) => `<defs><linearGradient id="tb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#d6d6d6"/><stop offset="1" stop-color="#7d7d7d"/></linearGradient>
-  <linearGradient id="ti" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#f4f4f4"/><stop offset="1" stop-color="#d9d9d9"/></linearGradient></defs>`
-  + (tail ? `<polygon points="4,${h / 2} 24,${h / 2 - 10} 24,${h / 2 + 10}" fill="#4a4a4a"/>` : '')
-  + `<rect x="${tail ? 20 : 3}" y="3" width="${w - (tail ? 23 : 6)}" height="${h - 6}" rx="9" fill="url(#tb)" stroke="#3c3c3c" stroke-width="1.6"/><rect x="${tail ? 27 : 10}" y="10" width="${w - (tail ? 37 : 20)}" height="${h - 20}" rx="5" fill="url(#ti)" stroke="#9a9a9a" stroke-width="1"/>`;
-// 무한도전식 Q 자막: 금테 두른 검은 원 + 금색 받침 + 은색 막대
-const qBar = (w, h) => { const R = h * .4, cx = R + 6, cy = R + 3, by = h * .25, bh = h * .44;
-  return `<defs><linearGradient id="qb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#ececec"/><stop offset=".78" stop-color="#c9c9c9"/><stop offset="1" stop-color="#9c9c9c"/></linearGradient>
-  <linearGradient id="qs" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2a2a2a"/><stop offset=".22" stop-color="#2a2a2a" stop-opacity="0"/></linearGradient>
-  <radialGradient id="qc" cx=".38" cy=".3" r=".75"><stop offset="0" stop-color="#4a4a4a"/><stop offset=".6" stop-color="#141414"/><stop offset="1" stop-color="#000"/></radialGradient>
-  <linearGradient id="qg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff4c2"/><stop offset=".35" stop-color="#f0c24a"/><stop offset=".7" stop-color="#b9801a"/><stop offset="1" stop-color="#6e4608"/></linearGradient></defs>
-  <rect x="${cx}" y="${by}" width="${w - cx - 4}" height="${bh}" fill="url(#qb)" stroke="#2b2b2b" stroke-width="1.8"/>
-  <rect x="${cx}" y="${by}" width="${w - cx - 4}" height="${bh}" fill="url(#qs)"/>
-  <path d="M${cx + R * .2} ${by + 2.5}H${w - 7}" stroke="#fff" stroke-width="1.6"/>
-  <path d="M${cx - R * .78} ${cy + R * .55}Q${cx - R * .95} ${cy + R * 1.25} ${cx - R * .5} ${cy + R * 1.32}Q${cx} ${cy + R * 1.05} ${cx + R * .5} ${cy + R * 1.32}Q${cx + R * .95} ${cy + R * 1.25} ${cx + R * .78} ${cy + R * .55}Z" fill="url(#qg)" stroke="#5a3a06" stroke-width="1.4"/>
-  <circle cx="${cx}" cy="${cy}" r="${R}" fill="url(#qg)" stroke="#5a3a06" stroke-width="1.4"/><circle cx="${cx}" cy="${cy}" r="${R * .78}" fill="url(#qc)" stroke="#6e4608" stroke-width="1.2"/>`; };
+const tvBox = (w, h, tail) => { const x0 = tail ? 22 : 4;
+  return `<defs><linearGradient id="tb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9d9d9"/><stop offset=".12" stop-color="#ffffff"/><stop offset=".45" stop-color="#e6e6e6"/><stop offset=".8" stop-color="#c4c4c4"/><stop offset="1" stop-color="#dedede"/></linearGradient>
+  <linearGradient id="th" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".0"/><stop offset=".35" stop-color="#fff" stop-opacity=".55"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  <linearGradient id="tt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a7a7a"/><stop offset="1" stop-color="#1e1e1e"/></linearGradient></defs>`
+  + (tail ? `<polygon points="3,${h * .6} ${x0 + 3},${h * .44} ${x0 + 3},${h * .76}" fill="url(#tt)"/>` : '')
+  + `<rect x="${x0}" y="3" width="${w - x0 - 3}" height="${h - 6}" rx="7" fill="#262626"/>
+  <rect x="${x0 + 3}" y="6" width="${w - x0 - 9}" height="${h - 12}" rx="5" fill="url(#tb)"/>
+  <rect x="${x0 + 3}" y="6" width="${w - x0 - 9}" height="${(h - 12) * .5}" rx="5" fill="url(#th)"/>
+  <rect x="${x0 + 3.5}" y="6.5" width="${w - x0 - 10}" height="${h - 13}" rx="5" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="1"/>`; };
+// 무한도전식 Q 자막: 금테 검은 원 + 두 발 달린 받침 + 은색 막대
+const qBar = (w, h) => { const R = h * .38, cx = R + 5, cy = R + 4, by = h * .25, bh = h * .52, bx = cx + R * .55;
+  const base = `<circle cx="${cx}" cy="${cy}" r="${R}"/><path d="M${cx - R * .86} ${cy + R * .5}Q${cx - R * 1.0} ${cy + R * .95} ${cx - R * 1.02} ${cy + R * 1.2}Q${cx - R * .6} ${cy + R * .98} ${cx} ${cy + R * .98}Q${cx + R * .6} ${cy + R * .98} ${cx + R * 1.02} ${cy + R * 1.2}Q${cx + R * 1.0} ${cy + R * .95} ${cx + R * .86} ${cy + R * .5}Z"/>`;
+  return `<defs><linearGradient id="qb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfcfcf"/><stop offset=".1" stop-color="#ffffff"/><stop offset=".5" stop-color="#ededed"/><stop offset=".85" stop-color="#b9b9b9"/><stop offset="1" stop-color="#8e8e8e"/></linearGradient>
+  <linearGradient id="qs" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".65"/><stop offset=".22" stop-color="#000" stop-opacity="0"/><stop offset=".85" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient>
+  <radialGradient id="qc" cx=".42" cy=".3" r=".8"><stop offset="0" stop-color="#3a3a3a"/><stop offset=".55" stop-color="#121212"/><stop offset="1" stop-color="#000"/></radialGradient>
+  <linearGradient id="qg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1a8"/><stop offset=".45" stop-color="#e4a82c"/><stop offset=".75" stop-color="#9a5e0c"/><stop offset="1" stop-color="#f0c05a"/></linearGradient></defs>
+  <rect x="${bx}" y="${by}" width="${w - bx - 3}" height="${bh}" fill="url(#qb)"/>
+  <rect x="${bx}" y="${by}" width="${w - bx - 3}" height="${bh}" fill="url(#qs)" stroke="#3a3a3a" stroke-width="1.2"/>
+  <g fill="url(#qg)" stroke="url(#qg)" stroke-width="6" stroke-linejoin="round">${base}</g><g fill="url(#qc)">${base}</g>`; };
 
 // [id, 종류, 가로, 세로, 모양(svg), 글자들]
 // 글자: [글자(줄바꿈 \n), x, y, 크기, 색, {f:글꼴, stroke, sw, lh, ls, rot, segs, grad}]
@@ -1227,8 +1231,8 @@ const STK_DEF = [
   ['k-speed', 'talk', 190, 130, speed(190, 130, 70), [['귀엽다', 95, 66, 40, '#111', {f:'jua'}]]],
   ['k-grace', 'talk', 160, 58, `<rect x="4" y="4" width="152" height="50" fill="#fff" ${LBs(1.6)}/>`, [['은혜 충만', 80, 30, 26, '#111', {f:'my'}]]],
   ['k-amen', 'talk', 170, 130, `<polygon points="${jag(85, 65, 82, 62, 16, .3, 21, .5)}" fill="#ffe066" ${LB}/>`, [['아멘!', 85, 66, 40, '#e03131', {f:'han', stroke:'#fff', sw:6}]]],
-  ['tv-q', 'talk', 350, 96, qBar(350, 96), [['Q', 46, 43, 50, '#fff', {f:'my', grad:['#fff6c4', '#c98a1c']}], ['', 215, 45, 31, '#111', {segs:[['지금 ', 'myr', '#111', 1], ['지쳤나요?', 'my', '#000', 1.08]]}]]],
-  ['tv-no', 'talk', 190, 80, tvBox(190, 80, true), [['아니요', 110, 41, 40, '#e0202b', {f:'ga9', stroke:'#fff', sw:4}]]],
+  ['tv-q', 'talk', 360, 100, qBar(360, 100), [['Q', 43, 42, 62, '#fff', {f:'my', grad:['#fff4b0', '#c47a0e'], stroke:'#2a1800', sw:3}], ['', 222, 51, 33, '#111', {segs:[['지금 ', 'myr', '#141414', 1], ['지쳤나요?', 'my', '#3b150a', 1.12]]}]]],
+  ['tv-no', 'talk', 190, 80, tvBox(190, 80, true), [['아니요', 107, 41, 40, '#d4111b', {f:'ga9', grad:['#ff4545', '#a8000a'], stroke:'#fff', sw:5}]]],
   ['k-uni', 'talk', 230, 124, bub('<ellipse cx="115" cy="56" rx="104" ry="46"/><path d="M62 92 46 120l44-24z"/>', '#fff', 2.2, '#111') + sparkle(210, 14, 9, '#4c8dff') + sparkle(224, 34, 5, '#4c8dff') + sparkle(16, 22, 6, '#4c8dff'), [['', 115, 57, 34, '#111', {segs:[['대학생', 'ga9', '#111'], ['대회', 'ga9', '#1d5bbf']]}]]],
 ];
 
