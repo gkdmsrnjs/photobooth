@@ -30,26 +30,28 @@ def call(method, path, params):
 
 
 cutoff = datetime.now(timezone.utc) - timedelta(minutes=max_age)
-old, cursor, total = [], None, 0
-while True:
-    params = {"max_results": 500}
-    if cursor:
-        params["next_cursor"] = cursor
-    page = call("GET", f"/resources/image/tags/{urllib.parse.quote(tag)}", params)
-    for r in page.get("resources", []):
-        total += 1
-        made = datetime.strptime(r["created_at"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
-        if made < cutoff:
-            old.append(r["public_id"])
-    cursor = page.get("next_cursor")
-    if not cursor:
-        break
+grand_total = grand_old = grand_deleted = 0
+for kind in ("image", "video"):  # 사진과 '움직이는 네컷' 영상 모두
+    old, cursor, total = [], None, 0
+    while True:
+        params = {"max_results": 500}
+        if cursor:
+            params["next_cursor"] = cursor
+        page = call("GET", f"/resources/{kind}/tags/{urllib.parse.quote(tag)}", params)
+        for r in page.get("resources", []):
+            total += 1
+            made = datetime.strptime(r["created_at"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+            if made < cutoff:
+                old.append(r["public_id"])
+        cursor = page.get("next_cursor")
+        if not cursor:
+            break
+    deleted = 0
+    for i in range(0, len(old), 100):
+        res = call("DELETE", f"/resources/{kind}/upload", {"public_ids[]": old[i:i + 100]})
+        deleted += sum(1 for v in res.get("deleted", {}).values() if v == "deleted")
+    print(f"[{kind}] '{tag}' {total}개 중 {max_age}분 지난 {len(old)}개 → {deleted}개 삭제")
+    grand_total += total; grand_old += len(old); grand_deleted += deleted
 
-deleted = 0
-for i in range(0, len(old), 100):
-    res = call("DELETE", "/resources/image/upload", {"public_ids[]": old[i:i + 100]})
-    deleted += sum(1 for v in res.get("deleted", {}).values() if v == "deleted")
-
-print(f"'{tag}' 사진 {total}장 중 {max_age}분 지난 {len(old)}장 → {deleted}장 삭제")
-if deleted < len(old):
+if grand_deleted < grand_old:
     sys.exit(1)

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>대대네컷 · 사진 받기</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+@font-face{font-family:'PCPeaceTitle';font-weight:300;src:url(data:font/woff2;base64,d09GMgABAAAAAATgAA4AAAAACdQAAASNAAEAQgAAAAAAAAAAAAAAAAAAAAAAAAAABmAARAgWCYJzEQgKhHCERgE2AiQDDAsKAAQgBYY6ByAMThuoCAAeg23bKeLw8ok4EIfansXU4uG//dL7ZiZIEkhlf1BFJiUkoVDVAammQpHbEyGroipJ6EZn/0+n/hMZQ6i8lwuBzWWVZQfxyrajANFWpbh2oqlTgK6ME+MINPUl//0L/e/3W/Uf8MQQiXanM4RCJhIqpbyLX1hRSWI+nZLWu2g37et5QyGFNV2rUBAeimF7TpHPXkHOx1Am8FqTylQDe/nz4wJ7ZAKkDpaF1xbey+ltORi2/Eh8+C/jlbVRlO9GCxAQG8x7jAEkZAxiRbFz5rNp1SrxY2rew38NY8sDrwuSzZjw7wxykgCb90i9AOmXpjpAtZeC7tCpWYQOEYpWqoM8fIZOvnjBRKEKY1eDPIP2zVBMRaHpOBPFVtg9wya5S6sTCFbH1N01Knbjek/NDJdEbDxEUYkFzyg71fAMLT8VN7NMRHGUQsh6E8Vh6TkVoagUN6LoG7nd+b+J4qs8PJOTi6tLqmfGZXFmWSZiXBx2zVwuPvWblOVCQjzzhd0yXzvSELlvaAqF6ZajRUqW9eSW1oK8UjUNCXEzT3ubqE6SmYm6fAUMMG4pplD7skkuisaLzcnxkhKrYtW4iIhxRDZRuiqvrNola9T1+0yARIMAUEArWnAUuA1AIY4CWZI6tZzRP1qzt9kw9TTL9Ud6vaYjGwQ9q0d1taWvgzGULRj9IGPx7Fu3+jTWiPy4EQHHH8UYkIG7Wbq43KC0117TT72L7pV6edWpMpdIcwcY71WpUFr+71y8wvdpyn4n+Y5qz3m9LAmnCp1lX8Yj3vD8gZbXmfu7SndPO5f28SVD15xsEL973+MLklESX5T27F0t375tvKKwLGN1FA4BNNSFzQ2EW8J6rbDOMsKhG6ebOwOJDS0ECOBPP8toSHhf8DrKiAB/+EOHQAmkAmNvDIJ7WG1A8UoRXvAwasZY2r5rWE2aIYWdeh0EREiEr2YoBQMo/NnCUn5ARaiERpeGSIjgsTFzZwUKFgOOQH24hVu3cHOWwF7w4PODN6Ye6OvPCokuCJnTmKMQZRZTYi6OR+yTY+esNkAIW77eXLDsDZD+aHXsN/i9b+0Mf+crgSuv/lxq83W0SSDIPzffgvLJw+JlBsjy2Sl/8zKfhGLF3BBK+MMCQIB2kvIP0O0rVhQd8ATIFGZ1UtLtS322JWZ58aMmS75TsypSqcWDKKdWI3GV2hyId9RhMZmXdxL1ik/73q+PPk3Cdm3aDejUoE69bthpmJ2VnR1WbICiTas629Xz9DSOlh7KttsAM2yrZs0wWrprisJD2bteihpmzMpiimz3UfLzcf4DpRR1ejTz6GRjZmVjtQEhy4FtQJ1e/U2o7O7UpSFmJaZztunRoFmNM2AOjk1z5Fn4V6YbTqjSA0/fTh41FC0HpwnWpvb0hWjQVi1Tvk1fJzlctY85trtNAyz1aWAyAIF9kSl5emqB5fY1adSg1V6dzYPnLWtTT6FI9+pst55F3zf3LtgC3wZbzmP62RWzllCNRXYX1EHNWUhINSRoDODSReeU2MJMBFproA6C3DnpLFbRUqPgbxEA) format('woff2')}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font:16px/1.5 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:#3a2a30;
+  background:radial-gradient(120% 80% at 50% 0%,#f8d2db 0%,#f1b6c4 100%) fixed;-webkit-tap-highlight-color:transparent}
+main{max-width:520px;margin:0 auto;padding:18px 20px calc(36px + env(safe-area-inset-bottom))}
+h1{margin:0;text-align:center;font-family:'PCPeaceTitle',Pretendard,sans-serif;font-weight:300;font-size:46px;line-height:1.25;color:#fff;letter-spacing:-.02em;text-shadow:0 2px 14px rgba(150,50,80,.22)}
+.sub{margin:0 0 16px;text-align:center;color:#7a4a58;font-size:15px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:rgba(255,255,255,.45);padding:5px;border-radius:999px;margin-bottom:16px}
+.tabs button{border:0;border-radius:999px;padding:10px 0;font:inherit;font-weight:700;color:#7a4a58;background:transparent;cursor:pointer}
+.tabs button.on{background:#fff;color:#3a2a30;box-shadow:0 2px 8px rgba(120,40,70,.12)}
+.card{background:#fff;border-radius:16px;padding:12px;box-shadow:0 18px 40px -18px rgba(120,40,70,.45)}
+.card{display:flex;justify-content:center}
+.card img,.card video{display:block;max-width:100%;max-height:min(56svh,56vh);width:auto;height:auto;border-radius:8px;background:#f3e8eb}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.btns .btn:only-child,.btns .btn:not([hidden]):first-child:nth-last-child(2):has(+[hidden]){grid-column:1/-1}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;height:56px;border-radius:14px;font-weight:700;font-size:17px;text-decoration:none;color:#fff;background:#2b2226}
+.btn.lt{background:#fff;color:#3a2a30}
+.btn svg{width:20px;height:20px}
+.note{margin:18px 0 0;text-align:center;font-size:13px;color:#7a4a58}
+.err{margin-top:30px;text-align:center;color:#7a4a58;font-size:16px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <h1>대대네컷</h1>
+  <p class="sub">오늘의 네컷을 받아가세요</p>
+  <div class="tabs" id="tabs" hidden><button type="button" data-t="p" class="on">사진</button><button type="button" data-t="v">영상</button></div>
+  <div class="card" id="card">
+    <img id="photo" alt="네컷 사진">
+    <video id="clip" muted loop playsinline autoplay preload="auto" hidden></video>
+  </div>
+  <div class="btns">
+    <a class="btn" id="dlP" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>사진 다운로드</a>
+    <a class="btn lt" id="dlV" download hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>영상 다운로드</a>
+  </div>
+  <p class="note">버튼이 안 되면 사진·영상을 길게 눌러 저장하세요<br>사진과 영상은 1시간 뒤 자동으로 지워져요</p>
+  <p class="err" id="err" hidden>사진을 찾을 수 없어요.<br>1시간이 지나 지워졌을 수 있어요.</p>
+</main>
+<script>
+// 주소 뒤(#)에 붙은 값으로 Cloudinary 사진·영상 주소를 만든다: #c=클라우드&p=사진경로&v=영상경로
+const q = new URLSearchParams(location.hash.slice(1));
+const ok = (v, re) => v && re.test(v) ? v : '';
+const cloud = ok(q.get('c'), /^[a-z0-9_-]{1,64}$/i);
+const pth = ok(q.get('p'), /^[\w./-]{1,200}$/), vth = ok(q.get('v'), /^[\w./-]{1,200}$/);
+const base = t => `https://res.cloudinary.com/${cloud}/${t}/upload/`;
+const $ = s => document.querySelector(s);
+const show = t => {
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  $('#photo').hidden = t !== 'p'; $('#clip').hidden = t !== 'v';
+  if (t === 'v') $('#clip').play().catch(() => {});
+};
+if (!cloud || !pth){
+  $('#card').hidden = true; $('#dlP').hidden = true; $('#err').hidden = false;
+} else {
+  $('#photo').src = base('image') + pth;
+  $('#photo').onerror = () => { $('#card').hidden = true; $('#dlP').hidden = true; $('#dlV').hidden = true; $('#tabs').hidden = true; $('#err').hidden = false; };
+  $('#dlP').href = base('image') + 'fl_attachment:daedae4cut/' + pth;
+  if (vth){
+    const mp4 = vth.replace(/\.[a-z0-9]+$/i, '') + '.mp4'; // 아이폰에서도 열리도록 mp4로 받기
+    $('#clip').src = base('video') + mp4;
+    $('#dlV').href = base('video') + 'fl_attachment:daedae4cut/' + mp4;
+    $('#dlV').hidden = false; $('#tabs').hidden = false;
+    $('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) show(b.dataset.t); });
+  }
+}
+</script>
+</body>
+</html>

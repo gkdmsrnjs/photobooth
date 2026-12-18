@@ -326,6 +326,8 @@ let setupMsg = '';
 })();
 
 const S = {lay:null, fr:null, info:null, takes:[], picks:[], filter:'none', scr:'start'};
+// 점검용: 브라우저 콘솔에서 현재 상태 보기
+function pbState(){ return S; }
 const cache = new Map();
 const video = $('#cam');
 let stream = null, camTok = 0, camOk = false, ac = null, toastT = 0, shootTok = 0;
@@ -720,7 +722,7 @@ function renderStrip(){
 }
 ENTER.shoot = async () => {
   const tok = shootTok;
-  S.takes = []; S.picks = []; S.shotAt = new Date();
+  S.takes = []; S.picks = []; S.shotAt = new Date(); S.videoP = null;
   const s0 = S.info.slots[0];
   document.documentElement.style.setProperty('--ar', (s0.w / s0.h).toFixed(4));
   title('촬영');
@@ -762,21 +764,94 @@ ENTER.shoot = async () => {
   for (let k = 0; k < n; k++){
     $('#shotIdx').textContent = k + 1;
     $('#shotMsg').textContent = k === n - 1 ? '마지막 컷이에요!' : '포즈를 취해주세요';
+    let rec = null;
     for (let s = CFG.timer; s > 0; s--){
-      if (tok !== shootTok) return;
+      if (tok !== shootTok){ if (rec) rec.r.stop(); return; }
+      if (!rec && s <= 3) rec = startClip(); // 찍히기 직전 3초를 영상으로
       el.textContent = s; el.classList.toggle('hurry', s <= 3);
       if (s <= 3){ const b = $('#big'); b.textContent = s; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); beep(s === 1 ? 1320 : 880); }
       await sleep(1000);
     }
-    if (tok !== shootTok || !camOk) return;
+    if (tok !== shootTok || !camOk){ if (rec) rec.r.stop(); return; }
     $('#big').textContent = ''; el.textContent = 0;
     const c = grab(); c._th = thumb(c, 200); S.takes.push(c);
+    if (rec) c._clip = stopClip(rec);
     shutter(); const f = $('#flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');
     renderStrip();
     await sleep(900);
   }
   if (tok === shootTok){ $('#shotMsg').textContent = '촬영 끝!'; await sleep(600); if (tok === shootTok) go('select'); }
 };
+/* ---------- 움직이는 네컷 (찍히기 직전 3초 영상들을 프레임에 넣어 영상으로) ---------- */
+const pickType = list => window.MediaRecorder && list.find(t => MediaRecorder.isTypeSupported(t)) || '';
+function startClip(){
+  const type = pickType(['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4']);
+  if (!type || !stream) return null;
+  try {
+    const r = new MediaRecorder(stream, {mimeType:type, videoBitsPerSecond:2500000}), chunks = [];
+    r.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+    r.start();
+    return {r, chunks, type, t0:performance.now()};
+  } catch (e){ return null; }
+}
+function stopClip(h){
+  return new Promise(res => {
+    const dur = (performance.now() - h.t0) / 1000;
+    h.r.onstop = () => res(h.chunks.length ? {blob:new Blob(h.chunks, {type:h.type}), dur} : null);
+    try { h.r.stop(); } catch (e){ res(null); }
+  });
+}
+// 영상용 필터 (사진 필터와 비슷하게 보이도록 브라우저 기본 효과로 근사)
+const VFILTER = {none:'none', soft:'brightness(1.1) contrast(.86) saturate(.95)', mono:'grayscale(1) contrast(1.12) brightness(1.03)',
+  film:'sepia(.22) contrast(.9) brightness(1.05)', cool:'saturate(.95) hue-rotate(-8deg) brightness(1.04)',
+  bright:'brightness(1.16) saturate(1.08)', noir:'grayscale(1) contrast(1.45) sepia(.12) brightness(.96)'};
+async function makeVideo(){
+  const I = S.info, takes = picked();
+  if (takes.some(t => !t || !t._clip)) return null;
+  const clips = await Promise.all(takes.map(t => t._clip));
+  if (clips.some(c => !c)) return null;
+  const outType = pickType(['video/mp4;codecs=avc1.42E01E', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm']);
+  if (!outType || !HTMLCanvasElement.prototype.captureStream) return null;
+  const k = Math.min(1, 1280 / Math.max(I.W, I.H)), even = v => Math.round(v / 2) * 2;
+  const cv = mk(even(I.W * k), even(I.H * k)), ctx = cv.getContext('2d');
+  const ov = mk(cv.width, cv.height); ov.getContext('2d').drawImage(I.ov, 0, 0, cv.width, cv.height);
+  const urls = clips.map(c => URL.createObjectURL(c.blob));
+  const vids = await Promise.all(urls.map(u => new Promise((res, rej) => {
+    const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto';
+    v.onloadeddata = () => res(v); v.onerror = () => rej(new Error('clip')); v.src = u;
+  })));
+  const dur = Math.min(3.5, Math.max(...clips.map(c => c.dur)));
+  const draw = () => {
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.filter = VFILTER[S.filter] || 'none';
+    I.slots.forEach((s, i) => {
+      const v = vids[i], r = {x:s.x * k, y:s.y * k, w:s.w * k, h:s.h * k};
+      if (!v || !v.videoWidth) return;
+      ctx.save();
+      if (CFG.mirror){ ctx.translate(2 * r.x + r.w, 0); ctx.scale(-1, 1); }
+      cover(ctx, v, v.videoWidth, v.videoHeight, r);
+      ctx.restore();
+    });
+    ctx.filter = 'none';
+    ctx.drawImage(ov, 0, 0);
+    drawDate(ctx, cv.width, cv.height);
+  };
+  draw();
+  const rec = new MediaRecorder(cv.captureStream(30), {mimeType:outType, videoBitsPerSecond:4000000}), chunks = [];
+  rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+  const done = new Promise(r => rec.onstop = r);
+  await Promise.all(vids.map(v => v.play().catch(() => {})));
+  rec.start();
+  const t0 = performance.now();
+  await new Promise(res => {
+    const tick = () => { draw(); if (performance.now() - t0 < dur * 1000) setTimeout(tick, 1000 / 30); else res(); };
+    tick();
+  });
+  rec.stop(); await done;
+  vids.forEach(v => v.pause()); urls.forEach(u => URL.revokeObjectURL(u));
+  const type = outType.split(';')[0];
+  return {blob:new Blob(chunks, {type}), ext:type === 'video/mp4' ? 'mp4' : 'webm'};
+}
 function grab(){
   const s = S.info.slots[0], c = mk(s.w, s.h), x = c.getContext('2d');
   if (CFG.mirror){ x.translate(c.width, 0); x.scale(-1, 1); }
@@ -898,20 +973,21 @@ ENTER.done = () => {
   const qrOn = !!(CFG.cName && CFG.cPreset);
   $('#qrBox').hidden = !qrOn;
   $('#drSub').textContent = qrOn ? '휴대폰 카메라로 QR을 찍어주세요' : '원하는 방법을 골라주세요';
+  S.videoP = qrOn ? makeVideo().catch(e => { console.warn('video', e); return null; }) : null;
   if (qrOn) upload();
 };
 
 /* ---------- QR 업로드 (Cloudinary, 서버 없이) ---------- */
 let upTok = 0;
-const cloudUrl = () => `https://api.cloudinary.com/v1_1/${encodeURIComponent(CFG.cName.trim())}/image/upload`;
-async function sendToCloud(fileBlob, tag){
+const cloudUrl = (kind = 'image') => `https://api.cloudinary.com/v1_1/${encodeURIComponent(CFG.cName.trim())}/${kind}/upload`;
+async function sendToCloud(fileBlob, tag, kind = 'image', name = 'photo.jpg'){
   const fd = new FormData();
-  fd.append('file', fileBlob, 'photo.jpg');
+  fd.append('file', fileBlob, name);
   fd.append('upload_preset', CFG.cPreset.trim());
   fd.append('tags', tag);
-  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 40000);
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), kind === 'video' ? 90000 : 40000);
   try {
-    const res = await fetch(cloudUrl(), {method:'POST', body:fd, signal:ctl.signal});
+    const res = await fetch(cloudUrl(kind), {method:'POST', body:fd, signal:ctl.signal});
     const j = await res.json().catch(() => ({}));
     if (!res.ok || !j.secure_url) throw new Error((j.error && j.error.message) || ('HTTP ' + res.status));
     return j.secure_url;
@@ -923,13 +999,16 @@ function qrState(html, err){ const p = $('#qrState'); p.textContent = html; p.cl
 async function upload(){
   const tok = ++upTok;
   $('#qr').innerHTML = '<div class="spin"></div>'; $('#qrRetry').hidden = true;
-  qrState('사진을 올리는 중이에요…');
+  qrState('사진과 영상을 올리는 중이에요…');
   try {
     const b = await new Promise(r => out.toBlob(r, 'image/jpeg', .92));
+    // 사진과 영상을 동시에 올림 (영상은 실패해도 사진만으로 QR을 만듦)
+    const vidP = (S.videoP || Promise.resolve(null)).then(v => v && sendToCloud(v.blob, 'photobooth', 'video', 'clip.' + v.ext)).catch(() => null);
     const url = await sendToCloud(b, 'photobooth');
+    const vurl = await vidP;
     if (tok !== upTok || S.scr !== 'done') return;
-    drawQR(url);
-    qrState('QR을 찍으면 사진이 열려요. 길게 눌러 저장하세요\n사진은 1시간 뒤 자동으로 지워져요');
+    drawQR(viewUrl(url, vurl));
+    qrState(vurl ? 'QR을 찍으면 사진과 영상을 받을 수 있어요\n1시간 뒤 자동으로 지워져요' : 'QR을 찍으면 사진을 받을 수 있어요\n사진은 1시간 뒤 자동으로 지워져요');
   } catch (e){
     if (tok !== upTok || S.scr !== 'done') return;
     $('#qr').textContent = 'QR을 만들지 못했어요';
@@ -938,6 +1017,14 @@ async function upload(){
   }
 }
 $('#qrRetry').addEventListener('click', upload);
+// QR이 열 페이지: 사이트의 view.html (사진·영상 다운로드 버튼). 파일로 직접 연 경우엔 사진 주소 그대로
+function viewUrl(photo, video){
+  const tail = u => u && u.split('/upload/')[1];
+  if (!/^https?:$/.test(location.protocol)) return photo;
+  // 경로에는 영문·숫자·/·.·-·_ 만 있어서 그대로 붙여 QR을 짧게 유지
+  const q = `c=${encodeURIComponent(CFG.cName.trim())}&p=${tail(photo)}` + (video ? `&v=${tail(video)}` : '');
+  return new URL('view.html', location.href).href.split('#')[0] + '#' + q;
+}
 function drawQR(url){
   const q = qrcode(0, 'M'); q.addData(url); q.make();
   const n = q.getModuleCount(), m = 2, k = 8, c = mk((n + m * 2) * k, (n + m * 2) * k), x = c.getContext('2d');
