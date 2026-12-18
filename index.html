@@ -77,11 +77,15 @@ html.ipad.fsOn #home{margin-left:64px}
 .st.on svg,.st.on img{transform:translateY(-6px)}
 
 /* 2. 프레임 */
-#frames{--fg:clamp(18px,6vw,140px);flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:var(--fg);overflow:hidden;padding:10px}
+#frames{--fg:clamp(16px,4vw,90px);flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:var(--fg);overflow:hidden;padding:10px}
 .fc{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:10px}
 .fc{min-width:0}
+.fgrp{display:flex;flex-direction:column;align-items:center;gap:14px;min-width:0}
+.fgrp+.fgrp{border-left:1px solid #3a3a3d;padding-left:var(--fg)}
+.glab{margin:0;font-size:19px;font-weight:700;color:#eee}
+.frow{display:flex;gap:calc(var(--fg) * .6);align-items:flex-start;min-width:0}
 .fc .im{padding:6px;border-radius:4px;outline:3px solid transparent;transition:outline-color .15s}
-.fc img{display:block;width:auto;height:auto;max-height:min(52vh,470px,calc(100dvh - var(--top) - var(--bot) - 110px));max-width:calc((100vw - 3 * var(--fg) - 80px) / 4 - 12px);box-shadow:0 16px 36px -14px rgba(0,0,0,.9)}
+.fc img{display:block;width:auto;height:auto;max-height:min(52vh,470px,calc(100dvh - var(--top) - var(--bot) - 150px));max-width:calc((100vw - 3.4 * var(--fg) - 100px) / 4 - 12px);box-shadow:0 16px 36px -14px rgba(0,0,0,.9)}
 .fc.on .im{outline-color:#fff}
 .fc i{font-style:normal;font-size:12px;background:#fff;color:#111;padding:1px 8px;border-radius:2px;font-weight:600}
 .fc span{font-size:17px}
@@ -266,6 +270,9 @@ dialog h3{margin:0 0 14px;font-size:22px}
   #selCnt{flex-direction:column;gap:6px;align-self:center;justify-self:start}#selCnt button{margin-top:8px}#selCnt b{font-size:clamp(36px,6vw,64px)}
   #s-select .pv canvas{max-height:44dvh;max-width:92vw}
   #s-select .takesBox{justify-self:stretch;align-self:start;width:100%}
+  #frames{flex-direction:column;gap:22px}
+  .fgrp+.fgrp{border-left:0;padding-left:0;border-top:1px solid #3a3a3d;padding-top:18px;width:80%}
+  .fc img{max-height:calc((100dvh - var(--top) - var(--bot) - 230px) / 2);max-width:calc((100vw - 1.2 * var(--fg) - 60px) / 3 - 12px)}
   #s-color .two{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;align-content:center;justify-items:center;gap:24px}
   #s-color .pv{order:-1;align-self:start}
   #s-color .pv canvas{max-height:52dvh;max-width:92vw}
@@ -583,8 +590,8 @@ ENTER.style = () => {
     return `<button class="st" type="button" data-l="${esc(l)}" aria-label="${esc(LAY(l))}"><span class="pics">${imgs}</span></button>`;
   }).join('');
   S.lay = null;
-  nav({back: () => go('start'), next: () => S.lay && go('frame'), on:false});
-  limit(CFG.lim, () => { S.lay = S.lay || LAYS()[0]; go('frame'); });
+  nav({back: () => go('start'), next: () => S.lay && go('shoot'), on:false});
+  limit(CFG.lim, () => { S.lay = S.lay || LAYS()[0]; go('shoot'); });
 };
 $('#styles').addEventListener('click', e => {
   const b = e.target.closest('.st'); if (!b) return;
@@ -599,18 +606,35 @@ ENTER.frame = () => {
   title('프레임 선택');
   S.fr = null; S.info = null;
   if (basicColor !== '#ffffff') setBasicColor('#ffffff'); // 기본 프레임은 흰색으로 시작 (색은 꾸미기에서 고름)
+  S.fpv = {};
   renderFrames();
-  nav({back: () => go('style'), next: () => S.info && go('shoot'), on: false});
+  nav({next: () => S.info && go('select'), on: false});
   limit(CFG.lim, async () => {
     if (!S.fr) await selectFrame(layFrames()[0].id);
-    if (S.scr === 'frame' && S.info) go('shoot');
+    if (S.scr === 'frame' && S.info) go('select');
+  });
+  // 방금 찍은 사진을 넣은 모습으로 프레임 미리보기
+  const takes = S.takes.slice(0, 4);
+  layFrames().forEach(async f => {
+    try {
+      const info = await analyze(f), k = 520 / info.H, c = mk(info.W * k, info.H * k), x = c.getContext('2d');
+      x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+      info.slots.forEach((sl, i) => { const t = takes[i]; if (t) cover(x, t, t.width, t.height, {x:sl.x * k, y:sl.y * k, w:sl.w * k, h:sl.h * k}); });
+      x.drawImage(info.ov, 0, 0, c.width, c.height);
+      if (S.scr !== 'frame') return;
+      S.fpv[f.id] = c.toDataURL('image/jpeg', .85);
+      const im = document.querySelector(`#frames .fc[data-id="${f.id}"] img`); if (im) im.src = S.fpv[f.id];
+    } catch (e){}
   });
 };
 function renderFrames(){
-  $('#frames').innerHTML = layFrames().map(f => `
+  const card = f => `
     <button class="fc${S.fr && S.fr.id === f.id ? ' on' : ''}" type="button" data-id="${esc(f.id)}">
-      <div class="im"><img src="${esc(frSrc(f))}" alt=""></div><span>${esc(f.name)}</span>
-    </button>`).join('');
+      <div class="im"><img src="${esc((S.fpv && S.fpv[f.id]) || frSrc(f))}" alt=""></div><span>${esc(f.name)}</span>
+    </button>`;
+  const fs = layFrames(), dd = fs.filter(f => !f.basic), bs = fs.filter(f => f.basic);
+  $('#frames').innerHTML = [['대대네컷 프레임', dd], ['기본 프레임', bs]].filter(g => g[1].length)
+    .map(([t, l]) => `<div class="fgrp"><p class="glab">${t}</p><div class="frow">${l.map(card).join('')}</div></div>`).join('');
 }
 async function selectFrame(id){
   const fr = FR.find(f => f.id === id); if (!fr) return;
@@ -987,10 +1011,13 @@ function shutter(){
 }
 
 /* ---------- 3. 카메라 준비 + 촬영 ---------- */
-const nShots = () => Math.max(CFG.shots, S.info ? S.info.slots.length : 4);
+// 촬영은 프레임을 고르기 전에 하므로, 모양(1x4/2x2)별로 정한 비율로 찍고 나중에 각 프레임 칸에 맞게 가운데를 잘라 씀
+const SHOT = {'1x4': [1200, 834], '2x2': [1000, 1306]};
+const shotWH = () => SHOT[S.lay] || SHOT['1x4'], shotAr = () => shotWH()[0] / shotWH()[1];
+const nShots = () => Math.max(CFG.shots, 4);
 function fitStage(){
-  const box = $('#stagebox'), s0 = S.info && S.info.slots[0]; if (!s0) return;
-  const ar = s0.w / s0.h, bw = box.clientWidth, bh = box.clientHeight;
+  const box = $('#stagebox'); if (!S.lay) return;
+  const ar = shotAr(), bw = box.clientWidth, bh = box.clientHeight;
   if (!bw || !bh) return;
   let w = bw, h = w / ar; if (h > bh){ h = bh; w = h * ar; }
   Object.assign($('#stage').style, {width: w + 'px', height: h + 'px'});
@@ -1006,19 +1033,17 @@ function renderStrip(){
 ENTER.shoot = async () => {
   const tok = shootTok;
   S.takes = []; S.picks = []; S.shotAt = new Date(); S.date = false; S.flip = false; S.stk = []; S.videoP = null;
-  const s0 = S.info.slots[0];
-  document.documentElement.style.setProperty('--ar', (s0.w / s0.h).toFixed(4));
+  document.documentElement.style.setProperty('--ar', shotAr().toFixed(4));
   title('촬영');
   $('#prep').hidden = false; $('#live').hidden = true; $('#intro').hidden = true; $('#upBtn').hidden = true;
-  $('#prepImg').src = frSrc(S.fr);
-  const app = $('#app'), theme = ART_THEMES[S.fr.theme] ? S.fr.theme : '', art = theme || S.fr.bg;
-  app.style.setProperty('--fbg', theme ? 'none' : `url("${art || frameBg(S.info)}")`);
+  const app = $('#app'), theme = 'basic', art = theme; // 준비 화면은 대대네컷 배경
+  app.style.setProperty('--fbg', 'none');
   app.style.removeProperty('--fbgc');
   app.classList.add('fbg'); app.classList.toggle('art', !!art); app.classList.toggle('themed', !!theme); app.classList.remove('camerr');
   showArt(theme);
   if (art && !theme) edgeColor(art).then(c => { if (c && tok === shootTok) app.style.setProperty('--fbgc', c); });
   $('#prepTxt').textContent = '';
-  nav({back: () => go('frame')});
+  nav({back: () => go('style')});
   video.classList.toggle('mir', CFG.mirror);
   // 준비 화면 카운트다운과 카메라 켜기를 동시에
   const prepSec = 3;
@@ -1063,7 +1088,7 @@ ENTER.shoot = async () => {
     renderStrip();
     await sleep(900);
   }
-  if (tok === shootTok){ $('#shotMsg').textContent = '촬영 끝!'; await sleep(600); if (tok === shootTok) go('select'); }
+  if (tok === shootTok){ $('#shotMsg').textContent = '촬영 끝!'; await sleep(600); if (tok === shootTok) go('frame'); }
 };
 /* ---------- 움직이는 네컷 (찍히기 직전 3초 영상들을 프레임에 넣어 영상으로) ---------- */
 const pickType = list => window.MediaRecorder && list.find(t => MediaRecorder.isTypeSupported(t)) || '';
@@ -1085,7 +1110,7 @@ function stopClip(h){
   });
 }
 // 영상용 필터 (사진 필터와 비슷하게 보이도록 브라우저 기본 효과로 근사)
-const VFILTER = {none:'none', soft:'brightness(1.1) contrast(.86) saturate(.95)', mono:'grayscale(1) contrast(1.12) brightness(1.03)',
+const VFILTER = {none:'none', warm:'sepia(.18) saturate(1.1) brightness(1.04)', y2k:'brightness(1.14) contrast(.84) saturate(1.1) hue-rotate(-6deg)', mono:'grayscale(1) contrast(1.12) brightness(1.03)',
   film:'sepia(.22) contrast(.9) brightness(1.05)', cool:'saturate(.95) hue-rotate(-8deg) brightness(1.04)',
   bright:'brightness(1.16) saturate(1.08)', noir:'grayscale(1) contrast(1.35) sepia(.14) brightness(1.06)'};
 async function makeVideo(){
@@ -1146,7 +1171,7 @@ async function makeVideo(){
   return {blob:new Blob(chunks, {type}), ext:type === 'video/mp4' ? 'mp4' : 'webm'};
 }
 function grab(){
-  const s = S.info.slots[0], c = mk(s.w, s.h), x = c.getContext('2d');
+  const [w, h] = shotWH(), c = mk(w, h), x = c.getContext('2d');
   if (CFG.mirror){ x.translate(c.width, 0); x.scale(-1, 1); }
   cover(x, video, video.videoWidth, video.videoHeight, {x:0, y:0, w:c.width, h:c.height});
   return c;
@@ -1154,19 +1179,19 @@ function grab(){
 $('#upBtn').addEventListener('click', () => $('#file').click());
 $('#file').addEventListener('change', async e => {
   const files = [...e.target.files]; e.target.value = '';
-  const need = S.info.slots.length;
+  const need = 4;
   if (files.length < need){ toast(`사진을 ${need}장 이상 골라주세요`); return; }
   S.takes = [];
   for (const f of files){
     const url = URL.createObjectURL(f);
     try {
-      const img = await loadImg(url), s = S.info.slots[0], c = mk(s.w, s.h);
+      const img = await loadImg(url), [w, h] = shotWH(), c = mk(w, h);
       cover(c.getContext('2d'), img, img.naturalWidth, img.naturalHeight, {x:0, y:0, w:c.width, h:c.height});
       c._th = thumb(c, 720); S.takes.push(c);
     } catch (err){}
     URL.revokeObjectURL(url);
   }
-  if (S.takes.length >= need) go('select'); else toast('사진을 읽지 못했어요');
+  if (S.takes.length >= need) go('frame'); else toast('사진을 읽지 못했어요');
 });
 
 /* ---------- 4. 사진 선택 ---------- */
@@ -1178,11 +1203,12 @@ ENTER.select = () => {
 ;
   $('#cntTxt').textContent = `0/${n}`;
   drawSel(); fitTakes();
+  nav({back: () => go('frame')});
   limit(CFG.lim, () => { autoPick(); go(afterSel()); });
 };
 function fitTakes(){
   const el = $('#takes'); if (!el || $('#s-select').hidden || !S.info) return;
-  const s0 = S.info.slots[0], ar = s0.w / s0.h, n = el.children.length, g = 6;
+  const ar = shotAr(), n = el.children.length, g = 6;
   const box = el.parentElement, two = box.parentElement, cs = getComputedStyle(two);
   const port = matchMedia('(max-aspect-ratio:1/1)').matches;
   const other = port ? Math.max($('#s-select .pv').offsetHeight, $('#selCnt').offsetHeight) : $('#selCnt').offsetHeight;
@@ -1197,7 +1223,7 @@ new ResizeObserver(fitTakes).observe($('#s-select .two'));
 // 필터 목록도 칸 크기에 꽉 맞게 (버튼 = 사진 + 이름 글자)
 function fitFil(){
   const el = $('#fil'); if (!el || $('#s-filter').hidden || !S.info) return;
-  const s0 = S.info.slots[0], ar = s0.w / s0.h, n = el.children.length, g = 8, padX = 20, extra = 52;
+  const ar = shotAr(), n = el.children.length, g = 8, padX = 20, extra = 52;
   const W = el.clientWidth, H = el.clientHeight; if (!W || !H) return;
   let best = 0, bc = 3;
   for (let c = 1; c <= n; c++){
@@ -1215,7 +1241,7 @@ function drawSel(){
   });
   const done = S.picks.filter(k => k >= 0).length;
   $('#cntTxt').textContent = `${done}/${S.picks.length}`;
-  if (done === S.picks.length) nav({next: () => go(afterSel())});
+  if (done === S.picks.length) nav({back: () => go('frame'), next: () => go(afterSel())});
   else nav({});
 }
 function autoPick(){
