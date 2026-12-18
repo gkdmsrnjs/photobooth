@@ -80,7 +80,14 @@ html.ipad.fsOn #home{margin-left:64px}
 #frames{--fg:clamp(16px,4vw,90px);flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:20px;overflow:hidden;padding:10px}
 .fc{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:10px}
 .fc{min-width:0}
-.ftab{margin:0;width:min(420px,80vw)}.ftab button{max-width:none}
+.ftab{margin:0;width:min(420px,80vw)}
+#frPick{grid-area:fr;display:flex;flex-direction:column;align-items:center;gap:12px;min-width:0}
+#frPick .ftab{width:min(360px,80vw)}#frPick .ftab button{height:44px;font-size:17px}
+#frPick #colSw{gap:12px;grid-template-columns:repeat(8,auto)}#frPick #colSw i{width:clamp(38px,4.4vw,52px);height:clamp(38px,4.4vw,52px)}
+.fthumbs{display:flex;gap:14px;justify-content:center}
+.ft{border:0;background:none;padding:0;display:flex;align-items:center;gap:8px;color:#ddd;font-size:15px}
+.ft img{height:clamp(46px,7vh,70px);width:auto;display:block;border-radius:2px;outline:3px solid transparent;outline-offset:3px}
+.ft.on img{outline-color:#fff}.ft.on{color:#fff;font-weight:700}.ftab button{max-width:none}
 .ftab button.on{background:#fff;color:#111}
 .glab{margin:0 0 14px;font-size:19px;font-weight:700;color:#eee;text-align:center}
 .frow{flex:1;min-height:0;display:flex;gap:var(--fg);align-items:center;justify-content:center;min-width:0}
@@ -167,8 +174,8 @@ html.ipad.fsOn #home{margin-left:64px}
 
 /* 4. 사진 선택 · 필터 */
 .two{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(20px,4vw,56px);align-items:center;padding:0 3vw 8px}
-#s-select .two{align-items:stretch;align-content:center;grid-template-rows:auto auto;grid-template-areas:"takes pv" "cnt pv"}#s-select .pv{align-self:center;grid-area:pv}
-#s-select .takesBox{grid-area:takes;align-self:end}#selCnt{align-self:start}
+#s-select .two{align-items:stretch;grid-template-areas:"L pv"}.selL{grid-area:L;display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:18px;min-width:0;min-height:0}#s-select .pv{align-self:center;grid-area:pv}
+#s-select .takesBox{grid-area:takes}
 #selCnt{grid-area:cnt;aspect-ratio:auto;flex-direction:row;gap:18px;padding:6px 0 4px}#selCnt button{margin-top:0}#selCnt b{font-size:clamp(28px,4vw,44px)}
 .pv canvas{display:block;max-height:calc(100dvh - var(--top) - var(--bot) - 16px);max-width:100%;box-shadow:0 18px 40px -16px rgba(0,0,0,.9)}
 /* 사진 목록은 칸 크기를 정확히 재서 꽉 맞게 (브라우저마다 높이 계산이 달라 잘리는 문제 방지) */
@@ -264,7 +271,8 @@ dialog h3{margin:0 0 14px;font-size:22px}
   #strip{flex-direction:row;justify-content:center}
   #strip i{width:auto;height:64px}
   .two{padding:0 2vw 8px;gap:20px}
-  #s-select .two{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:auto auto;align-content:center;grid-template-areas:". pv cnt" "takes takes takes";justify-items:center;gap:14px}
+  #s-select .selL{display:contents}
+  #s-select .two{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:auto auto auto;align-content:center;grid-template-areas:". pv cnt" "fr fr fr" "takes takes takes";justify-items:center;gap:14px}
   #s-select .pv{align-self:start}
   #selCnt{flex-direction:column;gap:6px;align-self:center;justify-self:start}#selCnt button{margin-top:8px}#selCnt b{font-size:clamp(36px,6vw,64px)}
   #s-select .pv canvas{max-height:44dvh;max-width:92vw}
@@ -332,9 +340,13 @@ dialog h3{margin:0 0 14px;font-size:22px}
 
   <section id="s-select" class="view" hidden>
     <div class="two">
+      <div class="selL">
+      <div id="frPick"></div>
       <div class="takesBox"><div id="takes"></div></div>
-      <div class="pv"><canvas id="selCv"></canvas></div>
       <div class="counter" id="selCnt"><small>사진을 골라주세요</small><b id="cntTxt">0/4</b><button type="button" id="autoPick">자동 선택</button></div>
+      </div>
+      <div class="pv"><canvas id="selCv"></canvas></div>
+
     </div>
   </section>
 
@@ -1039,7 +1051,7 @@ function renderStrip(){
 }
 ENTER.shoot = async () => {
   const tok = shootTok;
-  S.takes = []; S.picks = []; S.shotAt = new Date(); S.date = false; S.flip = false; S.stk = []; S.videoP = null;
+  S.takes = []; S.picks = []; S.fr = null; S.info = null; S.shotAt = new Date(); S.date = false; S.flip = false; S.stk = []; S.videoP = null;
   document.documentElement.style.setProperty('--ar', shotAr().toFixed(4));
   title('촬영');
   $('#prep').hidden = false; $('#live').hidden = true; $('#intro').hidden = true; $('#upBtn').hidden = true;
@@ -1095,7 +1107,7 @@ ENTER.shoot = async () => {
     renderStrip();
     await sleep(900);
   }
-  if (tok === shootTok){ $('#shotMsg').textContent = '촬영 끝!'; await sleep(600); if (tok === shootTok) go('frame'); }
+  if (tok === shootTok){ $('#shotMsg').textContent = '촬영 끝!'; await sleep(600); if (tok === shootTok) go('select'); }
 };
 /* ---------- 움직이는 네컷 (찍히기 직전 3초 영상들을 프레임에 넣어 영상으로) ---------- */
 const pickType = list => window.MediaRecorder && list.find(t => MediaRecorder.isTypeSupported(t)) || '';
@@ -1198,28 +1210,58 @@ $('#file').addEventListener('change', async e => {
     } catch (err){}
     URL.revokeObjectURL(url);
   }
-  if (S.takes.length >= need) go('frame'); else toast('사진을 읽지 못했어요');
+  if (S.takes.length >= need) go('select'); else toast('사진을 읽지 못했어요');
 });
 
 /* ---------- 4. 사진 선택 ---------- */
 ENTER.select = () => {
   title('사진 선택');
-  const n = S.info.slots.length;
+  const n = 4;
   S.picks = new Array(n).fill(-1);
   $('#takes').innerHTML = S.takes.map((t, i) => `<button type="button" data-i="${i}"><img src="${t._th}" alt="${i + 1}번째 사진"></button>`).join('')
 ;
   $('#cntTxt').textContent = `0/${n}`;
-  drawSel(); fitTakes();
-  nav({back: () => go('frame')});
-  limit(CFG.lim, () => { autoPick(); go(afterSel()); });
+  if (!S.fr){ S.ftab = 'dd'; if (basicColor !== '#ffffff') setBasicColor('#ffffff'); pickFrame(tabFrames()[0].id); }
+  else { renderFrPick(); if (S.info){ drawSel(); fitTakes(); } }
+  limit(CFG.lim, () => { autoPick(); if (S.info) go(afterSel()); });
 };
+// 사진 선택 화면 안에서 프레임 고르기 (대대네컷 / 기본 + 색상)
+function renderFrPick(){
+  const tabs = `<div class="seg ftab">${[['dd', '대대네컷'], ['basic', '기본']].map(([k, t]) => `<button type="button" data-t="${k}" class="${S.ftab === k ? 'on' : ''}">${t}</button>`).join('')}</div>`;
+  const body = S.ftab === 'basic'
+    ? `<div id="colSw">${BASIC_COLORS.map(([n, c]) => `<i role="button" aria-label="${n}" title="${n}" data-c="${c}" class="${c === basicColor ? 'on' : ''}" style="background:${c}"></i>`).join('')}</div>`
+    : `<div class="fthumbs">${tabFrames().map(f => `<button type="button" class="ft${S.fr && S.fr.id === f.id ? ' on' : ''}" data-id="${esc(f.id)}"><img src="${esc(frSrc(f))}" alt=""><span>${esc(f.name)}</span></button>`).join('')}</div>`;
+  $('#frPick').innerHTML = tabs + body;
+}
+async function pickFrame(id){
+  const fr = FR.find(f => f.id === id); if (!fr) return;
+  S.fr = fr; renderFrPick();
+  try {
+    const info = await analyze(fr);
+    if (S.fr !== fr || S.scr !== 'select') return;
+    S.info = info; drawSel(); fitTakes();
+  } catch (err){ console.error(err); toast('프레임을 불러오지 못했어요'); }
+}
+$('#frPick').addEventListener('click', e => {
+  const t = e.target.closest('.ftab button');
+  if (t){
+    if (S.ftab === t.dataset.t) return;
+    S.ftab = t.dataset.t;
+    pickFrame(tabFrames()[0].id);
+    return;
+  }
+  const sw = e.target.closest('#colSw i[data-c]');
+  if (sw){ if (sw.dataset.c !== basicColor){ setBasicColor(sw.dataset.c); pickFrame(tabFrames()[0].id); } return; }
+  const b = e.target.closest('.ft'); if (b && (!S.fr || b.dataset.id !== S.fr.id)) pickFrame(b.dataset.id);
+});
 function fitTakes(){
   const el = $('#takes'); if (!el || $('#s-select').hidden || !S.info) return;
   const ar = shotAr(), n = el.children.length, g = 6;
-  const box = el.parentElement, two = box.parentElement, cs = getComputedStyle(two);
+  const box = el.parentElement, two = $('#s-select .two'), cs = getComputedStyle(two);
   const port = matchMedia('(max-aspect-ratio:1/1)').matches;
-  const other = port ? Math.max($('#s-select .pv').offsetHeight, $('#selCnt').offsetHeight) : $('#selCnt').offsetHeight;
-  const W = box.clientWidth, H = two.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - parseFloat(cs.rowGap || 0) - other - 4;
+  const other = (port ? Math.max($('#s-select .pv').offsetHeight, $('#selCnt').offsetHeight) : $('#selCnt').offsetHeight) + $('#frPick').offsetHeight;
+  const gaps = port ? 2 * parseFloat(cs.rowGap || 0) : 36;
+  const W = box.clientWidth, H = two.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - gaps - other - 4;
   if (!W || H <= 0) return;
   const bc = Math.min(4, n), r = Math.ceil(n / bc); // 한 줄에 4장씩
   const best = Math.floor(Math.min((W - g * (bc - 1)) / bc, (H - g * (r - 1)) / r * ar));
@@ -1241,6 +1283,7 @@ function fitFil(){
 }
 new ResizeObserver(fitFil).observe($('#fil'));
 function drawSel(){
+  if (!S.info) return;
   compose($('#selCv'), S.info.ps, picked());
   document.querySelectorAll('#takes button[data-i]').forEach(b => {
     const p = S.picks.indexOf(+b.dataset.i);
@@ -1248,7 +1291,7 @@ function drawSel(){
   });
   const done = S.picks.filter(k => k >= 0).length;
   $('#cntTxt').textContent = `${done}/${S.picks.length}`;
-  if (done === S.picks.length) nav({back: () => go('frame'), next: () => go(afterSel())});
+  if (done === S.picks.length) nav({next: () => go(afterSel())});
   else nav({});
 }
 function autoPick(){
