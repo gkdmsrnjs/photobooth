@@ -840,9 +840,29 @@ function loadShutter(){
     .then(a => new Promise((ok, no) => { const p = ac.decodeAudioData(a, ok, no); if (p && p.then) p.then(ok, no); }))
     .then(b => { shutterRec = b; }).catch(() => {}).finally(() => { shutterLoading = false; });
 }
-function unlockAudio(){ try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); loadShutter(); } catch (e){} }
+// 아이패드(특히 홈 화면 앱)는 소리가 쉽게 막힘:
+//  - 무음 모드에서도 나도록 '미디어 재생'으로 알리고
+//  - 화면을 누를 때마다 소리 장치를 깨우고(조용한 소리 한 번), 끊겼으면 다시 켬
+//  - 셔터 소리는 일반 오디오 플레이어로도 준비해 두었다가, 소리 장치가 안 켜져 있으면 그걸로 냄
+let shutterEl = null, shutterElOk = false;
+function unlockAudio(){
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e){}
+  try {
+    if (!ac || ac.state === 'closed') ac = new (window.AudioContext || window.webkitAudioContext)();
+    if (ac.state !== 'running') ac.resume().catch(() => {});
+    const b = ac.createBuffer(1, 1, 22050), s = ac.createBufferSource(); s.buffer = b; s.connect(ac.destination); s.start(0);
+    loadShutter();
+  } catch (e){}
+  try {
+    if (!shutterEl){ shutterEl = new Audio(SHUTTER_MP3); shutterEl.preload = 'auto'; shutterEl.setAttribute('playsinline', ''); }
+    if (!shutterElOk){ shutterEl.muted = true; const p = shutterEl.play(); if (p && p.then) p.then(() => { shutterEl.pause(); shutterEl.currentTime = 0; shutterEl.muted = false; shutterElOk = true; }).catch(() => { shutterEl.muted = false; }); }
+  } catch (e){}
+}
+['pointerdown', 'touchend', 'click'].forEach(t => document.addEventListener(t, () => { if (!ac || ac.state !== 'running' || !shutterElOk) unlockAudio(); }, {capture:true, passive:true}));
+document.addEventListener('visibilitychange', () => { if (!document.hidden && ac && ac.state !== 'running') ac.resume().catch(() => {}); });
 function beep(freq = 880, dur = .09, vol = .18){
   if (!ac) return;
+  if (ac.state !== 'running') ac.resume().catch(() => {});
   try {
     const o = ac.createOscillator(), g = ac.createGain();
     o.frequency.value = freq;
@@ -873,7 +893,9 @@ function makeShutter(){
   return buf;
 }
 function shutter(){
+  if ((!ac || ac.state !== 'running') && shutterEl && shutterElOk){ try { shutterEl.currentTime = 0; shutterEl.play().catch(() => {}); } catch (e){} return; }
   if (!ac) return;
+  if (ac.state !== 'running') ac.resume().catch(() => {});
   try {
     const rec = shutterRec; if (!rec) shutterBuf = shutterBuf || makeShutter();
     const src = ac.createBufferSource(), g = ac.createGain(); g.gain.value = rec ? 1 : .8;
