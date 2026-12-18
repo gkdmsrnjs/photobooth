@@ -178,9 +178,9 @@ html.ipad.fsOn #home{margin-left:64px}
 
 /* 4. 사진 선택 · 필터 */
 .two{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(20px,4vw,56px);align-items:center;padding:0 3vw 8px}
-#s-select .two{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto;align-content:center;grid-template-areas:"pv side" "takes takes";gap:16px clamp(16px,3vw,40px)}#s-select .pv{grid-area:pv;align-self:start;justify-self:center}#s-select .pv canvas{max-height:54dvh;max-width:44vw}
+#s-select .two{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto;align-content:center;grid-template-areas:"cnt cnt" "pv side" "takes takes";gap:18px clamp(16px,3vw,40px)}#selCnt{grid-area:cnt;justify-self:center}#s-select .pv{grid-area:pv;align-self:start;justify-self:center}#s-select .pv canvas{max-height:48dvh;max-width:44vw}
 .selSide{grid-area:side;justify-self:center;align-self:start;display:flex;flex-direction:column;align-items:stretch;gap:18px;min-width:0;width:min(100%,520px);container-type:inline-size}
-#s-select .takesBox{grid-area:takes;justify-self:stretch;width:100%}
+#s-select .takesBox{grid-area:takes;justify-self:stretch;width:100%;margin-top:18px}
 #selCnt{aspect-ratio:auto;flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 12px;padding:0;overflow:visible}#selCnt small{font-size:22px;font-weight:600;color:#fff;white-space:nowrap}#selCnt button{margin:0 0 0 4px;padding:7px 14px;font-size:15px}#selCnt b{font-size:22px;font-weight:600;color:#fff;letter-spacing:0;line-height:inherit}
 .pv canvas{display:block;max-height:calc(100dvh - var(--top) - var(--bot) - 16px);max-width:100%;box-shadow:0 18px 40px -16px rgba(0,0,0,.9)}
 /* 사진 목록은 칸 크기를 정확히 재서 꽉 맞게 (브라우저마다 높이 계산이 달라 잘리는 문제 방지) */
@@ -343,8 +343,8 @@ dialog h3{margin:0 0 14px;font-size:22px}
   <section id="s-select" class="view" hidden>
     <div class="two">
       <div class="pv"><canvas id="selCv"></canvas></div>
+      <div class="counter" id="selCnt"><small>사진을 골라주세요</small><b id="cntTxt">0/4</b><button type="button" id="autoPick">자동 선택</button></div>
       <div class="selSide">
-        <div class="counter" id="selCnt"><small>사진을 골라주세요</small><b id="cntTxt">0/4</b><button type="button" id="autoPick">자동 선택</button></div>
         <div id="frPick"></div>
       </div>
       <div class="takesBox"><div id="takes"></div></div>
@@ -1267,8 +1267,8 @@ function fitTakes(){
   const ar = shotAr(), n = el.children.length, g = 6;
   const box = el.parentElement, two = $('#s-select .two'), cs = getComputedStyle(two);
   const port = matchMedia('(max-aspect-ratio:1/1)').matches;
-  const other = Math.max($('#s-select .pv').offsetHeight, $('.selSide').offsetHeight);
-  const gaps = parseFloat(cs.rowGap || 0);
+  const other = $('#selCnt').offsetHeight + Math.max($('#s-select .pv').offsetHeight, $('.selSide').offsetHeight);
+  const gaps = parseFloat(cs.rowGap || 0) * 2 + parseFloat(getComputedStyle(box).marginTop || 0);
   const W = box.clientWidth, H = two.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - gaps - other - 4;
   if (!W || H <= 0) return;
   let best = 0, bc = 4, r = 1; // 4장 이상씩 한 줄에, 가장 크게 보이는 배열로
