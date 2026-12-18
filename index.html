@@ -141,7 +141,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 #s-deco .two{align-items:stretch}#s-deco .pv{align-self:center}
 .decoCol{display:flex;flex-direction:column;min-height:0;min-width:0;justify-content:center}
 .decoCol .hint{margin-bottom:10px}
-.seg{display:flex;gap:8px;margin-bottom:22px}
+.seg{display:flex;gap:8px;margin-bottom:44px}
 .seg button{flex:1;max-width:200px;height:52px;border:0;border-radius:4px;background:var(--tile);color:#ddd;font-size:18px;font-weight:700;outline:3px solid transparent;outline-offset:-3px}
 .seg button.on{background:#fff;color:#111}
 #pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;min-height:0;overflow:auto;max-width:760px}
@@ -205,7 +205,7 @@ dialog h3{margin:0 0 14px;font-size:22px}
   .two .pv{order:-1}
   #s-select .takesBox,#s-filter .filCol,#s-deco .decoCol{justify-self:stretch;align-self:stretch;width:100%}
   #s-deco .decoCol{justify-content:flex-start}
-  .seg{margin-bottom:12px}
+  .seg{margin-bottom:28px}
   .pv canvas{max-height:44dvh}
   #s-done{flex-direction:column}
   .dl canvas{max-height:48dvh}
@@ -1012,6 +1012,9 @@ const STK = [
   ['crown', `<path ${O} fill="#ffc83d" d="M12 78 15 32l19 22 16-32 16 32 19-22 3 46z"/><rect x="11" y="70" width="78" height="14" rx="4" fill="#f59f00" stroke="#fff" stroke-width="5" paint-order="stroke"/><circle cx="15" cy="29" r="6" fill="#ff5d8f"/><circle cx="50" cy="19" r="6" fill="#4dabf7"/><circle cx="85" cy="29" r="6" fill="#ff5d8f"/>`],
   ['cloud', `<path ${O} fill="#e7f5ff" d="M26 76a17 17 0 0 1-2-34 23 23 0 0 1 43-9 18 18 0 0 1 21 17 13 13 0 0 1-4 26z"/><circle cx="41" cy="57" r="3.5" fill="#495057"/><circle cx="61" cy="57" r="3.5" fill="#495057"/><path d="M46 64q5 5 10 0" stroke="#495057" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="34" cy="64" r="5" fill="#ffa8c5" opacity=".7"/><circle cx="68" cy="64" r="5" fill="#ffa8c5" opacity=".7"/>`],
   ['smile', `<circle ${O} cx="50" cy="50" r="42" fill="#ffd23f"/><ellipse cx="37" cy="41" rx="5" ry="8" fill="#5c3b1e"/><ellipse cx="63" cy="41" rx="5" ry="8" fill="#5c3b1e"/><path d="M30 58q20 22 40 0" stroke="#5c3b1e" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="25" cy="58" r="6" fill="#ff8fab" opacity=".65"/><circle cx="75" cy="58" r="6" fill="#ff8fab" opacity=".65"/>`],
+  ['mustache', `<path ${Ow(6)} fill="#3b2a20" d="M50 44c-6-9-17-11-25-5-6 5-12 8-19 4-2-4 1-9 4-9-7-1-11 6-9 12 3 9 14 15 28 13 10-1 17-5 21-9 4 4 11 8 21 9 14 2 25-4 28-13 2-6-2-13-9-12 3 0 6 5 4 9-7 4-13 1-19-4-8-6-19-4-25 5z"/><path d="M38 45q-8-2-14 3" stroke="#6b4f3f" stroke-width="2.5" fill="none" stroke-linecap="round"/>`],
+  ['glasses', `<circle cx="28" cy="50" r="17" fill="#d0ebff" opacity=".55"/><circle cx="72" cy="50" r="17" fill="#d0ebff" opacity=".55"/><g fill="none" stroke-linecap="round"><g stroke="#fff" stroke-width="13"><circle cx="28" cy="50" r="18"/><circle cx="72" cy="50" r="18"/><path d="M46 47q4-6 8 0M10 45 4 38M90 45l6-7"/></g><g stroke="#222" stroke-width="6"><circle cx="28" cy="50" r="18"/><circle cx="72" cy="50" r="18"/><path d="M46 47q4-6 8 0M10 45 4 38M90 45l6-7"/></g></g><path d="M18 42q5-5 11-4M62 42q5-5 11-4" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>`],
+  ['shades', `<g ${O} fill="#212529"><path d="M6 38h40v9c0 13-7 20-20 20S6 60 6 47z"/><path d="M54 38h40v9c0 13-7 20-20 20S54 60 54 47z"/><rect x="40" y="38" width="20" height="7" rx="3"/></g><path d="M13 45l10-4M61 45l10-4" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity=".8"/>`],
   ['flower', `<g ${O} fill="#ffb3c7">${ring(5, 25, (x, y) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="19"/>`)}</g><g fill="#ffb3c7">${ring(5, 25, (x, y) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="19"/>`)}</g><circle cx="50" cy="50" r="15" fill="#ffd23f" stroke="#fff" stroke-width="4"/>`],
   ['note', `<g ${O} fill="#7950f2"><path d="M36 24 84 12v52h-8V31l-32 8v36h-8z"/><ellipse cx="29" cy="76" rx="13" ry="10" transform="rotate(-20 29 76)"/><ellipse cx="69" cy="66" rx="13" ry="10" transform="rotate(-20 69 66)"/></g><path d="M44 33 76 25v6l-32 8z" fill="#7950f2"/>`],
   ['snow', `<g fill="none" stroke-linecap="round"><g stroke="#fff" stroke-width="15">${snowArms}</g><g stroke="#4dabf7" stroke-width="6.5">${snowArms}</g></g><circle cx="50" cy="50" r="7" fill="#4dabf7" stroke="#fff" stroke-width="3"/>`],
