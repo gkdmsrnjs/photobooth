@@ -110,6 +110,8 @@ html.ipad.fsOn #home{margin-left:64px}
 #app.fbg.art{background:var(--fbg) center/cover no-repeat var(--fbgc,#222)}
 #app.art #prepImg{display:none}
 #app.art .pill{display:none}
+#prepMsg{display:none;margin:0}
+#app.art:not(.camerr) #prepMsg{display:block;position:fixed;left:0;right:0;z-index:2;text-align:center;top:calc(44% + min(60vw,98vh) * .19 + 3vh);font-size:clamp(20px,2.4vw,30px);font-weight:600;color:#2e3b63;letter-spacing:.02em;animation:blink 1.6s ease-in-out infinite}
 #app.art.camerr .pill{display:block;position:fixed;left:50%;bottom:max(27vh,190px);transform:translateX(-50%);z-index:2;max-width:90vw}
 #app.art #ttl,#app.art #limit{text-shadow:none;background:rgba(24,24,26,.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff}
 #app.art #ttl{justify-self:center;padding:9px 26px;border-radius:999px;font-size:clamp(17px,1.9vw,22px);font-weight:600}
@@ -137,6 +139,7 @@ html.ipad.fsOn #home{margin-left:64px}
 #artBg.sfc .sw.b{right:0;bottom:0;transform:rotate(180deg)}
 @media (max-aspect-ratio:1/1){
   #artBg.winter .title{width:84vw;top:41%}
+  #app.art:not(.camerr) #prepMsg{top:calc(41% + 84vw * .19 + 3vh)}
   #artBg.yellow .logo{height:auto;width:46vw}
   #artBg.sfc .title{width:84vw}
   #artBg.sfc .sw{width:70vw}
@@ -324,6 +327,7 @@ dialog h3{margin:0 0 14px;font-size:22px}
   <section id="s-shoot" class="view" hidden>
     <div id="prep">
       <img id="prepImg" alt="">
+      <p id="prepMsg">카메라 준비 중입니다</p>
       <div class="pill"><b>화면 속 카메라를 바라봐 주세요</b><p id="prepTxt">카메라 준비 중입니다.</p></div>
       <button class="btn dk" id="upBtn" type="button" hidden>사진 불러오기</button>
     </div>
@@ -1067,16 +1071,13 @@ ENTER.shoot = async () => {
   app.classList.add('fbg'); app.classList.toggle('art', !!art); app.classList.toggle('themed', !!theme); app.classList.remove('camerr');
   showArt(theme);
   if (art && !theme) edgeColor(art).then(c => { if (c && tok === shootTok) app.style.setProperty('--fbgc', c); });
-  title('카메라 준비 중입니다');
+  title('촬영');
   $('#prepTxt').textContent = '카메라 준비 중입니다.';
   nav({back: () => go('style')});
   video.classList.toggle('mir', CFG.mirror);
-  // 준비 화면 카운트다운과 카메라 켜기를 동시에
-  const prepSec = 3;
-  const el = $('#limit'); el.hidden = false; el.classList.remove('hurry');
-  const camP = startCam();
-  for (let s = prepSec; s > 0; s--){ if (tok !== shootTok) return; el.textContent = s; await sleep(1000); }
-  const ok = await camP;
+  // 카메라가 켜지는 동안만 준비 화면을 보여줌 (숫자 없이, 너무 짧게 깜빡이지 않도록 최소 1.2초)
+  const el = $('#limit'); el.hidden = true; el.classList.remove('hurry');
+  const [ok] = await Promise.all([startCam(), sleep(1200)]);
   if (tok !== shootTok) return;
   if (!ok){
     el.hidden = true;
