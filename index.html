@@ -89,7 +89,8 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 #intro b{font-size:clamp(40px,5.4vw,72px);font-weight:800;letter-spacing:-.03em}
 #intro span{font-size:clamp(18px,2vw,26px);color:var(--mute)}
 @keyframes introIn{from{opacity:0;transform:translateY(12px)}}
-#live{flex:1;min-height:0;display:grid;grid-template-columns:200px minmax(0,1fr) 200px;gap:20px}
+#live{flex:1;min-height:0;display:grid;grid-template-columns:200px minmax(0,1fr) 200px;grid-template-rows:minmax(0,1fr);gap:20px;padding-bottom:20px}
+#live>.side{min-height:0}
 .side{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px}
 .cnt{font-weight:800;line-height:1;letter-spacing:-.04em}
 .cnt b{font-size:84px}.cnt span{font-size:34px;color:var(--mute)}
@@ -105,8 +106,9 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 #flash.go{animation:fl .45s ease-out}
 @keyframes fl{0%{opacity:1}100%{opacity:0}}
 #camMsg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px;color:#eee;font-size:19px;background:#000}
-#strip{display:flex;flex-direction:column;gap:6px;max-height:100%;overflow:hidden}
-#strip i{width:120px;aspect-ratio:var(--ar);background:var(--tile);background-size:cover;background-position:center;outline:2px solid transparent}
+/* 촬영 칸이 세로로 긴 2×2여도 썸네일이 화면 높이에 맞게 줄어들도록 */
+#strip{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;height:100%;overflow:hidden}
+#strip i{flex:none;height:min(calc(120px / var(--ar)), calc((100% - (var(--n, 8) - 1) * 6px) / var(--n, 8)));aspect-ratio:var(--ar);background:var(--tile);background-size:cover;background-position:center;outline:2px solid transparent}
 #strip i.now{outline-color:#fff}
 .btn{height:56px;border:0;border-radius:4px;background:#fff;color:#111;font-size:19px;font-weight:700;padding:0 26px}
 .btn.dk{background:var(--tile2);color:#fff}
@@ -122,11 +124,14 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 #takes img{display:block;width:100%;height:100%;object-fit:cover}
 #takes button.on{outline:4px solid #fff;outline-offset:-4px}
 #takes button.on::after{content:attr(data-n);position:absolute;top:8px;left:8px;width:34px;height:34px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:800;font-size:18px}
-.counter{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;aspect-ratio:var(--ar);min-height:0;overflow:hidden;text-align:center}
+.counter{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;aspect-ratio:var(--ar);min-height:0;overflow:hidden;text-align:center}
 .counter small{font-size:16px;color:#ddd}
 .counter b{font-size:clamp(28px,min(5vw,7vh),64px);font-weight:800;letter-spacing:-.03em;line-height:1}
-.counter button{white-space:nowrap;flex:none;min-width:max-content;height:auto;line-height:1.2;margin-top:6px;border:0;background:var(--tile);border-radius:4px;padding:8px 14px;font-size:15px;color:#ddd}
-#fil{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-content:center}
+.counter button{white-space:nowrap;flex:none;min-width:max-content;height:auto;line-height:1.2;margin-top:8px;border:0;background:var(--tile);border-radius:4px;padding:8px 14px;font-size:15px;color:#ddd}
+#s-filter .two{align-items:stretch}#s-filter .pv{align-self:center}
+.filCol{display:flex;flex-direction:column;min-height:0;min-width:0}
+.filBox{position:relative;flex:1;min-height:0}
+#fil{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-content:center;justify-content:center}
 #fil button{border:0;padding:10px;background:var(--tile);border-radius:3px;display:flex;flex-direction:column;gap:8px;align-items:center;font-size:17px;font-weight:600;outline:3px solid transparent;outline-offset:-3px}
 #fil img{width:100%;aspect-ratio:var(--ar);object-fit:cover;display:block}
 #fil button.on{outline-color:#fff}
@@ -176,7 +181,7 @@ dialog h3{margin:0 0 14px;font-size:22px}
   #strip i{width:auto;height:64px}
   .two{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);justify-items:center}
   .two .pv{order:-1}
-  #s-select .takesBox{justify-self:stretch;align-self:stretch;width:100%}
+  #s-select .takesBox,#s-filter .filCol{justify-self:stretch;align-self:stretch;width:100%}
   .pv canvas{max-height:44dvh}
   #s-done{flex-direction:column}
   .dl canvas{max-height:48dvh}
@@ -240,7 +245,7 @@ dialog h3{margin:0 0 14px;font-size:22px}
 
   <section id="s-filter" class="view" hidden>
     <div class="two">
-      <div><p class="hint">필터를 골라주세요</p><div id="fil"></div></div>
+      <div class="filCol"><p class="hint">필터를 골라주세요</p><div class="filBox"><div id="fil"></div></div></div>
       <div class="pv"><canvas id="filCv"></canvas></div>
     </div>
   </section>
@@ -299,7 +304,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
-const FILTERS = [{id:'none', name:'원본'}, {id:'soft', name:'뽀샤시'}, {id:'mono', name:'흑백'}, {id:'film', name:'필름'}, {id:'cool', name:'쿨톤'}];
+const FILTERS = [{id:'none', name:'원본'}, {id:'soft', name:'뽀샤시'}, {id:'mono', name:'흑백'}, {id:'film', name:'필름'}, {id:'cool', name:'쿨톤'}, {id:'bright', name:'화사하게'}, {id:'noir', name:'감성 흑백'}];
 const LAY = l => l === '1x4' ? '세로형 1×4' : l === '2x2' ? '2×2' : (l || '');
 const design = f => f.design || f.name;
 let DESIGNS = [...new Set(FR.map(design))];
@@ -567,12 +572,31 @@ function filtered(shot, f){
   x.drawImage(shot, 0, 0);
   const id = x.getImageData(0, 0, c.width, c.height), d = id.data;
   const cl = v => v < 0 ? 0 : v > 255 ? 255 : v;
+  // 화사하게: 중간 밝기를 끌어올리는 곡선 / 감성 흑백: 진한 대비 곡선
+  const LUT = f === 'bright' ? Array.from({length:256}, (_, v) => 255 * Math.pow(v / 255, .72))
+            : f === 'noir' ? (() => { const k = v => 1 / (1 + Math.exp(-(v - 142) / 36)), a = k(0), z = k(255);
+                                     return Array.from({length:256}, (_, v) => 255 * (k(v) - a) / (z - a)); })() : null;
+  const W = c.width, H = c.height, cx = W / 2, cy = H / 2, R2 = cx * cx + cy * cy;
   for (let i = 0; i < d.length; i += 4){
     let r = d[i], g = d[i + 1], b = d[i + 2];
     if (f === 'mono'){ let y = .299 * r + .587 * g + .114 * b; y = (y - 128) * 1.12 + 132; r = g = b = y; }
     else if (f === 'soft'){ r = r * .86 + 46; g = g * .86 + 38; b = b * .86 + 40; }
     else if (f === 'film'){ r = (r - 128) * .9 + 140; g = (g - 128) * .9 + 132; b = (b - 128) * .82 + 116; }
     else if (f === 'cool'){ r = r * .94 + 2; g = g * .99 + 6; b = b * 1.04 + 16; }
+    else if (f === 'bright'){
+      r = LUT[r] + 6; g = LUT[g] + 3; b = LUT[b];
+      const y = .299 * r + .587 * g + .114 * b; r = y + (r - y) * 1.08; g = y + (g - y) * 1.08; b = y + (b - y) * 1.08;
+    }
+    else if (f === 'noir'){
+      // 따뜻한 톤의 진한 흑백 + 필름 입자 + 가장자리 살짝 어둡게
+      const p = i >> 2, px = p % W, py = (p / W) | 0;
+      let y = LUT[Math.round(.299 * r + .587 * g + .114 * b)];
+      const dx = px - cx, dy = py - cy; y *= 1 - .22 * (dx * dx + dy * dy) / R2;
+      const n = ((Math.imul(p ^ 0x9e3779b9, 2654435761) >>> 0) / 4294967296 - .5) * 18;
+      y += n;
+      y = y * .93 + 6; // 하이라이트가 하얗게 날아가지 않게 살짝 눌러줌
+      r = y * 1.01 + 3; g = y * .985 + 1; b = y * .93;
+    }
     d[i] = cl(r); d[i + 1] = cl(g); d[i + 2] = cl(b);
   }
   x.putImageData(id, 0, 0);
@@ -688,6 +712,7 @@ function fitStage(){
 }
 const ro = new ResizeObserver(fitStage); ro.observe($('#stagebox'));
 function renderStrip(){
+  $('#strip').style.setProperty('--n', nShots());
   $('#strip').innerHTML = Array.from({length:nShots()}, (_, i) => {
     const t = S.takes[i];
     return `<i class="${i === S.takes.length ? 'now' : ''}"${t ? ` style="background-image:url(${t._th})"` : ''}></i>`;
@@ -798,6 +823,19 @@ function fitTakes(){
   el.style.gridTemplateColumns = `repeat(${bc}, ${Math.floor(best)}px)`;
 }
 new ResizeObserver(fitTakes).observe($('#takes'));
+// 필터 목록도 칸 크기에 꽉 맞게 (버튼 = 사진 + 이름 글자)
+function fitFil(){
+  const el = $('#fil'); if (!el || $('#s-filter').hidden || !S.info) return;
+  const s0 = S.info.slots[0], ar = s0.w / s0.h, n = el.children.length, g = 8, padX = 20, extra = 52;
+  const W = el.clientWidth, H = el.clientHeight; if (!W || !H) return;
+  let best = 0, bc = 3;
+  for (let c = 1; c <= n; c++){
+    const r = Math.ceil(n / c), w = Math.min((W - g * (c - 1)) / c, ((H - g * (r - 1)) / r - extra) * ar + padX);
+    if (w > best){ best = w; bc = c; }
+  }
+  el.style.gridTemplateColumns = `repeat(${bc}, ${Math.floor(best)}px)`;
+}
+new ResizeObserver(fitFil).observe($('#fil'));
 function drawSel(){
   compose($('#selCv'), S.info.ps, picked());
   document.querySelectorAll('#takes button[data-i]').forEach(b => {
@@ -836,7 +874,7 @@ ENTER.filter = () => {
   title('필터 선택');
   const p0 = S.takes[S.picks[0]];
   $('#fil').innerHTML = FILTERS.map(f => `<button type="button" data-f="${f.id}"><img src="${thumb(filtered(p0, f.id), 220)}" alt="">${f.name}</button>`).join('');
-  drawFil();
+  drawFil(); fitFil();
   nav({back: () => go('select'), next: () => go('done')});
   limit(CFG.lim, () => go('done'));
 };
