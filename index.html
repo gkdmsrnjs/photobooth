@@ -943,7 +943,7 @@ async function makeVideo(){
       ctx.translate(-Math.random() * 128, -Math.random() * 128); ctx.fillStyle = noise; ctx.fillRect(0, 0, cv.width + 128, cv.height + 128); ctx.restore();
     }
     ctx.drawImage(ov, 0, 0);
-    decorate(ctx, cv.width, cv.height, {date:true, stk:true});
+    decorate(ctx, cv.width, cv.height, {date:true, stk:false});
   };
   draw();
   const rec = new MediaRecorder(cv.captureStream(30), {mimeType:outType, videoBitsPerSecond:4000000}), chunks = [];
