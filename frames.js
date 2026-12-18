@@ -13,8 +13,8 @@
  * layout 값은 목록 필터에만 쓰입니다. 칸 개수와 위치는 이미지에서 자동으로 찾습니다.
  */
 window.PHOTOBOOTH_FRAMES = [
-  { id: 'chungcheongu-1x4', name: '충청U',            layout: '1x4', src: 'frames/chungcheongu-1x4.webp', bg: 'frames/bg-chungcheongu.webp' },
-  { id: 'chungcheongu-2x2', name: '충청U',            layout: '2x2', src: 'frames/chungcheongu-2x2.webp', bg: 'frames/bg-chungcheongu.webp' },
+  { id: 'chungcheongu-1x4', name: '충청U',            layout: '1x4', src: 'frames/chungcheongu-1x4-v2.webp', bg: 'frames/bg-chungcheongu.webp' },
+  { id: 'chungcheongu-2x2', name: '충청U',            layout: '2x2', src: 'frames/chungcheongu-2x2-v2.webp', bg: 'frames/bg-chungcheongu.webp' },
   { id: 'sfc-1x4',          name: 'SFC 학생신앙운동', layout: '1x4', src: 'frames/sfc-1x4.webp', bg: 'frames/bg-sfc.webp' },
   { id: 'sfc-2x2',          name: 'SFC 학생신앙운동', layout: '2x2', src: 'frames/sfc-2x2.webp', bg: 'frames/bg-sfc.webp' },
   { id: 'usfc-1x4',         name: '겨울대대',         layout: '1x4', src: 'frames/usfc-1x4.webp', bg: 'frames/bg-usfc.webp' },

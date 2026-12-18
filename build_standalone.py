@@ -27,7 +27,7 @@ def inline(m):
 
 head, sep, body = frames.partition('window.PHOTOBOOTH_FRAMES')
 frames = head + sep + re.sub(r"((?:src|bg):\s*)'([^']+)'", inline, body)
-tag = '<script src="frames.js"></script>'
+tag = '''<script>document.write('<script src="frames.js?t=' + Date.now() + '"><\\/script>');</script>'''
 assert tag in html, 'index.html 안에서 frames.js 스크립트 태그를 찾지 못했어요'
 html = html.replace(tag, '<script>\n' + frames + '\n</script>')
 for lib in ['qrcode.js']:

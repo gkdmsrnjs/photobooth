@@ -288,7 +288,8 @@ dialog h3{margin:0 0 14px;font-size:22px}
 <div id="toast" hidden></div>
 <div id="print"><img id="printImg" alt=""></div>
 
-<script src="frames.js"></script>
+<!-- 프레임 목록은 항상 최신으로 불러오기 (브라우저가 예전 목록을 기억해 두지 않게) -->
+<script>document.write('<script src="frames.js?t=' + Date.now() + '"><\/script>');</script>
 <script src="qrcode.js"></script>
 <script>
 {
