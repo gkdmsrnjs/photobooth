@@ -81,12 +81,12 @@ html.ipad.fsOn #home{margin-left:64px}
 .fc{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:10px}
 .fc{min-width:0}
 .ftab{margin:0;width:min(420px,80vw)}
-#frPick{display:flex;flex-direction:column;align-items:flex-start;gap:12px;min-width:0;align-self:stretch}
-#frPick .ftab{width:min(240px,100%)}#frPick .ftab button{height:44px;font-size:17px}
-#frPick #colSw{gap:12px;grid-template-columns:repeat(4,auto)}#frPick #colSw i{width:clamp(38px,4.4vw,52px);height:clamp(38px,4.4vw,52px)}
-.fthumbs{display:flex;flex-direction:row;gap:clamp(12px,2vw,24px);align-items:flex-start}
+#frPick{display:flex;flex-direction:column;align-items:stretch;gap:18px;min-width:0;align-self:stretch}
+#frPick .ftab{width:100%;margin:0}#frPick .ftab button{height:56px;font-size:20px;max-width:none}
+#frPick #colSw{gap:22px 0;grid-template-columns:repeat(4,auto);justify-content:space-between;padding:6px 9px}#frPick #colSw i{width:min(64px,calc((100cqw - 18px) / 5.5));height:min(64px,calc((100cqw - 18px) / 5.5))}
+.fthumbs{display:flex;flex-direction:row;gap:12px;align-items:flex-start;justify-content:space-between;padding:0 6px}
 .ft{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:8px;color:#ddd;font-size:15px;min-width:0}
-.ft img{height:clamp(110px,22vh,220px);max-width:calc((50vw - 90px) / 3);object-fit:contain;width:auto;display:block;border-radius:2px;outline:3px solid transparent;outline-offset:3px}
+.ft img{height:min(30vh,320px,var(--k,3) * (100cqw - 48px) / 3);object-fit:contain;width:auto;display:block;border-radius:2px;outline:3px solid transparent;outline-offset:3px}
 .ft.on img{outline-color:#fff}.ft.on{color:#fff;font-weight:700}.ftab button{max-width:none}
 .ftab button.on{background:#fff;color:#111}
 .glab{margin:0 0 14px;font-size:19px;font-weight:700;color:#eee;text-align:center}
@@ -178,10 +178,10 @@ html.ipad.fsOn #home{margin-left:64px}
 
 /* 4. 사진 선택 · 필터 */
 .two{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(20px,4vw,56px);align-items:center;padding:0 3vw 8px}
-#s-select .two{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto;align-content:center;grid-template-areas:"pv side" "takes takes";gap:16px clamp(16px,3vw,40px)}#s-select .pv{grid-area:pv;align-self:start;justify-self:center}#s-select .pv canvas{max-height:46dvh;max-width:60vw}
-.selSide{grid-area:side;justify-self:start;align-self:start;display:flex;flex-direction:column;align-items:flex-start;gap:16px;min-width:0;width:100%;max-width:520px}
+#s-select .two{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto;align-content:center;grid-template-areas:"pv side" "takes takes";gap:16px clamp(16px,3vw,40px)}#s-select .pv{grid-area:pv;align-self:start;justify-self:center}#s-select .pv canvas{max-height:54dvh;max-width:44vw}
+.selSide{grid-area:side;justify-self:center;align-self:start;display:flex;flex-direction:column;align-items:stretch;gap:18px;min-width:0;width:min(100%,520px);container-type:inline-size}
 #s-select .takesBox{grid-area:takes;justify-self:stretch;width:100%}
-#selCnt{aspect-ratio:auto;flex-direction:row;flex-wrap:wrap;justify-content:flex-start;align-items:baseline;gap:6px 10px;padding:0;overflow:visible}#selCnt small{font-size:15px;white-space:nowrap}#selCnt button{margin:0 0 0 4px;padding:6px 12px;font-size:14px;align-self:center}#selCnt b{font-size:15px;font-weight:400;color:#ddd;letter-spacing:0}
+#selCnt{aspect-ratio:auto;flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 12px;padding:0;overflow:visible}#selCnt small{font-size:22px;font-weight:600;color:#fff;white-space:nowrap}#selCnt button{margin:0 0 0 4px;padding:7px 14px;font-size:15px}#selCnt b{font-size:22px;font-weight:600;color:#fff;letter-spacing:0;line-height:inherit}
 .pv canvas{display:block;max-height:calc(100dvh - var(--top) - var(--bot) - 16px);max-width:100%;box-shadow:0 18px 40px -16px rgba(0,0,0,.9)}
 /* 사진 목록은 칸 크기를 정확히 재서 꽉 맞게 (브라우저마다 높이 계산이 달라 잘리는 문제 방지) */
 .takesBox{position:relative;min-height:0;min-width:0}
@@ -277,7 +277,7 @@ dialog h3{margin:0 0 14px;font-size:22px}
   #strip{flex-direction:row;justify-content:center}
   #strip i{width:auto;height:64px}
   .two{padding:0 2vw 8px;gap:20px}
-  #s-select .pv canvas{max-height:44dvh;max-width:50vw}
+  #s-select .pv canvas{max-height:50dvh;max-width:52vw}
   .frow.basic{flex-direction:column}
   .frow.basic .fc img{max-height:calc(100dvh - var(--top) - var(--bot) - 420px)}
   #s-filter .two{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);justify-items:center;gap:14px}
@@ -522,7 +522,7 @@ function limit(sec, cb){
 let NAV = {};
 function nav(o){
   NAV = o;
-  $('#bot').hidden = !o.back && !o.next;
+  $('#bot').hidden = !o.back && !o.next && !o.keep;
   $('#back').style.visibility = o.back ? 'visible' : 'hidden';
   $('#nextw').hidden = !o.next;
   $('#nextTxt').textContent = o.text || '다음 버튼을 눌러주세요';
@@ -1238,7 +1238,7 @@ function renderFrPick(){
   const tabs = `<div class="seg ftab">${[['dd', '대대'], ['basic', '기본']].map(([k, t]) => `<button type="button" data-t="${k}" class="${S.ftab === k ? 'on' : ''}">${t}</button>`).join('')}</div>`;
   const body = S.ftab === 'basic'
     ? `<div id="colSw">${BASIC_COLORS.map(([n, c]) => `<i role="button" aria-label="${n}" title="${n}" data-c="${c}" class="${c === basicColor ? 'on' : ''}" style="background:${c}"></i>`).join('')}</div>`
-    : `<div class="fthumbs">${tabFrames().map(f => `<button type="button" class="ft${S.fr && S.fr.id === f.id ? ' on' : ''}" data-id="${esc(f.id)}"><img src="${esc(frSrc(f))}" alt=""><span>${esc(f.name)}</span></button>`).join('')}</div>`;
+    : `<div class="fthumbs" style="--k:${S.lay === '2x2' ? 1.5 : 3}">${tabFrames().map(f => `<button type="button" class="ft${S.fr && S.fr.id === f.id ? ' on' : ''}" data-id="${esc(f.id)}"><img src="${esc(frSrc(f))}" alt=""><span>${esc(f.name)}</span></button>`).join('')}</div>`;
   $('#frPick').innerHTML = tabs + body;
 }
 async function pickFrame(id){
@@ -1303,7 +1303,7 @@ function drawSel(){
   const done = S.picks.filter(k => k >= 0).length;
   $('#cntTxt').textContent = `${done}/${S.picks.length}`;
   if (done === S.picks.length) nav({next: () => go(afterSel())});
-  else nav({});
+  else nav({keep: true}); // 다음 버튼 자리를 미리 비워둬서 다 골라도 화면이 움직이지 않게
 }
 function autoPick(){
   const used = new Set(S.picks), free = S.takes.map((_, i) => i).filter(i => !used.has(i));
@@ -1439,12 +1439,12 @@ const STK_DEF = [
   ['k-bab', 'talk', 190, 120, `<ellipse cx="97" cy="56" rx="88" ry="48" fill="#000" opacity=".12" transform="translate(4 5)"/>` + bub('<ellipse cx="95" cy="54" rx="88" ry="48"/><path d="M48 92 34 116l34-18z"/>', '#fff', 2, '#111'), [['밥 언제\n먹어요..?', 95, 55, 33, '#111', {f:'gs', lh:1.05}]]],
   ['k-heok', 'talk', 110, 110, bub('<circle cx="52" cy="58" r="42"/><path d="M20 84 8 104l28-12z"/>', '#fff', 2.2, '#111'), [['헉', 52, 58, 44, '#111', {f:'han'}]]],
   ['k-speed', 'talk', 190, 130, speed(190, 130, 70), [['귀엽다', 95, 66, 40, '#111', {f:'jua'}]]],
-  ['k-grace', 'talk', 160, 58, `<rect x="4" y="4" width="152" height="50" fill="#fff" ${LBs(1.6)}/>`, [['은혜 충만', 80, 30, 26, '#111', {f:'my'}]]],
   ['k-amen', 'talk', 170, 130, `<polygon points="${jag(85, 65, 82, 62, 16, .3, 21, .5)}" fill="#ffe066" ${LB}/>`, [['아멘!', 85, 66, 40, '#c8101c', {f:'ga9', grad:['#ff3a3a', '#9c0008'], stroke:'#fff', sw:6, ls:1}]]],
+  ['k-dd', 'talk', 170, 116, bub('<ellipse cx="85" cy="52" rx="78" ry="44"/><path d="M48 86 34 112l40-22z"/>', '#fff', 2.2, '#111'), [['대대☆', 85, 53, 40, '#111', {f:'cg'}]]],
+  ['k-grace', 'talk', 160, 58, `<rect x="4" y="4" width="152" height="50" fill="#fff" ${LBs(1.6)}/>`, [['은혜 충만', 80, 30, 26, '#111', {f:'my'}]]],
   ['tv-q', 'talk', 360, 100, qBar(360, 100), [['Q', 43, 42, 62, '#fff', {f:'my', grad:['#fff4b0', '#c47a0e'], stroke:'#2a1800', sw:3}], ['', 222, 51, 33, '#111', {segs:[['지금 ', 'myr', '#141414', 1], ['지쳤나요?', 'my', '#3b150a', 1.12]]}]]],
   ['tv-no', 'talk', 210, 80, tvBox(210, 80, true), [['아니요', 116, 42, 46, '#c8101c', {f:'ga9', grad:['#ff3a3a', '#9c0008'], stroke:'#fff', sw:5, ls:-1}]]],
   ['k-king', 'talk', 170, 90, ``, [['킹청', 85, 46, 66, '#f2a900', {f:'han', grad:['#fff3a0', '#f2a900'], stroke:'#3a2200', sw:8}]]],
-  ['k-dd', 'talk', 170, 116, bub('<ellipse cx="85" cy="52" rx="78" ry="44"/><path d="M48 86 34 112l40-22z"/>', '#fff', 2.2, '#111'), [['대대☆', 85, 53, 40, '#111', {f:'cg'}]]],
 ];
 
 // ===== 스티커 그리기 =====
@@ -1455,6 +1455,7 @@ const svgUrl = (b, w = 100, h = 100) => 'data:image/svg+xml;charset=utf-8,' + en
 const mkStk = ([id, cat, w, h, svg, txt = []]) => ({id, cat, w, h, svg, txt, img:null, url:''});
 const STK = STK_DEF.map(mkStk);
 const STKBY = Object.fromEntries(STK.map(k => [k.id, k]));
+STKBY['tv-no'].z = .75; // 아니요는 붙일 때 조금 작게
 // 모양(svg) 위에 글자를 얹어 그림 한 장으로 만듦
 async function renderStk(k){
   const P = 6, c = mk(k.w * P, k.h * P), x = c.getContext('2d');
@@ -1500,7 +1501,7 @@ let palList = [], palPage = 0, palKey = '', palPages = 1;
 function fitPal(){
   const box = $('#pal'), el = $('#palGrid'), n = palList.length; if (!n){ el.innerHTML = ''; return; }
   const g = 8, W = box.clientWidth - 2, H = box.clientHeight - 2; if (W <= 0 || H <= 0) return;
-  const wide = k => k.w / k.h >= 1.7, cells = palList.reduce((a, k) => a + (wide(k) ? 2 : 1), 0); // 가로로 긴 말풍선은 두 칸
+  const wide = k => k.w / k.h >= 2.7, cells = palList.reduce((a, k) => a + (wide(k) ? 2 : 1), 0); // 가로로 긴 말풍선은 두 칸
   const minS = 62, maxS = 120;
   // 폭을 꽉 채우면서 세로에 다 들어가는 가장 큰 칸 크기
   // c칸 줄에 빈틈을 채워 가며(dense) 놓았을 때 몇 줄이 되는지
@@ -1576,7 +1577,7 @@ $('#pal').addEventListener('click', e => {
   const b = e.target.closest('button[data-s]'); if (!b) return;
   if (S.stk.length >= 24) return toast('스티커는 24개까지 붙일 수 있어요');
   const I = S.info, narrow = I.W / I.H < .5, j = () => (Math.random() - .5) * .12;
-  S.stk.push({id:b.dataset.s, x:.5 + j(), y:.5 + j() * I.W / I.H, s:Math.min(.8, (narrow ? .26 : .19) * STKBY[b.dataset.s].w / 100), r:0});
+  S.stk.push({id:b.dataset.s, x:.5 + j(), y:.5 + j() * I.W / I.H, s:Math.min(.8, (narrow ? .26 : .19) * STKBY[b.dataset.s].w / 100 * (STKBY[b.dataset.s].z || 1)), r:0});
   selStk = S.stk.length - 1; renderStage();
 });
 $('#stkClr').addEventListener('click', () => { S.stk = []; selStk = -1; renderStage(); });
