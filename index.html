@@ -81,14 +81,14 @@ html.ipad.fsOn #home{margin-left:64px}
 .fc{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:10px}
 .fc{min-width:0}
 .fc .im{padding:6px;border-radius:4px;outline:3px solid transparent;transition:outline-color .15s}
-.fc img{display:block;width:auto;height:auto;max-height:min(50vh,450px,calc(100dvh - var(--top) - var(--bot) - 190px));max-width:calc((100vw - 3 * var(--fg) - 80px) / 4 - 12px);box-shadow:0 16px 36px -14px rgba(0,0,0,.9)}
+.fc img{display:block;width:auto;height:auto;max-height:min(52vh,470px,calc(100dvh - var(--top) - var(--bot) - 110px));max-width:calc((100vw - 3 * var(--fg) - 80px) / 4 - 12px);box-shadow:0 16px 36px -14px rgba(0,0,0,.9)}
 .fc.on .im{outline-color:#fff}
 .fc i{font-style:normal;font-size:12px;background:#fff;color:#111;padding:1px 8px;border-radius:2px;font-weight:600}
 .fc span{font-size:17px}
-.fc{position:relative}
-.fc .sw{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:12px;display:grid;grid-template-columns:repeat(4,auto);gap:10px;justify-content:center}
-.fc .sw i{width:26px;height:26px;border-radius:50%;box-shadow:0 0 0 1px rgba(255,255,255,.35) inset,0 0 0 1px rgba(0,0,0,.4);outline:3px solid transparent;outline-offset:2px;cursor:pointer}
-.fc .sw i.on{outline-color:#fff}
+#colRow{margin-bottom:14px}
+#colSw{display:flex;flex-wrap:wrap;gap:10px}
+#colSw i{width:34px;height:34px;border-radius:50%;box-shadow:0 0 0 1px rgba(255,255,255,.35) inset,0 0 0 1px rgba(0,0,0,.4);outline:3px solid transparent;outline-offset:3px;cursor:pointer}
+#colSw i.on{outline-color:#fff}
 
 /* 3. 촬영 */
 #prep{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px}
@@ -340,6 +340,7 @@ dialog h3{margin:0 0 14px;font-size:22px}
   <section id="s-deco" class="view" hidden>
     <div class="two">
       <div class="decoCol">
+        <div id="colRow" hidden><p class="hint">프레임 색상</p><div id="colSw"></div></div>
         <div class="opts">
           <div><p class="hint">날짜를 넣을까요?</p>
           <div class="seg" id="dateSeg"><button type="button" data-d="0">날짜 없이</button><button type="button" data-d="1">날짜 넣기</button></div></div>
@@ -424,7 +425,7 @@ document.addEventListener('fullscreenchange', fsSync); document.addEventListener
 let FR = window.PHOTOBOOTH_FRAMES || [];
 /* 기본 프레임: 코드로 그리는 단색 프레임 (색상 선택 가능) */
 const BASIC_COLORS = [['흰색','#ffffff'],['검정','#141414'],['분홍','#f6c5d3'],['하늘','#bcdcf3'],['노랑','#f9e3a0'],['연두','#cde6b6'],['보라','#d6caf0'],['베이지','#e8dac4']];
-let basicColor = (() => { try { return localStorage.getItem('pb-basic-color') || '#ffffff'; } catch (e) { return '#ffffff'; } })();
+let basicColor = '#ffffff';
 function basicSrc(layout, color){
   const two = layout === '2x2', W = two ? 2000 : 1000, H = 3000;
   const ys = two ? [[446, 1453], [1518, 2525]] : [[324, 877], [913, 1466], [1502, 2055], [2091, 2644]];
@@ -440,7 +441,7 @@ function basicSrc(layout, color){
 ['1x4', '2x2'].forEach(l => { if (FR.some(f => f.layout === l)) FR.unshift({id: 'basic-' + l, name: '기본', layout: l, basic: true, src: ''}); });
 FR.sort((a, b) => (b.basic ? 1 : 0) - (a.basic ? 1 : 0));
 function setBasicColor(color){
-  basicColor = color; try { localStorage.setItem('pb-basic-color', color); } catch (e) {}
+  basicColor = color;
   FR.forEach(f => { if (f.basic){ f.src = ''; cache.delete(f.id); } });
 }
 const frSrc = f => f.basic ? (f.src || (f.src = basicSrc(f.layout, basicColor))) : f.src;
@@ -583,6 +584,7 @@ const layFrames = () => FR.filter(f => (f.layout || '') === S.lay);
 ENTER.frame = () => {
   title('프레임 선택');
   S.fr = null; S.info = null;
+  if (basicColor !== '#ffffff') setBasicColor('#ffffff'); // 기본 프레임은 흰색으로 시작 (색은 꾸미기에서 고름)
   renderFrames();
   nav({back: () => go('style'), next: () => S.info && go('shoot'), on: false});
   limit(CFG.lim, async () => {
@@ -594,7 +596,6 @@ function renderFrames(){
   $('#frames').innerHTML = layFrames().map(f => `
     <button class="fc${S.fr && S.fr.id === f.id ? ' on' : ''}" type="button" data-id="${esc(f.id)}">
       <div class="im"><img src="${esc(frSrc(f))}" alt=""></div><span>${esc(f.name)}</span>
-      ${f.basic ? `<span class="sw">${BASIC_COLORS.map(([n, c]) => `<i role="button" aria-label="${n}" title="${n}" data-c="${c}" class="${c === basicColor ? 'on' : ''}" style="background:${c}"></i>`).join('')}</span>` : ''}
     </button>`).join('');
 }
 async function selectFrame(id){
@@ -613,8 +614,6 @@ async function selectFrame(id){
 }
 $('#frames').addEventListener('click', e => {
   const b = e.target.closest('.fc'); if (!b) return;
-  const sw = e.target.closest('.sw i');
-  if (sw && sw.dataset.c !== basicColor){ setBasicColor(sw.dataset.c); if (S.fr && S.fr.basic) S.fr = null; }
   selectFrame(b.dataset.id);
 });
 
@@ -1409,6 +1408,7 @@ let selStk = -1;
 ENTER.deco = () => {
   title('꾸미기');
   selStk = -1;
+  $('#colRow').hidden = !S.fr.basic; renderColSw();
   drawDeco(); requestAnimationFrame(fitPal);
   nav({back: () => go('filter'), next: () => go('done')});
   limit(CFG.lim ? Math.max(CFG.lim, 90) : 0, () => go('done'));
@@ -1425,6 +1425,16 @@ function renderStage(){
   st.innerHTML = S.stk.map((k, i) => `<div class="stk${i === selStk ? ' sel' : ''}" data-i="${i}" style="aspect-ratio:${STKBY[k.id].w}/${STKBY[k.id].h}"><img src="${STKBY[k.id].url}" alt="">${i === selStk ? '<b class="del" data-a="del">×</b><b class="rs" data-a="rs">⤡</b>' : ''}</div>`).join('');
   st.querySelectorAll('.stk').forEach(el => placeStk(el, S.stk[+el.dataset.i]));
 }
+function renderColSw(){
+  $('#colSw').innerHTML = BASIC_COLORS.map(([n, c]) => `<i role="button" aria-label="${n}" title="${n}" data-c="${c}" class="${c === basicColor ? 'on' : ''}" style="background:${c}"></i>`).join('');
+}
+$('#colSw').addEventListener('click', async e => {
+  const b = e.target.closest('i[data-c]'); if (!b || b.dataset.c === basicColor || !S.fr || !S.fr.basic) return;
+  const fr = S.fr; setBasicColor(b.dataset.c); renderColSw();
+  const info = await analyze(fr);
+  if (S.fr !== fr || b.dataset.c !== basicColor) return;
+  S.info = info; drawDeco(); requestAnimationFrame(fitPal);
+});
 $('#dateSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.date = b.dataset.d === '1'; drawDeco(); });
 $('#flipSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.flip = b.dataset.d === '1'; drawDeco(); });
 $('#pal').addEventListener('click', e => {
