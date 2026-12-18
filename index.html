@@ -304,7 +304,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
-const FILTERS = [{id:'none', name:'원본'}, {id:'soft', name:'뽀샤시'}, {id:'mono', name:'흑백'}, {id:'film', name:'필름'}, {id:'cool', name:'쿨톤'}, {id:'bright', name:'화사하게'}, {id:'noir', name:'감성 흑백'}];
+const FILTERS = [{id:'none', name:'원본'}, {id:'soft', name:'핑크빛'}, {id:'mono', name:'흑백'}, {id:'film', name:'필름'}, {id:'cool', name:'쿨톤'}, {id:'bright', name:'밝게'}, {id:'noir', name:'진한 흑백'}];
 const LAY = l => l === '1x4' ? '세로형 1×4' : l === '2x2' ? '2×2' : (l || '');
 const design = f => f.design || f.name;
 let DESIGNS = [...new Set(FR.map(design))];
@@ -619,7 +619,6 @@ function compose(cv, scale, photos, filter){
     }
   });
   ctx.drawImage(scale === I.ps ? I.pov : I.ov, 0, 0, cv.width, cv.height);
-  drawDate(ctx, cv.width, cv.height);
 }
 // 프레임 오른쪽 아래에 촬영 날짜(YYYY.MM.DD)를 작게
 function drawDate(ctx, w, h){
@@ -834,7 +833,6 @@ async function makeVideo(){
     });
     ctx.filter = 'none';
     ctx.drawImage(ov, 0, 0);
-    drawDate(ctx, cv.width, cv.height);
   };
   draw();
   const rec = new MediaRecorder(cv.captureStream(30), {mimeType:outType, videoBitsPerSecond:4000000}), chunks = [];
