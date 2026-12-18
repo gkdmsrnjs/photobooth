@@ -419,7 +419,7 @@ $('#styles').addEventListener('click', e => {
 /* ---------- 2. 디자인 선택 ---------- */
 const layFrames = () => FR.filter(f => (f.layout || '') === S.lay);
 ENTER.frame = () => {
-  title(`${LAY(S.lay)} · 디자인 선택`);
+  title('프레임 선택');
   S.fr = null; S.info = null;
   renderFrames();
   nav({back: () => go('style'), next: () => S.info && go('shoot'), on: false});
