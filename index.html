@@ -1143,15 +1143,12 @@ async function startCam(){
     return false;
   }
 }
-// 촬영 화면을 벗어나도 카메라는 잠시 켜 둠. 오래 안 쓰거나 앱을 벗어나면 끔
+// 촬영 화면을 벗어나도 카메라는 끄지 않음 → 앱을 완전히 껐다 켤 때만 카메라 허용을 물어봄
 let camIdleT = 0, camDev = '';
 function parkCam(){
   camTok++; camOk = false;
-  if (!stream) return;
-  video.pause();
-  clearTimeout(camIdleT); camIdleT = setTimeout(stopCam, 20 * 60 * 1000);
+  if (stream) video.pause();
 }
-document.addEventListener('visibilitychange', () => { if (document.hidden && S.scr !== 'shoot') stopCam(); });
 function stopCam(){
   clearTimeout(camIdleT);
   camTok++;
