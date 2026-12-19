@@ -736,7 +736,7 @@ function go(scr){
   ['start','style','frame','shoot','select','filter','deco','done'].forEach(n => $('#s-' + n).hidden = n !== scr);
   $('#top').hidden = scr === 'start';
   resetHome();
-  if (scr !== 'shoot') stopCam();
+  if (scr !== 'shoot') parkCam();
   ENTER[scr]();
 }
 const title = t => $('#ttl').textContent = t;
@@ -1108,6 +1108,17 @@ async function startCam(){
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
     camErr = '이 주소에서는 카메라를 쓸 수 없어요. https 주소나 localhost로 열어주세요.'; return false;
   }
+  // 켜 둔 카메라가 있으면 그대로 다시 씀 (아이패드에서 찍을 때마다 카메라 허용을 묻지 않게)
+  clearTimeout(camIdleT);
+  if (stream && stream.getVideoTracks().some(t => t.readyState === 'live') && camDev === (CFG.dev || '')){
+    const my = ++camTok;
+    if (video.srcObject !== stream) video.srcObject = stream;
+    await video.play().catch(() => {});
+    for (let k = 0; k < 30 && !video.videoWidth; k++) await sleep(100);
+    if (my !== camTok) return false;
+    camOk = !!video.videoWidth;
+    if (camOk) return true;
+  }
   stopCam();
   const my = ++camTok;
   const v = {width:{ideal:1920}, height:{ideal:1080}};
@@ -1116,7 +1127,7 @@ async function startCam(){
     try { st = await navigator.mediaDevices.getUserMedia({audio:false, video: CFG.dev ? {...v, deviceId:{exact:CFG.dev}} : {...v, facingMode:'user'}}); }
     catch (e){ if (!CFG.dev || e.name === 'NotAllowedError') throw e; st = await navigator.mediaDevices.getUserMedia({audio:false, video:v}); }
     if (my !== camTok || S.scr !== 'shoot'){ st.getTracks().forEach(t => t.stop()); return false; }
-    stream = st; video.srcObject = st;
+    stream = st; camDev = CFG.dev || ''; video.srcObject = st;
     await video.play().catch(() => {});
     for (let k = 0; k < 50 && !video.videoWidth; k++) await sleep(100);
     if (my !== camTok) return false;
@@ -1132,7 +1143,17 @@ async function startCam(){
     return false;
   }
 }
+// 촬영 화면을 벗어나도 카메라는 잠시 켜 둠. 오래 안 쓰거나 앱을 벗어나면 끔
+let camIdleT = 0, camDev = '';
+function parkCam(){
+  camTok++; camOk = false;
+  if (!stream) return;
+  video.pause();
+  clearTimeout(camIdleT); camIdleT = setTimeout(stopCam, 20 * 60 * 1000);
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden && S.scr !== 'shoot') stopCam(); });
 function stopCam(){
+  clearTimeout(camIdleT);
   camTok++;
   if (stream) stream.getTracks().forEach(t => t.stop());
   stream = null; camOk = false; video.srcObject = null;
