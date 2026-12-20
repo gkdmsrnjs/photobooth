@@ -263,11 +263,17 @@ html.ipad.fsOn #home{margin-left:64px}
 .tip button{border:0;background:var(--tile);color:#ddd;border-radius:4px;padding:7px 12px;font-size:15px}
 .stageWrap{position:relative;display:inline-block;line-height:0}
 #penCv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#penBox{flex:none;margin-top:clamp(28px,6vh,64px)}.penAct{display:flex;gap:10px;flex-wrap:nowrap}.penAct button{border:0;background:var(--tile);color:#ddd;border-radius:4px;padding:10px 16px;font-size:15px;white-space:nowrap}#penBox .hint{margin-bottom:10px}
+#penBox{container-type:inline-size;flex:none;margin-top:clamp(28px,6vh,64px)}.penAct{display:flex;gap:10px;flex-wrap:nowrap}.penAct button{border:0;background:var(--tile);color:#ddd;border-radius:4px;padding:10px 16px;font-size:15px;white-space:nowrap}#penBox .hint{margin-bottom:10px}
 #s-deco{--stk:clamp(52px,min(5.6vw,7.5vh),70px)} /* 브러시 칸도 스티커 칸과 비슷한 크기 */
 #brushes{display:flex;gap:8px;margin-bottom:22px;padding:3px}
-#penCols{display:grid;grid-template-columns:repeat(8,minmax(0,calc(var(--stk,64px)*.56)));gap:10px;margin-bottom:26px;padding:3px}
-#penCols button{border:0;padding:0;width:100%;aspect-ratio:1;border-radius:50%;background:var(--c);box-shadow:0 0 0 1px rgba(255,255,255,.3) inset;outline:3px solid transparent;outline-offset:3px}#penCols button.on{outline-color:#fff}
+/* 원 사이의 여백까지 터치할 수 있도록 버튼과 색상 표시를 분리한다. */
+#penCols{--dot:calc(var(--stk,64px)*.56);display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;max-width:calc(8 * var(--dot) + 188px);margin-bottom:20px}
+#penCols button{display:flex;align-items:center;justify-content:center;height:max(44px,calc(var(--dot) + 14px));border:0;border-radius:8px;background:none;padding:0}
+#penCols button::before{content:"";width:min(var(--dot),calc(100% - 16px));min-width:min(24px,100%);aspect-ratio:1;border-radius:50%;background:var(--c);box-shadow:0 0 0 1px rgba(255,255,255,.3) inset}
+#penCols button.on::before{outline:3px solid #fff;outline-offset:3px}
+@container (max-width:335px){
+  #penCols{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:7px}
+}
 #brushes button{border:0;padding:0;border-radius:12px;background:#3a3a3e;height:var(--stk,64px);flex:0 1 calc(var(--stk,64px)*2 + 8px);min-width:0;outline:3px solid transparent;outline-offset:2px;overflow:hidden}#brushes button.on{outline-color:#fff;background:#4a4a50}#brushes canvas{width:100%;height:100%;display:block;pointer-events:none}
 .penRow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;max-width:780px;margin-bottom:24px}.penLab{font-size:16px;font-weight:600;color:#ddd}.penRow button{border:0;background:var(--tile);color:#ddd;border-radius:4px;padding:9px 12px;font-size:15px}
 .penW{display:flex;align-items:center;gap:10px;flex:1 1 160px;min-width:140px;max-width:300px}
@@ -349,10 +355,10 @@ dialog h3{margin:0 0 14px;font-size:22px}
   #nextw span{font-size:16px;padding:0 12px;height:50px}.sq{width:50px;height:50px}
 }
 @media (max-width:700px) and (orientation:portrait){
-  #s-deco .two{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr) auto 206px;gap:8px 14px;padding:0 4px}
+  #s-deco .two{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr) auto var(--tools-h,206px);gap:8px 14px;padding:0 4px}
   #s-deco .decoCol{display:contents}
   #s-deco .pv{grid-column:2;grid-row:1/4;justify-self:center}
-  #s-deco .pv canvas{max-height:calc(100dvh - var(--top) - var(--bot) - 218px);max-width:50vw}
+  #s-deco .pv canvas{max-height:calc(100dvh - var(--top) - var(--bot) - var(--tools-h,206px) - 16px);max-width:50vw}
   #s-deco .hint,#penBox .hint{font-size:16px;white-space:nowrap;margin:0}
   #pal{overflow-y:auto;overscroll-behavior:contain}
   #stkTip{margin:0}#stkClr{font-size:13px;width:100%;padding:8px 0}
@@ -362,9 +368,14 @@ dialog h3{margin:0 0 14px;font-size:22px}
   .penAct{position:absolute;right:0;top:8px;gap:5px}
   #brushes{margin:8px 0 10px;justify-content:space-between}
   #brushes button{height:42px;flex:1}
-  #penCols{margin:0 0 7px;justify-content:space-between;gap:7px}
-  #penCols button{outline-offset:2px}
+  #penCols{margin:0 0 3px;max-width:none}
+  #penCols button.on::before{outline-offset:2px}
   .penRow{margin:0}.penLab{font-size:14px}
+}
+@media (max-width:367px) and (orientation:portrait){
+  #s-deco{--tools-h:255px}
+  #penBox .hint{gap:4px}
+  #releaseStk,.penAct button{font-size:11px;padding-inline:4px}
 }
 @media (max-height:660px) and (orientation:landscape){
   #s-deco .decoCol{overflow:auto;padding:0 6px 16px}
@@ -915,7 +926,9 @@ async function analyze(fr){
   }
   if (!slots.length) throw new Error('사진 칸(투명 또는 흰색 영역)을 찾지 못했어요');
   const ps = Math.min(1, 1600 / H);
-  const pov = mk(W * ps, H * ps); pov.getContext('2d').drawImage(ov, 0, 0, pov.width, pov.height);
+  const pov = mk(W * ps, H * ps), preview = pov.getContext('2d');
+  preview.imageSmoothingQuality = 'high';
+  preview.drawImage(ov, 0, 0, pov.width, pov.height);
   const pad = fr.slots ? 0 : Math.max(3, Math.round(Math.min(W, H) * 0.004));
   const info = {W, H, ov, pov, ps, slots: slots.map(s => ({x:s.x - pad, y:s.y - pad, w:s.w + pad * 2, h:s.h + pad * 2}))};
   if (fr.src === src) cache.set(fr.id, info);
@@ -1228,6 +1241,7 @@ function drawShotGuide(k){
   ctx.fillRect(0, 0, cv.width, cv.height);
   ctx.clearRect(x, y, w, h);
   const p = Math.round(Math.min(s.w, s.h) * .018);
+  ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(ov, s.x - p, s.y - p, s.w + 2*p, s.h + 2*p,
     x - p/scale, y - p/scale, w + 2*p/scale, h + 2*p/scale);
 }

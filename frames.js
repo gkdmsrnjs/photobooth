@@ -23,11 +23,11 @@ window.PHOTOBOOTH_FRAMES = [
   { id: 'usfc-1x4',         name: '겨울대대',         layout: '1x4', src: 'frames/usfc-1x4.webp', theme: 'winter' },
   { id: 'usfc-2x2',         name: '겨울대대',         layout: '2x2', src: 'frames/usfc-2x2.webp', theme: 'winter' },
   {
-    id: 'kts-1x4', name: '신대원', layout: '1x4', src: 'frames/kts-1x4.webp', theme: 'kts',
+    id: 'kts-1x4', name: '신대원', layout: '1x4', src: 'frames/kts-1x4-v2.webp', theme: 'kts',
     slots: [46, 784, 1506, 2242].map(y => ({x:32, y, w:936, h:686})),
   },
   {
-    id: 'kts-2x2', name: '신대원', layout: '2x2', src: 'frames/kts-2x2.webp', theme: 'kts',
+    id: 'kts-2x2', name: '신대원', layout: '2x2', src: 'frames/kts-2x2-v2.webp', theme: 'kts',
     slots: [
       {x:32, y:44, w:948, h:1436},   {x:1020, y:44, w:948, h:1436},
       {x:32, y:1532, w:948, h:1400}, {x:1020, y:1532, w:948, h:1400},
