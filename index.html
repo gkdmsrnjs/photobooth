@@ -157,9 +157,17 @@ html.ipad.fsOn #home{margin-left:64px}
 #camActions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
 #camActions .btn{font-size:clamp(16px,1.6vw,19px);padding:0 20px}
 #app.art.camerr .pill{padding:20px 26px}
-#live.warming{position:fixed;inset:0;z-index:-1;pointer-events:none}
+#live.warming{position:fixed;right:3vw;bottom:clamp(72px,13vh,120px);width:clamp(100px,17vw,212px);height:clamp(66px,17vh,158px);display:block;z-index:3;padding:0}
+#live.warming .side,#live.warming #stage>:not(video){display:none}
+#live.warming #stagebox,#live.warming #stage{width:100%!important;height:100%!important}
+#live.warming #stage{border-radius:14px;background:#20345618;box-shadow:0 0 0 2px #ffffffba,0 6px 18px #13294426}
+#checkCam,#testSound{font-size:16px;height:42px;padding:0 14px}
+#camOptions{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+#camOptions select{width:clamp(110px,26vw,150px)}
+#checkView{display:block;width:100%;height:min(24dvh,200px);object-fit:contain;transform:scaleX(-1);background:#161617;border-radius:8px;margin-top:8px}
+#camStatus{margin:8px 0 10px;font-size:15px;text-align:center;color:#eee;word-break:keep-all}
+@media(max-width:520px){#set #camRow{display:block}#camOptions{justify-content:space-between;margin-top:6px}}
 #soundHint{border:0;border-radius:6px;padding:10px 14px;background:var(--tile);font-size:16px}
-#testSound{font-size:16px;height:42px;padding:0 16px}
 @media (max-aspect-ratio:1/1){
   #artBg.winter .title{width:84vw;top:41%}
   #app.art:not(.camerr) #prepMsg{top:calc(41% + 84vw * .19 + 3vh)}
@@ -435,9 +443,10 @@ dialog h3{margin:0 0 14px;font-size:22px}
     <div id="prep">
       <img id="prepImg" alt="">
       <p id="prepMsg">카메라 준비 중입니다</p>
-      <div class="pill" role="status"><b>카메라 연결을 확인해 주세요</b><p id="prepTxt"></p></div>
+      <div class="pill" role="status"><b id="camTitle">카메라 연결을 확인해 주세요</b><p id="prepTxt"></p></div>
       <div id="camActions" hidden>
         <button class="btn" id="retryCam" type="button">카메라 다시 연결</button>
+        <button class="btn dk" id="resetCam" type="button" hidden>새로 연결</button>
         <button class="btn dk" id="upBtn" type="button">사진 불러오기</button>
       </div>
     </div>
@@ -523,7 +532,15 @@ dialog h3{margin:0 0 14px;font-size:22px}
   <h3>운영자 설정</h3>
   <div class="f"><label for="cShots">촬영 장수</label><select id="cShots"><option>4</option><option>6</option><option>8</option><option>10</option></select></div>
   <div class="f"><label for="cTimer">한 장당 시간(초)</label><select id="cTimer"><option>3</option><option>5</option><option>8</option><option>10</option><option>15</option></select></div>
-  <div class="f"><label for="cDev">카메라</label><select id="cDev"><option value="">기본 카메라</option></select></div>
+  <div class="f" id="camRow">
+    <label for="cDev">카메라</label>
+    <div id="camOptions">
+      <select id="cDev"><option value="">기본 카메라</option></select>
+      <button class="btn dk" id="checkCam" type="button">카메라 확인</button>
+    </div>
+  </div>
+  <video id="checkView" playsinline webkit-playsinline muted autoplay hidden></video>
+  <p id="camStatus" role="status" hidden></p>
   <div class="f"><span>셔터음</span><button class="btn dk" id="testSound" type="button">소리 테스트</button></div>
   <div class="f"><label for="cLim">화면별 제한 시간(초, 0=끄기)</label><input type="number" id="cLim" min="0" max="600" step="10"></div>
   <div class="f"><label for="cAuto">완성되면 자동 저장</label><input type="checkbox" id="cAuto"></div>
@@ -1097,31 +1114,45 @@ function thumb(c, w = 360){
 }
 
 /* ---------- 카메라 ---------- */
-let camDev = '', camErr = '';
-const interrupted = '카메라 연결이 끊겼어요. 다시 연결하면 남은 컷부터 촬영해요.';
-const hasVideo = () => stream && stream.getVideoTracks().some(t => t.readyState === 'live' && t.enabled && !t.muted);
-const hasFrame = () => hasVideo() && video.srcObject === stream && !video.paused &&
-  video.readyState >= 2 && video.videoWidth > 0 && video.videoHeight > 0;
-function stopCam(){
+// 카메라 사용 권한을 얻은 연결과 각 화면의 미리보기 수명을 분리한다.
+let camDev = '', camErr = '', camTitle = '', pendingCam = null;
+const checkView = $('#checkView');
+const liveTrack = () => stream?.getVideoTracks().find(t => t.readyState === 'live');
+const hasFrame = (v = video) => {
+  const t = liveTrack();
+  return !!(t && t.enabled && !t.muted && v.srcObject && !v.paused &&
+    v.readyState >= 2 && v.videoWidth && v.videoHeight);
+};
+const interrupted = '다시 시작하면 남은 컷부터 촬영해요.';
+function parkCam(keepPending = false){
   camTok++; camOk = false;
-  if (stream) stream.getTracks().forEach(t => t.stop());
-  stream = null; video.srcObject = null;
+  if (!keepPending) pendingCam = null;
+  for (const v of [video, checkView]){
+    if (v.srcObject){ v.pause(); v.srcObject = null; }
+  }
+  // 촬영하지 않는 동안 영상 입력은 잠시 꺼 두되, 다음 손님도 같은 연결을 사용한다.
+  const t = liveTrack();
+  if (t) t.enabled = false;
 }
-function parkCam(){
-  // 준비 도중 나간 경우 대기 중인 요청을 무효화하고, 연결된 카메라는 다음 촬영에 재사용한다.
-  if (stream && !camOk && !video.paused) return stopCam();
-  camTok++; camOk = false;
-  if (stream) video.pause();
+function releaseCam(){
+  parkCam();
+  stream?.getTracks().forEach(t => t.stop());
+  stream = null; camDev = '';
 }
-function leaveCamera(){
+function pauseSession(){
   if (S.scr === 'shoot' && $('#camActions').hidden){
     if (S.takes.length >= nShots()) go('select');
-    else return showCamError(interrupted);
-  }
-  stopCam();
+    else showCamError(interrupted, '촬영을 잠시 멈췄어요');
+  } else if (!checkView.hidden) closeCheck();
+  else parkCam();
 }
-window.addEventListener('pagehide', leaveCamera);
-document.addEventListener('visibilitychange', () => { if (document.hidden && stream) leaveCamera(); });
+window.addEventListener('pagehide', e => {
+  pauseSession();
+  if (e.persisted === false) releaseCam();
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && stream) pauseSession();
+});
 
 function withTimeout(promise, ms){
   let timer;
@@ -1130,71 +1161,97 @@ function withTimeout(promise, ms){
   });
   return Promise.race([promise, limit]).finally(() => clearTimeout(timer));
 }
-async function playCamera(my, maxWait){
-  video.muted = true; video.playsInline = true;
-  if (video.srcObject !== stream) video.srcObject = stream;
-  // 홈 화면 앱에서 play()가 끝나지 않아도 실제 프레임이 준비되면 진행한다.
-  let failed = false;
-  video.play()?.catch(() => { failed = true; });
+function requestCamera(dev, simple){
+  // 진행 중인 허용 창은 중복해서 띄우지 않는다. 응답이 늦어도 이미 허용한 연결은 보관한다.
+  if (pendingCam?.dev === dev && !pendingCam.expired) return pendingCam;
+  const req = pendingCam = {dev};
+  const get = video => navigator.mediaDevices.getUserMedia({audio:false, video});
+  const size = {width:{ideal:1920}, height:{ideal:1080}};
+  const request = async () => {
+    if (dev && !simple){
+      try { return await get({...size, deviceId:{exact:dev}}); }
+      catch (e){
+        if (pendingCam !== req || !['OverconstrainedError','NotFoundError'].includes(e.name)) throw e;
+      }
+    }
+    return get(simple ? true : {...size, facingMode:'user'});
+  };
+  req.result = request().then(st => {
+    if (pendingCam !== req){ st.getTracks().forEach(t => t.stop()); return false; }
+    stream = st; camDev = dev;
+    if (req.expired && liveTrack()) liveTrack().enabled = false;
+    return true;
+  }).finally(() => { if (pendingCam === req) pendingCam = null; });
+  return req;
+}
+function playPreview(v){
+  v.playsInline = true; v.muted = true;
+  v.setAttribute('webkit-playsinline', '');
+  if (!v.srcObject) v.srcObject = stream;
+  try { v.play()?.catch(() => {}); } catch (e){}
+}
+async function waitForFrame(v, my, ms){
   const start = performance.now();
-  while (my === camTok && performance.now() - start < maxWait){
-    if (hasFrame()) return true;
-    if (failed && video.paused) break;
+  while (my === camTok && liveTrack()){
+    if (hasFrame(v)) return true;
+    if (performance.now() - start >= ms) break;
     await sleep(60);
   }
   return false;
 }
-async function startCam(){
-  camErr = ''; camOk = false;
-  if (!navigator.mediaDevices?.getUserMedia){
-    camErr = '여기에서는 카메라를 사용할 수 없어요. Safari에서 포토부스를 열어 주세요.'; return false;
-  }
-  if (hasVideo() && camDev === CFG.dev){
-    const my = ++camTok;
-    const ok = await playCamera(my, 1200).catch(() => false);
-    if (my !== camTok) return false;
-    if (ok){ camOk = true; return true; }
-  }
-  stopCam();
-  const my = camTok;
-  const size = {width:{ideal:1920}, height:{ideal:1080}};
-  const request = async () => {
-    const get = options => navigator.mediaDevices.getUserMedia({audio:false, video:{...size, ...options}});
-    if (CFG.dev){
-      try { return await get({deviceId:{exact:CFG.dev}}); }
-      catch (e){
-        if (my !== camTok || !['OverconstrainedError','NotFoundError'].includes(e.name)) throw e;
+async function startCam(v = video, dev = CFG.dev, simple = false){
+  camTitle = ''; camErr = ''; camOk = false;
+  if (stream && (!liveTrack() || (dev !== camDev && dev !== liveTrack().getSettings?.().deviceId))) releaseCam();
+  const my = ++camTok;
+  try {
+    if (!liveTrack()){
+      if (!navigator.mediaDevices?.getUserMedia){
+        camTitle = '카메라를 열 수 없는 환경이에요';
+        camErr = 'Safari에서 포토부스 주소를 직접 열어 주세요.'; return false;
+      }
+      const req = requestCamera(dev, simple);
+      try {
+        if (!await withTimeout(req.result, 9000) || my !== camTok) return false;
+      } catch (e){
+        if (e.name === 'TimeoutError') req.expired = true;
+        throw e;
       }
     }
-    return get({facingMode:'user'});
-  };
-  try {
-    // 권한 응답이 늦게 오더라도 이전 요청이 새 촬영의 카메라를 덮어쓰지 않게 한다.
-    const st = await withTimeout(request().then(s => {
-      if (my !== camTok || S.scr !== 'shoot'){
-        s.getTracks().forEach(t => t.stop()); return null;
-      }
-      return s;
-    }), 9000);
-    if (!st || my !== camTok) return false;
-    stream = st; camDev = CFG.dev;
-    const ok = await playCamera(my, 4500);
+    const track = liveTrack();
+    if (!track) throw new DOMException('No live video track', 'NotReadableError');
+    // 연결이 있으면 버튼을 누른 순간에 바로 재생한다. 일시적인 muted 상태도 새 권한이 필요하지 않다.
+    track.enabled = true;
+    playPreview(v);
+    if (!await waitForFrame(v, my, 1600) && my === camTok && liveTrack()){
+      // 영상이 멈춘 경우 허용받은 트랙을 그대로 미리보기에 다시 연결한다.
+      v.pause(); v.srcObject = null;
+      playPreview(v);
+      await waitForFrame(v, my, 3500);
+    }
     if (my !== camTok) return false;
-    if (ok && !document.hidden){ camOk = true; return true; }
-    camErr = '카메라 영상이 보이지 않아요. 다시 연결해 주세요.';
+    if (hasFrame(v) && !document.hidden){ camOk = v === video; return true; }
+    camTitle = liveTrack() ? '카메라 영상이 멈췄어요' : '카메라 연결이 끊겼어요';
+    camErr = liveTrack() ? '기존 연결로 화면을 다시 켜 주세요. 계속 안 보이면 새로 연결해 주세요.' : '다른 카메라 앱을 닫고 다시 연결해 주세요.';
   } catch (e){
     if (my !== camTok) return false;
-    camErr = ({
-      TimeoutError: IPAD || navigator.standalone
-        ? '카메라가 응답하지 않아요. 다시 연결해도 허용 창이 뜨지 않으면 Safari에서 열어 주세요.'
-        : '카메라가 응답하지 않아요. 브라우저의 카메라 권한을 확인하고 다시 연결해 주세요.',
-      NotAllowedError: '카메라 접근이 차단됐어요. 기기나 브라우저 설정에서 카메라를 허용하고 다시 연결해 주세요.',
-      NotReadableError: '카메라를 사용할 수 없어요. 카메라를 쓰는 다른 앱을 닫고 다시 연결해 주세요.',
-      NotFoundError: '연결된 카메라를 찾지 못했어요. 기기의 카메라를 확인해 주세요.'
-    })[e.name] || '카메라를 열지 못했어요. 다시 연결해 주세요.';
+    const errors = {
+      TimeoutError: ['카메라가 응답하지 않아요', '허용 창이 뜨면 허용을 눌러 주세요. 창이 보이지 않으면 다른 카메라 앱을 닫고 다시 시도해 주세요.'],
+      NotAllowedError: ['카메라 접근이 차단됐어요', '기기나 브라우저 설정에서 카메라를 허용하고 다시 연결해 주세요.'],
+      NotReadableError: ['카메라를 사용할 수 없어요', '카메라를 쓰는 다른 앱을 닫고 다시 연결해 주세요.'],
+      NotFoundError: ['카메라를 찾지 못했어요', '다시 연결하면 기기의 기본 카메라를 사용해요.'],
+      OverconstrainedError: ['카메라 설정이 맞지 않아요', '다시 연결하면 기기의 기본 카메라를 사용해요.']
+    };
+    [camTitle, camErr] = errors[e.name] || ['카메라를 열지 못했어요', '다시 연결해 주세요. (' + e.name + ')'];
   }
-  stopCam();
   return false;
+}
+async function ensureFrame(tok){
+  if (tok !== shootTok || !camOk || !liveTrack()) return false;
+  if (hasFrame()) return true;
+  // 앱 전환이나 촬영 전 화면 전환 때 일시적으로 끊긴 영상에 복구할 시간을 준다.
+  playPreview(video);
+  const ok = await waitForFrame(video, camTok, 2400);
+  return tok === shootTok && ok;
 }
 
 /* ---------- 소리 ---------- */
@@ -1232,7 +1289,7 @@ function unlockAudio(prime = true){
     }).catch(() => {
       if (id === soundToken && ac?.state !== 'running') $('#soundHint').hidden = false;
     }).finally(() => {
-      if (id === soundToken){ shutterEl.pause(); shutterEl.muted = false; }
+      if (id === soundToken) shutterEl.pause();
     });
   } catch (e){ if (ac?.state !== 'running') $('#soundHint').hidden = false; }
 }
@@ -1351,47 +1408,54 @@ ENTER.shoot = () => {
   title('촬영');
   runShoot();
 };
-function showCamError(message){
-  shootTok++; stopCam();
+function showCamError(message, heading = liveTrack() ? '촬영을 잠시 멈췄어요' : '카메라 연결이 끊겼어요'){
+  shootTok++; parkCam(true);
   $('#live').hidden = true; $('#intro').hidden = true; $('#limit').hidden = true;
   $('#app').classList.add('fbg', 'art', 'themed', 'camerr');
   showArt('winter');
+  $('#camTitle').textContent = heading;
+  $('#retryCam').textContent = liveTrack() ? '화면 다시 켜기' : '카메라 다시 연결';
+  $('#resetCam').hidden = !liveTrack() || message === interrupted;
   $('#prepTxt').textContent = message; $('#prep').hidden = false;
   $('#camActions').hidden = false; nav({back: () => go('frame')});
 }
-$('#retryCam').addEventListener('click', runShoot);
-function runShoot(){
+$('#retryCam').addEventListener('click', () => runShoot(!liveTrack()));
+$('#resetCam').addEventListener('click', () => { releaseCam(); runShoot(true); });
+function runShoot(simple = false){
   const tok = ++shootTok;
-  shoot(tok).catch(err => {
+  shoot(tok, simple).catch(err => {
     if (tok !== shootTok) return;
     console.error(err);
     showCamError('촬영을 시작하지 못했어요. 카메라를 다시 연결해 주세요.');
   });
 }
-async function shoot(tok){
-  // 촬영 시작을 누른 시점에 바로 요청한다. 배경 뒤에서 미리보기 영역도 실제 크기로 준비한다.
-  $('#live').classList.add('warming'); $('#live').inert = true; $('#live').hidden = false;
+async function shoot(tok, simple){
+  // 준비 배경 앞에 작은 미리보기를 두어 새 카메라도 화면에 보이는 상태에서 시작한다.
+  $('#live').classList.add('warming'); $('#live').hidden = false;
   $('#prep').hidden = false; $('#intro').hidden = true; $('#camActions').hidden = true;
   const app = $('#app');
   app.classList.remove('camerr'); app.classList.add('fbg', 'art', 'themed');
   nav({back: () => go('frame')});
   video.classList.toggle('mir', CFG.mirror);
   fitStage();
-  const camera = startCam();
+  const camera = startCam(video, CFG.dev, simple);
   unlockAudio();
   showArt('winter');
   const el = $('#limit'); el.hidden = true; el.classList.remove('hurry');
   const [ok] = await Promise.all([camera, artReady().then(() => sleep(1200))]);
   if (tok !== shootTok) return;
-  if (!ok || !hasFrame()) return showCamError(camErr || interrupted);
+  if (!ok) return showCamError(camErr || interrupted, camTitle || undefined);
   nav({});
   app.classList.remove('fbg', 'art', 'themed'); showArt('');
   $('#prep').hidden = true; $('#intro').hidden = false;
   await sleep(2500);
   if (tok !== shootTok) return;
-  if (!hasFrame()) return showCamError(interrupted);
+  if (!await ensureFrame(tok)){
+    if (tok === shootTok) showCamError(interrupted);
+    return;
+  }
   $('#intro').hidden = true; el.hidden = false;
-  $('#live').classList.remove('warming'); $('#live').inert = false; fitStage();
+  $('#live').classList.remove('warming'); fitStage();
   const n = nShots();
   $('#shotTot').textContent = n; $('#big').textContent = '';
   renderStrip();
@@ -1401,18 +1465,18 @@ async function shoot(tok){
     $('#shotIdx').textContent = k + 1;
     $('#shotMsg').textContent = k === n - 1 ? '마지막 컷이에요!' : '포즈를 취해주세요';
     let rec = null;
+    const pauseShot = () => {
+      if (rec) stopClip(rec);
+      if (tok === shootTok) showCamError(interrupted);
+    };
     for (let s = CFG.timer; s > 0; s--){
-      if (tok !== shootTok || !hasFrame()) break;
+      if (!await ensureFrame(tok)) return pauseShot();
       if (!rec && s <= 3) rec = startClip();
       el.textContent = s; el.classList.toggle('hurry', s <= 3);
       if (s <= 3){ const b = $('#big'); b.textContent = s; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); beep(s === 1 ? 1320 : 880); }
       await sleep(1000);
     }
-    if (tok !== shootTok || !camOk || !hasFrame()){
-      if (rec) stopClip(rec);
-      if (tok === shootTok) showCamError(interrupted);
-      return;
-    }
+    if (!await ensureFrame(tok)) return pauseShot();
     $('#big').textContent = ''; el.textContent = 0;
     const c = grab();
     shutter();
@@ -2142,6 +2206,34 @@ $('#gear').addEventListener('click', async e => {
     sel.value = selected;
   } catch (err){}
 });
+function closeCheck(){
+  parkCam();
+  checkView.hidden = true;
+  $('#camStatus').hidden = true;
+  $('#checkCam').textContent = '카메라 확인';
+}
+$('#checkCam').addEventListener('click', async () => {
+  if (!checkView.hidden) return closeCheck();
+  const button = $('#checkCam'), status = $('#camStatus');
+  const simple = button.textContent === '다시 연결';
+  checkView.hidden = false;
+  button.textContent = '화면 닫기';
+  status.hidden = false;
+  status.textContent = '카메라 연결 중이에요. 허용 창이 뜨면 허용을 눌러 주세요.';
+  const ready = startCam(checkView, $('#cDev').value, simple);
+  const my = camTok, ok = await ready;
+  if (my !== camTok || !dlg.open) return;
+  if (ok){
+    status.textContent = '연결됐어요. 화면을 닫아도 촬영할 때 이 연결을 사용해요.';
+  } else {
+    parkCam(true);
+    checkView.hidden = true;
+    status.textContent = liveTrack() ? '카메라는 연결됐어요. 화면을 다시 켜 주세요.' : camTitle + ' ' + camErr;
+    button.textContent = liveTrack() ? '화면 다시 켜기' : '다시 연결';
+  }
+});
+$('#cDev').addEventListener('change', closeCheck);
+dlg.addEventListener('close', closeCheck);
 $('#setCancel').addEventListener('click', () => dlg.close());
 $('#cTest').addEventListener('click', async () => {
   const msg = $('#cTestMsg'), keep = [CFG.cName, CFG.cPreset];
