@@ -136,6 +136,8 @@ html.ipad.fsOn #home{margin-left:64px}
 @keyframes introIn{from{opacity:0;transform:translateY(12px)}}
 #live{flex:1;min-height:0;display:grid;grid-template-columns:200px minmax(0,1fr) 200px;grid-template-rows:minmax(0,1fr);gap:20px;padding-bottom:20px}
 #live>.side{min-height:0}
+/* 아이패드 홈 화면에서 준비 중인 카메라의 재생 영역을 유지한다. */
+.ipadHome #live[hidden]{display:grid!important;position:fixed;inset:0;opacity:0;pointer-events:none}
 .side{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px}
 .cnt{font-weight:800;line-height:1;letter-spacing:-.04em}
 .cnt i{font-style:normal}.cnt b{font-size:84px}.cnt span{font-size:34px;color:var(--mute)}
@@ -462,6 +464,7 @@ dialog h3{margin:0 0 14px;font-size:22px}
 (function(){
 const IPAD = /iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 if (IPAD) document.documentElement.classList.add('ipad');
+if (IPAD && (navigator.standalone || matchMedia('(display-mode: standalone)').matches)) document.documentElement.classList.add('ipadHome');
 // 아이패드 사파리의 전체화면은 화면을 자주 누르면 '입력하는 것 같습니다' 경고가 계속 떠서 쓰지 않음
 // (아이패드는 '홈 화면에 추가'로 열면 주소창 없이 꽉 찬 화면이 됨)
 const fsAllowed = () => CFG.fs && !IPAD;
