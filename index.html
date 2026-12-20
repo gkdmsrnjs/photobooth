@@ -122,7 +122,7 @@ html.ipad.fsOn #home{margin-left:64px}
 #app.art #prepImg{display:none}
 #app.art .pill{display:none}
 #prepMsg{display:none;margin:0}
-#app.art:not(.camerr) #prepMsg{display:block;position:fixed;left:0;right:0;z-index:2;text-align:center;bottom:12vh;font-size:clamp(20px,2.4vw,30px);font-weight:600;color:#2e3b63;letter-spacing:.02em;animation:blink 1.6s ease-in-out infinite}
+#app.art:not(.camerr) #prepMsg{display:block;position:fixed;left:0;right:0;z-index:2;text-align:center;top:calc(44% + min(60vw,98vh) * .19 + 3vh);font-size:clamp(20px,2.4vw,30px);font-weight:600;color:#2e3b63;letter-spacing:.02em;animation:blink 1.6s ease-in-out infinite}
 #app.art.camerr .pill{display:block;z-index:2;max-width:min(90vw,650px);border-radius:20px}
 #app.art #ttl,#app.art #limit{text-shadow:none;background:rgba(24,24,26,.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff}
 #app.art #ttl{justify-self:center;padding:9px 26px;border-radius:999px;font-size:clamp(17px,1.9vw,22px);font-weight:600}
@@ -156,6 +156,7 @@ html.ipad.fsOn #home{margin-left:64px}
 #upBtn{z-index:2}
 @media (max-aspect-ratio:1/1){
   #artBg.winter .title{width:84vw;top:41%}
+  #app.art:not(.camerr) #prepMsg{top:calc(41% + 84vw * .19 + 3vh)}
   #artBg.yellow .logo{height:auto;width:46vw}
   #artBg.sfc .title{width:84vw}
   #artBg.sfc .sw{width:70vw}
@@ -741,7 +742,7 @@ function renderFrm(){
   if (S.scr === 'frame'){
     $('#frmGrid').replaceChildren();
     $('#frameOptions').innerHTML = `<div class="frameGroup"><h2>테마</h2><div class="frameRow">${themes}</div></div>`
-      + (colors ? `<div class="frameGroup"><h2>단색</h2><div class="frameRow colors">${colors}</div></div>` : '');
+      + (colors ? `<div class="frameGroup"><h2>기본</h2><div class="frameRow colors">${colors}</div></div>` : '');
   } else {
     $('#frameOptions').replaceChildren();
     $('#frmGrid').innerHTML = themes + colors;
@@ -1237,9 +1238,9 @@ ENTER.shoot = async () => {
   document.documentElement.style.setProperty('--ar', shotAr().toFixed(4));
   title('촬영');
   $('#prep').hidden = false; $('#live').hidden = true; $('#intro').hidden = true; $('#upBtn').hidden = true;
-  const app = $('#app'), theme = ART_THEMES[S.fr.theme] ? S.fr.theme : 'basic';
+  const app = $('#app');
   app.classList.add('fbg', 'art', 'themed');
-  showArt(theme);
+  showArt('winter'); // 선택한 프레임과 관계없이 준비 화면은 '흩어진 성도여'로 통일
   $('#prepTxt').textContent = '카메라 준비 중입니다.';
   nav({back: () => go('frame')});
   video.classList.toggle('mir', CFG.mirror);
