@@ -200,6 +200,8 @@ html.ipad.fsOn #home{margin-left:64px}
 .fo i.winter .t{width:84%;left:8%;top:30%}
 .fo i.winter .g{width:150%;left:-25%;bottom:-4%}
 .fo i.winter .flake{fill:none;stroke:#fff;stroke-width:7;stroke-linecap:round;filter:drop-shadow(0 0 1px rgba(110,140,185,.8))}
+.fo i.kts{background:#fff}
+.fo i.kts img{inset:0;width:100%;height:100%;object-fit:contain}
 .fo.on i{outline-color:#fff}.fo.on{color:#fff;font-weight:700}.fo span{white-space:nowrap}
 /* 꾸미기 (날짜 · 스티커) */
 #s-deco .two{align-items:stretch;grid-template-rows:minmax(0,1fr)}#s-deco .pv{align-self:center}
@@ -294,6 +296,9 @@ dialog h3{margin:0 0 14px;font-size:22px}
 
   .pv canvas{max-width:50vw}
   .dl canvas{max-width:52vw}
+}
+@media (max-width:580px){
+  #frmGrid{grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-flow:row}
 }
 @media (max-width:700px){
   :root{--top:64px;--bot:80px}
@@ -459,163 +464,6 @@ document.addEventListener('fullscreenchange', fsSync); document.addEventListener
 let FR = window.PHOTOBOOTH_FRAMES || [];
 /* 기본 프레임: 코드로 그리는 단색 프레임 (색상 선택 가능) */
 const BASIC_COLORS = [['흰색','#ffffff'],['검정','#141414'],['핑크','#f6c5d3'],['블루','#a9cdf0'],['민트','#bfe8da'],['옐로우','#f9e3a0']];
-// 기본 프레임 무늬 (단색 + 땡땡이·눈·체크 등)
-const BASIC_STYLES = [...BASIC_COLORS.map(([n, c]) => ({id:c, name:n, bg:c})),
-  {id:'dots', name:'도트', bg:'#24305a', pat:'dots', fg:'#ffffff'},
-  {id:'winter', name:'윈터', bg:'#6f8fbd', pat:'winter'}];
-const bStyle = id => BASIC_STYLES.find(b => b.id === id) || BASIC_STYLES[0];
-// 무늬 그리기: u = 무늬 한 칸 크기(px)
-function drawBasicBg(x, W, H, st, u){
-  x.fillStyle = st.bg; x.fillRect(0, 0, W, H);
-  if (!st.pat) return;
-  if (st.pat === 'winter') return drawWinterBg(x, W, H);
-  const rnd = n => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
-  x.save(); x.fillStyle = x.strokeStyle = st.fg;
-  const star = (cx, cy, R) => { x.beginPath(); for (let i = 0; i < 10; i++){ const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? R * .45 : R; x.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); } x.closePath(); x.fill(); };
-  const heart = (cx, cy, R) => { x.beginPath(); x.moveTo(cx, cy + R * .9); x.bezierCurveTo(cx - R * 1.6, cy - R * .1, cx - R * .7, cy - R * 1.2, cx, cy - R * .4); x.bezierCurveTo(cx + R * .7, cy - R * 1.2, cx + R * 1.6, cy - R * .1, cx, cy + R * .9); x.fill(); };
-  if (st.pat === 'dots' || st.pat === 'heart' || st.pat === 'star'){
-    for (let j = 0, y = u / 2; y < H + u; j++, y += u * .87) for (let x0 = (j % 2) * u / 2; x0 < W + u; x0 += u){
-      if (st.pat === 'dots'){ x.beginPath(); x.arc(x0, y, u * .17, 0, 7); x.fill(); }
-      else if (st.pat === 'heart') heart(x0, y, u * .2);
-      else star(x0, y, u * .2);
-    }
-  } else if (st.pat === 'snow'){
-    const n = Math.round(W * H / (u * u) * 2.2);
-    for (let i = 0; i < n; i++){ const r = u * (.04 + rnd(i * 3 + 2) ** 3 * .16); x.globalAlpha = .55 + rnd(i * 5) * .45; x.beginPath(); x.arc(rnd(i * 7 + 1) * W, rnd(i * 11 + 3) * H, r, 0, 7); x.fill(); }
-  } else if (st.pat === 'check'){
-    x.globalAlpha = .38;
-    for (let p = 0; p < W; p += u) x.fillRect(p, 0, u / 2, H);
-    for (let p = 0; p < H; p += u) x.fillRect(0, p, W, u / 2);
-  } else if (st.pat === 'stripe'){
-    x.lineWidth = u * .32; x.beginPath();
-    for (let p = -H; p < W + H; p += u){ x.moveTo(p, 0); x.lineTo(p + H, H); } x.stroke();
-  } else if (st.pat === 'grid'){
-    x.lineWidth = Math.max(1, u * .035); x.beginPath();
-    for (let p = 0; p <= W; p += u / 2){ x.moveTo(p, 0); x.lineTo(p, H); }
-    for (let p = 0; p <= H; p += u / 2){ x.moveTo(0, p); x.lineTo(W, p); } x.stroke();
-  }
-  x.restore();
-}
-// ---- 윈터 프레임: 사진처럼 보이게 빛·그림자·눈발을 그림 ----
-const wr = n => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
-function softDot(x, cx, cy, r, col, a){
-  const g = x.createRadialGradient(cx, cy, 0, cx, cy, r);
-  g.addColorStop(0, `rgba(${col},${a})`); g.addColorStop(.45, `rgba(${col},${a * .75})`); g.addColorStop(1, `rgba(${col},0)`);
-  x.fillStyle = g; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill();
-}
-function drawWinterBg(x, W, H){
-  const s = W / 1000;
-  // 눈 오는 저녁 하늘
-  let g = x.createLinearGradient(0, 0, 0, H);
-  g.addColorStop(0, '#22375e'); g.addColorStop(.45, '#5577a6'); g.addColorStop(.85, '#a9c0dc'); g.addColorStop(1, '#dfe8f3');
-  x.fillStyle = g; x.fillRect(0, 0, W, H);
-  // 멀리 흐릿한 불빛(보케)
-  for (let i = 0; i < 46 * W / 1000; i++){
-    const warm = wr(i * 9) < .35;
-    softDot(x, wr(i * 3 + 1) * W, wr(i * 5 + 2) * H, (40 + wr(i * 7) * 90) * s, warm ? '255,214,160' : '210,228,255', .1 + wr(i * 11) * .16);
-  }
-  // 아래 눈 쌓인 땅
-  const gy = H - 150 * s;
-  g = x.createLinearGradient(0, gy - 40 * s, 0, H);
-  g.addColorStop(0, '#f4f8fd'); g.addColorStop(.5, '#e3ecf6'); g.addColorStop(1, '#c4d4e8');
-  x.fillStyle = g; x.beginPath(); x.moveTo(0, H);
-  for (let p = 0; p <= W; p += 20 * s) x.lineTo(p, gy + Math.sin(p / (130 * s)) * 14 * s + Math.sin(p / (47 * s)) * 5 * s);
-  x.lineTo(W, H); x.closePath(); x.fill();
-  // 내리는 눈 (멀리는 작고 또렷, 가까이는 크고 흐릿)
-  const n = Math.round(W * H / 2600);
-  for (let i = 0; i < n; i++){
-    const z = wr(i * 13 + 5) ** 3, r = (3 + z * 22) * s;
-    softDot(x, wr(i * 17 + 3) * W, wr(i * 19 + 7) * H, r, '255,255,255', .55 + (1 - z) * .4);
-  }
-}
-// 사진 칸 위에 소복이 쌓인 눈
-function snowCap(x, x0, y0, w, s){
-  const h = 26 * s;
-  x.save();
-  x.shadowColor = 'rgba(30,50,90,.35)'; x.shadowBlur = 10 * s; x.shadowOffsetY = 5 * s;
-  const g = x.createLinearGradient(0, y0 - h, 0, y0 + h);
-  g.addColorStop(0, '#ffffff'); g.addColorStop(.6, '#f1f6fc'); g.addColorStop(1, '#cfdcec');
-  x.fillStyle = g; x.beginPath(); x.moveTo(x0 - 6 * s, y0 - 4 * s);
-  for (let p = 0; p <= w + 12 * s; p += 14 * s){
-    const k = (x0 + p) / s;
-    x.lineTo(x0 - 6 * s + p, y0 - h * .55 - Math.abs(Math.sin(k / 37)) * h * .35);
-  }
-  for (let p = w + 12 * s; p >= 0; p -= 14 * s){
-    const k = (x0 + p) / s, e = Math.min(1, Math.min(p, w + 12 * s - p) / (60 * s));
-    x.lineTo(x0 - 6 * s + p, y0 + (8 + Math.abs(Math.sin(k / 23)) * 10 + Math.abs(Math.sin(k / 71)) * 8) * s * e);
-  }
-  x.closePath(); x.fill(); x.restore();
-}
-// 눈사람 (구마다 빛과 그림자를 넣어 입체적으로)
-function drawSnowman(x, cx, by, h){
-  const r1 = h * .2, r2 = h * .15, r3 = h * .115;
-  const y1 = by - r1 * .92, y2 = y1 - r1 * .8 - r2 * .72, y3 = y2 - r2 * .8 - r3 * .78;
-  x.save();
-  // 바닥 그림자
-  x.save(); x.translate(cx + r1 * .25, by); x.scale(1, .2);
-  let g = x.createRadialGradient(0, 0, 0, 0, 0, r1 * 1.5); g.addColorStop(0, 'rgba(40,60,100,.5)'); g.addColorStop(1, 'rgba(40,60,100,0)');
-  x.fillStyle = g; x.beginPath(); x.arc(0, 0, r1 * 1.5, 0, 7); x.fill(); x.restore();
-  const twig = (sx, sy, dir) => {
-    x.strokeStyle = '#4a3020'; x.lineCap = 'round';
-    x.lineWidth = r2 * .09; x.beginPath(); x.moveTo(sx, sy); x.quadraticCurveTo(sx + dir * r2 * .8, sy - r2 * .35, sx + dir * r2 * 1.55, sy - r2 * .9); x.stroke();
-    x.lineWidth = r2 * .055; x.beginPath(); x.moveTo(sx + dir * r2 * 1.1, sy - r2 * .5); x.lineTo(sx + dir * r2 * 1.45, sy - r2 * .38); x.stroke();
-    x.beginPath(); x.moveTo(sx + dir * r2 * 1.3, sy - r2 * .72); x.lineTo(sx + dir * r2 * 1.35, sy - r2 * 1.1); x.stroke();
-  };
-  twig(cx - r2 * .8, y2 - r2 * .1, -1); twig(cx + r2 * .8, y2 - r2 * .1, 1);
-  const ball = (y, r, seed) => {
-    x.save();
-    x.shadowColor = 'rgba(30,50,90,.35)'; x.shadowBlur = r * .25; x.shadowOffsetY = r * .08;
-    const g = x.createRadialGradient(cx - r * .38, y - r * .42, r * .05, cx, y, r);
-    g.addColorStop(0, '#ffffff'); g.addColorStop(.5, '#f3f7fc'); g.addColorStop(.82, '#ccd9ea'); g.addColorStop(1, '#9db1cc');
-    x.fillStyle = g; x.beginPath(); x.arc(cx, y, r, 0, 7); x.fill(); x.restore();
-    // 눈 뭉친 결
-    x.save(); x.beginPath(); x.arc(cx, y, r, 0, 7); x.clip();
-    for (let i = 0; i < 160; i++){
-      const a = wr(seed + i) * 7, d = Math.sqrt(wr(seed + i * 3)) * r, px = cx + Math.cos(a) * d, py = y + Math.sin(a) * d;
-      x.fillStyle = wr(seed + i * 7) < .5 ? 'rgba(120,145,180,.16)' : 'rgba(255,255,255,.5)';
-      x.beginPath(); x.arc(px, py, r * (.015 + wr(seed + i * 5) * .03), 0, 7); x.fill();
-    }
-    // 가장자리 하늘빛 반사
-    const rg = x.createRadialGradient(cx + r * .5, y + r * .3, r * .2, cx, y, r * 1.05);
-    rg.addColorStop(.7, 'rgba(170,200,240,0)'); rg.addColorStop(1, 'rgba(170,200,240,.35)');
-    x.fillStyle = rg; x.fillRect(cx - r, y - r, r * 2, r * 2); x.restore();
-  };
-  ball(y1, r1, 10); ball(y2, r2, 400); ball(y3, r3, 900);
-  const coal = (px, py, r) => {
-    const g = x.createRadialGradient(px - r * .35, py - r * .35, r * .1, px, py, r);
-    g.addColorStop(0, '#6b6b70'); g.addColorStop(.35, '#26262a'); g.addColorStop(1, '#0a0a0c');
-    x.fillStyle = g; x.beginPath(); x.ellipse(px, py, r, r * .9, .3, 0, 7); x.fill();
-  };
-  // 목도리
-  x.save();
-  const sc = (y, w, hh) => { const g = x.createLinearGradient(0, y - hh, 0, y + hh); g.addColorStop(0, '#d8323f'); g.addColorStop(.5, '#b81f2e'); g.addColorStop(1, '#7d1220'); return g; };
-  const ny = y2 - r2 * .78;
-  x.fillStyle = sc(ny, r2, r2 * .2); x.beginPath(); x.ellipse(cx, ny, r2 * .82, r2 * .2, 0, 0, 7); x.fill();
-  x.beginPath(); x.moveTo(cx + r2 * .25, ny); x.lineTo(cx + r2 * .55, ny + r2 * .05); x.lineTo(cx + r2 * .62, ny + r2 * .9); x.lineTo(cx + r2 * .32, ny + r2 * .85); x.closePath(); x.fill();
-  x.strokeStyle = 'rgba(255,240,230,.55)'; x.lineWidth = r2 * .05;
-  for (const t of [.3, .55]){ x.beginPath(); x.moveTo(cx + r2 * (.29 + t * .3), ny + r2 * t * .95); x.lineTo(cx + r2 * (.57 + t * .06), ny + r2 * t * .95); x.stroke(); }
-  x.restore();
-  // 단추·눈·코
-  coal(cx, y2 - r2 * .15, r2 * .09); coal(cx + r2 * .02, y2 + r2 * .25, r2 * .09); coal(cx + r2 * .03, y1 - r1 * .35, r1 * .07);
-  coal(cx - r3 * .36, y3 - r3 * .2, r3 * .1); coal(cx + r3 * .28, y3 - r3 * .22, r3 * .1);
-  for (let i = 0; i < 5; i++){ const a = Math.PI * (.2 + i * .15); coal(cx - r3 * .05 + Math.cos(a) * r3 * .5, y3 + r3 * .05 + Math.sin(a) * r3 * .35, r3 * .045); }
-  g = x.createLinearGradient(cx, y3 - r3 * .1, cx, y3 + r3 * .12);
-  g.addColorStop(0, '#ffa14a'); g.addColorStop(.5, '#f07a1c'); g.addColorStop(1, '#b8500d');
-  x.fillStyle = g; x.beginPath(); x.moveTo(cx - r3 * .02, y3 - r3 * .1); x.quadraticCurveTo(cx + r3 * .5, y3 - r3 * .02, cx + r3 * .78, y3 + r3 * .04); x.quadraticCurveTo(cx + r3 * .4, y3 + r3 * .1, cx - r3 * .02, y3 + r3 * .1); x.closePath(); x.fill();
-  // 털모자
-  const hy = y3 - r3 * .55;
-  g = x.createLinearGradient(cx - r3, 0, cx + r3, 0); g.addColorStop(0, '#7d1220'); g.addColorStop(.4, '#c9293a'); g.addColorStop(1, '#6e0f1c');
-  x.fillStyle = g; x.beginPath(); x.moveTo(cx - r3 * .82, hy); x.quadraticCurveTo(cx - r3 * .7, y3 - r3 * 1.45, cx + r3 * .05, y3 - r3 * 1.5); x.quadraticCurveTo(cx + r3 * .75, y3 - r3 * 1.4, cx + r3 * .82, hy); x.closePath(); x.fill();
-  g = x.createLinearGradient(0, hy - r3 * .15, 0, hy + r3 * .15); g.addColorStop(0, '#fbfbfb'); g.addColorStop(1, '#c9d2de');
-  x.fillStyle = g; x.beginPath(); x.ellipse(cx, hy, r3 * .88, r3 * .17, 0, 0, 7); x.fill();
-  softDot(x, cx + r3 * .05, y3 - r3 * 1.52, r3 * .3, '255,255,255', 1);
-  x.restore();
-}
-function addGrain(x, W, H, amt){
-  const id = x.getImageData(0, 0, W, H), d = id.data;
-  for (let i = 0; i < d.length; i += 4){ if (d[i + 3] < 8) continue; const n = (Math.random() - .5) * amt; d[i] += n; d[i + 1] += n; d[i + 2] += n; }
-  x.putImageData(id, 0, 0);
-}
 let basicColor = '#ffffff';
 const BASIC_SLOTS = {};
 function basicSrc(layout, color){
@@ -626,18 +474,13 @@ function basicSrc(layout, color){
   const ys = Array.from({length:n}, (_, i) => [m + i * (sh + gap), m + i * (sh + gap) + sh - 1]);
   const xs = two ? [[m, m + sw - 1], [m + sw + gap, m + 2 * sw + gap - 1]] : [[m, m + sw - 1]];
   const c = mk(W, H), x = c.getContext('2d');
-  drawBasicBg(x, W, H, bStyle(color), 1000 / 9);
-  x.globalCompositeOperation = 'destination-out'; x.fillStyle = '#000'; // 무늬가 남긴 칠하기 색과 상관없이 칸을 확실히 뚫음
+  x.fillStyle = color; x.fillRect(0, 0, W, H);
+  x.globalCompositeOperation = 'destination-out';
   for (const [y0, y1] of ys) for (const [x0, x1] of xs){
     x.beginPath(); x.roundRect ? x.roundRect(x0, y0, x1 - x0 + 1, y1 - y0 + 1, 14) : x.rect(x0, y0, x1 - x0 + 1, y1 - y0 + 1); x.fill();
   }
   x.globalCompositeOperation = 'source-over';
-  if (bStyle(color).pat === 'winter'){ // 눈이 쌓인 칸 + 사진 위에 살짝 걸친 눈사람
-    for (const [y0] of ys) for (const [x0, x1] of xs) snowCap(x, x0, y0, x1 - x0, 1000 / W * (two ? 2 : 1));
-    drawSnowman(x, xs[0][0] + (two ? 260 : 185), H - 36, two ? 820 : 560);
-    addGrain(x, W, H, 10);
-  }
-  BASIC_SLOTS[layout] = ys.flatMap(([y0, y1]) => xs.map(([x0, x1]) => ({x:x0, y:y0, w:x1 - x0 + 1, h:y1 - y0 + 1}))); // 칸 위치를 직접 기억 (눈사람이 사진 위에 걸쳐도 칸을 정확히 앎)
+  BASIC_SLOTS[layout] = ys.flatMap(([y0, y1]) => xs.map(([x0, x1]) => ({x:x0, y:y0, w:x1 - x0 + 1, h:y1 - y0 + 1})));
   return c.toDataURL('image/png');
 }
 ['1x4', '2x2'].forEach(l => { if (FR.some(f => f.layout === l)) FR.unshift({id: 'basic-' + l, name: '기본', layout: l, basic: true, src: '', theme: 'basic'}); });
@@ -803,25 +646,20 @@ $('#styles').addEventListener('click', e => {
 
 /* ---------- 2. 디자인 선택 ---------- */
 const layFrames = () => FR.filter(f => (f.layout || '') === S.lay);
-// 사진 선택 화면 아래: 대대 프레임 + 기본 무늬를 모두 동그라미로
-function circleBg(st){
-  if (!st.pat) return st.bg;
-  if (!st._sw){ const c = mk(160, 160); drawBasicBg(c.getContext('2d'), 160, 160, st, 44); if (st.pat === 'winter') drawSnowman(c.getContext('2d'), 80, 150, 140); st._sw = `url(${c.toDataURL()}) center/cover`; }
-  return st._sw;
-}
 // 대대 프레임 동그라미: 촬영 준비 배경처럼 따로 그린 작은 그림
 const FO_ART = {
+  kts: () => `<img src="frames/art-kts.webp" alt="">`,
   yellow: () => `<img src="frames/art-cu-logo.webp" alt="">`,
   sfc: () => `<b class="s1">${SWOOSH}</b><b class="s2">${SWOOSH}</b><img src="frames/art-sfc-title.webp" alt="">`,
   winter: () => `<img class="g" src="frames/art-usfc-ground.webp" alt=""><img class="t" src="frames/art-usfc-title.webp" alt="">${flake('left:16%;top:9%;width:17%')}${flake('right:14%;top:14%;width:12%')}`,
 };
 const frArt = f => FO_ART[f.theme] ? `<i class="art ${f.theme}">${FO_ART[f.theme]()}</i>` : `<i style="background:url('${esc(frSrc(f))}') center 6%/cover"></i>`;
-const FR_ORD = {sfc:0, yellow:1, winter:2}, frOrder = a => a.slice().sort((x, y) => (FR_ORD[x.theme] ?? 9) - (FR_ORD[y.theme] ?? 9));
+const FR_ORD = {sfc:0, yellow:1, winter:2, kts:3}, frOrder = a => a.slice().sort((x, y) => (FR_ORD[x.theme] ?? 9) - (FR_ORD[y.theme] ?? 9));
 function renderFrm(){
   const fs = frOrder(layFrames().filter(f => !f.basic)), basic = layFrames().find(f => f.basic);
   const on = (f, id) => S.fr && S.fr.id === f.id && (!f.basic || basicColor === id) ? ' on' : '';
   $('#frmGrid').innerHTML = fs.map(f => `<button type="button" class="fo${on(f)}" data-id="${esc(f.id)}">${frArt(f)}<span>${esc(f.name)}</span></button>`).join('')
-    + (basic ? BASIC_STYLES.map(st => `<button type="button" class="fo${on(basic, st.id)}" data-id="${esc(basic.id)}" data-b="${st.id}"><i style="background:${circleBg(st)}"></i><span>${esc(st.name)}</span></button>`).join('') : '');
+    + (basic ? BASIC_COLORS.map(([name, color]) => `<button type="button" class="fo${on(basic, color)}" data-id="${esc(basic.id)}" data-b="${color}"><i style="background:${color}"></i><span>${esc(name)}</span></button>`).join('') : '');
 }
 $('#frmGrid').addEventListener('click', e => {
   const b = e.target.closest('.fo'); if (!b) return;
@@ -929,30 +767,36 @@ async function analyze(fr){
   const W = img.naturalWidth, H = img.naturalHeight;
   const ov = mk(W, H), x = ov.getContext('2d', {willReadFrequently:true});
   x.drawImage(img, 0, 0);
-  let id;
-  try { id = x.getImageData(0, 0, W, H); } catch (e) { throw new Error('TAINT'); }
-  const d = id.data;
-  let r = fr.basic && BASIC_SLOTS[fr.layout] ? {slots: BASIC_SLOTS[fr.layout]} : findSlots(W, H, p => d[p * 4 + 3] < 128);
-  if (!r.slots.length){
-    const T = fr.whiteThreshold || 235;
-    r = findSlots(W, H, p => { const i = p * 4; return d[i] >= T && d[i + 1] >= T && d[i + 2] >= T; });
-    const N = W * H, isIn = p => r.idx[r.lab[p]] >= 0;
-    for (let p = 0; p < N; p++){
-      if (!isIn(p)) continue;
-      d[p * 4 + 3] = 0;
-      for (const q of [p - 1, p + 1, p - W, p + W]){
-        if (q < 0 || q >= N || isIn(q)) continue;
-        const i = q * 4, m = Math.min(d[i], d[i + 1], d[i + 2]);
-        if (m >= 190) d[i + 3] = Math.min(d[i + 3], Math.round(255 * (255 - m) / 65));
+  // 장식이 사진을 덮는 프레임은 투명한 부분보다 넓은 원본 사진 칸을 사용한다.
+  const fixed = fr.slots || (fr.basic && BASIC_SLOTS[fr.layout]);
+  let slots = fixed;
+  if (!fixed){
+    let id;
+    try { id = x.getImageData(0, 0, W, H); } catch (e) { throw new Error('TAINT'); }
+    const d = id.data;
+    slots = findSlots(W, H, p => d[p * 4 + 3] < 128).slots;
+    if (!slots.length){
+      const T = fr.whiteThreshold || 235;
+      const r = findSlots(W, H, p => { const i = p * 4; return d[i] >= T && d[i + 1] >= T && d[i + 2] >= T; });
+      const N = W * H, isIn = p => r.idx[r.lab[p]] >= 0;
+      for (let p = 0; p < N; p++){
+        if (!isIn(p)) continue;
+        d[p * 4 + 3] = 0;
+        for (const q of [p - 1, p + 1, p - W, p + W]){
+          if (q < 0 || q >= N || isIn(q)) continue;
+          const i = q * 4, m = Math.min(d[i], d[i + 1], d[i + 2]);
+          if (m >= 190) d[i + 3] = Math.min(d[i + 3], Math.round(255 * (255 - m) / 65));
+        }
       }
+      x.putImageData(id, 0, 0);
+      slots = r.slots;
     }
-    x.putImageData(id, 0, 0);
   }
-  if (!r.slots.length) throw new Error('사진 칸(투명 또는 흰색 영역)을 찾지 못했어요');
+  if (!slots.length) throw new Error('사진 칸(투명 또는 흰색 영역)을 찾지 못했어요');
   const ps = Math.min(1, 1600 / H);
   const pov = mk(W * ps, H * ps); pov.getContext('2d').drawImage(ov, 0, 0, pov.width, pov.height);
-  const pad = Math.max(3, Math.round(Math.min(W, H) * 0.004));
-  const info = {W, H, ov, pov, ps, slots: r.slots.map(s => ({x:s.x - pad, y:s.y - pad, w:s.w + pad * 2, h:s.h + pad * 2}))};
+  const pad = fr.slots ? 0 : Math.max(3, Math.round(Math.min(W, H) * 0.004));
+  const info = {W, H, ov, pov, ps, slots: slots.map(s => ({x:s.x - pad, y:s.y - pad, w:s.w + pad * 2, h:s.h + pad * 2}))};
   cache.set(fr.id, info);
   return info;
 }
@@ -1428,7 +1272,7 @@ ENTER.select = () => {
 async function pickFrame(id, force){
   const fr = FR.find(f => f.id === id); if (!fr) return;
   if (!force && S.fr === fr) return;
-  S.fr = fr; renderFrm();
+  S.fr = fr; S.info = null; nav({keep:true}); renderFrm();
   try {
     const info = await analyze(fr);
     if (S.fr !== fr) return;
@@ -1487,6 +1331,7 @@ $('#takes').addEventListener('click', e => {
   drawSel();
 });
 $('#selCv').addEventListener('click', e => {
+  if (!S.info) return;
   const cv = e.currentTarget, rc = cv.getBoundingClientRect(), k = S.info.W / rc.width;
   const x = (e.clientX - rc.left) * k, y = (e.clientY - rc.top) * k;
   const i = S.info.slots.findIndex(s => x >= s.x && x <= s.x + s.w && y >= s.y && y <= s.y + s.h);
